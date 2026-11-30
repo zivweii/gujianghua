@@ -285,7 +285,7 @@
   #tmView .tools{grid-area:tools}
   .tmStage{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;gap:28px}
   #tmClock{height:100%;max-height:100%;width:auto;max-width:100%;aspect-ratio:1}
-  #tmSky{height:80%;width:auto;aspect-ratio:3/4;flex:none}
+  #tmSky{height:72%;width:auto;aspect-ratio:1;flex:none;object-fit:cover;border-radius:28px}
   #tmDone{position:absolute;inset:0;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;border-radius:24px;z-index:3}
   #tmDone.hidden{display:none}
   #tmDone h2{font-size:48px;margin:0;color:var(--accent)} #tmDone p{font-size:22px;color:var(--soft);margin:0}
@@ -293,7 +293,7 @@
   #timeBtns{grid-template-columns:repeat(3,1fr)}
   #timeBtns .catBtn{color:var(--accent);font-size:30px;font-weight:700;height:110px;white-space:nowrap}
   @media (max-width:520px){ #timeBtns{grid-template-columns:1fr} #timeBtns .catBtn{font-size:26px;height:84px} }
-  @media (max-width:700px) and (orientation:portrait){ .tmStage{gap:8px;flex-direction:column} #tmSky{height:auto;width:auto;max-height:30%;aspect-ratio:3/2} #tmClock{flex:1;min-height:0;height:auto;width:100%} }
+  @media (max-width:700px) and (orientation:portrait){ .tmStage{gap:8px;flex-direction:column} #tmSky{height:auto;width:auto;max-height:32%;aspect-ratio:1} #tmClock{flex:1;min-height:0;height:auto;width:100%} }
   /* ===== 對話練習 ===== */
   :root{--ask:#4F7194;--ans:#B07A4F}
   #cvView{height:100dvh;display:grid;gap:16px;
@@ -735,7 +735,7 @@
   <div class="top"><span>時間練習・看時鐘</span>
     <div class="gTopR"><button class="levelBtn" id="tmLevel"><span data-l="easy">簡單</span><span data-l="hard">困難</span></button><span id="tmProgress"></span></div></div>
   <div class="pic">
-    <div class="tmStage"><svg id="tmSky" class="hidden" viewBox="0 0 300 400"></svg><svg id="tmClock" viewBox="0 0 400 400"></svg></div>
+    <div class="tmStage"><img id="tmSky" class="hidden" alt=""><svg id="tmClock" viewBox="0 0 400 400"></svg></div>
     <div class="hint sentence" id="tmHint"></div>
     <div class="feedback" id="tmFeedback"></div>
     <div id="tmDone" class="hidden"><h2>恭喜完成！</h2><p id="tmDoneText"></p><div class="row"><button id="tmAgain">再練一次</button></div></div>
@@ -847,9 +847,9 @@
   </div>
 </div>
 
-<script>const DATA_V = "b962d1f4";</script>
-<script src="data/index.js?v=b962d1f4"></script>
-<script src="data/func_index.js?v=b962d1f4"></script>
+<script>const DATA_V = "3b33b048";</script>
+<script src="data/index.js?v=3b33b048"></script>
+<script src="data/func_index.js?v=3b33b048"></script>
 <script>
 const $ = id => document.getElementById(id);
 const store = {
@@ -1374,7 +1374,7 @@ if("serviceWorker" in navigator && (location.protocol === "https:" || location.h
   navigator.serviceWorker.register("sw.js").then(() => {
     // 開啟 8 秒後，在背景一個一個把所有照片檔先存起來（不影響練習）
     setTimeout(async () => {
-      const ids = [...DATA.map(c => c.id), ...(typeof FUNC_DATA !== "undefined" ? FUNC_DATA.map(c => c.id) : []), "odd_pool", "func_pool"];
+      const ids = [...DATA.map(c => c.id), ...(typeof FUNC_DATA !== "undefined" ? FUNC_DATA.map(c => c.id) : []), "odd_pool", "func_pool", "tm_sky"];
       for(const id of ids){ try{ await fetch(`data/${id}.js?v=${DATA_V}`); }catch(e){} }
     }, 8000);
   }).catch(() => {});
@@ -2764,14 +2764,14 @@ $("rHint").addEventListener("click", () => { if(rFunc && rDoneRound) $("rHint").
 // ===================== 時間練習：看時鐘 =====================
 // 系統出 20 題時間（分鐘都是 5 的倍數），病人說出幾點幾分；困難版加上早上／下午／晚上，旁邊畫太陽或月亮
 let tm = { level: store.get("tmLevel", "easy"), rounds: [], pos: 0, voiceStep: 0, textStep: 0, solved: false, rec: null, listening: false };
-const TM_PERIOD = { am: "早上", pm: "下午", night: "晚上" };
+const TM_PERIOD = { am: "早上", noon: "中午", pm: "下午", night: "晚上" };
 function tmMakeRounds(){
   const out = [];
   while(out.length < ROUNDS){
     let r;
     if(tm.level === "hard"){
-      const p = ["am","pm","night"][Math.floor(Math.random() * 3)];
-      const hs = { am: [6,7,8,9,10,11], pm: [1,2,3,4,5], night: [6,7,8,9,10,11] }[p];   // 不出 12 點，避免「中午」「半夜」
+      const p = ["am","am","noon","pm","pm","night","night"][Math.floor(Math.random() * 7)];   // 中午只有 12 點，出現少一點
+      const hs = { am: [6,7,8,9,10,11], noon: [12], pm: [1,2,3,4,5], night: [6,7,8,9,10,11] }[p];
       r = { h: hs[Math.floor(Math.random() * hs.length)], m: Math.floor(Math.random() * 12) * 5, p };
     }else r = { h: 1 + Math.floor(Math.random() * 12), m: Math.floor(Math.random() * 12) * 5, p: null };
     const last = out[out.length - 1];
@@ -2801,20 +2801,17 @@ function tmDrawClock(r){
   s += `<circle cx="${C}" cy="${C}" r="10" fill="#fff" stroke="#222" stroke-width="4"/>`;
   $("tmClock").innerHTML = s;
 }
-// 困難版：旁邊的天空。早上＝太陽剛升起（左下）、下午＝太陽在高處偏右、晚上＝月亮和星星
+// 困難版：旁邊放同一個地方的照片（早上、中午、下午、晚上），讓病人判斷是什麼時候
+function tmLoadSky(){
+  return new Promise(ok => {
+    if(window.TM_SKY) return ok();
+    const sc = document.createElement("script"); sc.src = `data/tm_sky.js?v=${DATA_V}`; sc.onload = ok; sc.onerror = ok;
+    document.head.appendChild(sc);
+  });
+}
 function tmDrawSky(r){
-  const el = $("tmSky"); el.classList.toggle("hidden", !r.p); if(!r.p) return;
-  const sky = { am: ["#BFE4FA","#FFF1C9"], pm: ["#5FB6EE","#BFE6FF"], night: ["#14234A","#2E4475"] }[r.p];
-  let s = `<defs><linearGradient id="tmG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky[0]}"/><stop offset="1" stop-color="${sky[1]}"/></linearGradient><clipPath id="tmClip"><rect width="300" height="400" rx="28"/></clipPath></defs><g clip-path="url(#tmClip)"><rect width="300" height="400" fill="url(#tmG)"/>`;
-  const sun = (x, y) => `<circle cx="${x}" cy="${y}" r="42" fill="#FFC531"/>` + [...Array(12)].map((_, i) => { const a = i * Math.PI / 6; return `<line x1="${x + Math.cos(a) * 54}" y1="${y + Math.sin(a) * 54}" x2="${x + Math.cos(a) * 72}" y2="${y + Math.sin(a) * 72}" stroke="#FFC531" stroke-width="8" stroke-linecap="round"/>`; }).join("");
-  if(r.p === "am") s += sun(85, 205);
-  else if(r.p === "pm") s += sun(205, 150);
-  else{
-    s += `<circle cx="190" cy="110" r="48" fill="#FFF4C2"/><circle cx="212" cy="96" r="44" fill="#1A2B55"/>`;   // 彎彎的月亮
-    [[50,60],[90,170],[250,60],[60,250],[250,210],[150,40],[140,200]].forEach(([x, y]) => s += `<circle cx="${x}" cy="${y}" r="4" fill="#fff"/>`);
-  }
-  s += `<path d="M0 320 Q150 280 300 320 L300 400 L0 400 Z" fill="${r.p === "night" ? "#2C4A3A" : "#7CC36B"}"/></g>`;
-  el.innerHTML = s;
+  const el = $("tmSky"), show = !!(r.p && window.TM_SKY);
+  el.classList.toggle("hidden", !show); if(show) el.src = window.TM_SKY[r.p];
 }
 function tmRenderHint(){
   const r = tmCur();
@@ -2834,7 +2831,7 @@ function tmShow(){
   $("tmPrev").disabled = tm.pos === 0; $("tmNext").disabled = false;
 }
 function tmStartRounds(){ tm.rounds = tmMakeRounds(); tm.pos = 0; tmShow(); }
-$("tmStart").onclick = () => { unlockSpeech(); showPage("tmView"); tmStartRounds(); };
+$("tmStart").onclick = async () => { unlockSpeech(); await tmLoadSky(); showPage("tmView"); tmStartRounds(); };
 $("tmLevel").onclick = () => { tm.level = tm.level === "easy" ? "hard" : "easy"; store.set("tmLevel", tm.level); tmStartRounds(); };
 $("tmPrev").onclick = () => { if(tm.pos > 0){ tm.pos--; tmShow(); } };
 $("tmNext").onclick = () => {
@@ -2864,7 +2861,7 @@ function tmCheck(t){
   const minOk = r.m === 0 ? !/點([1-9]|[1-5][0-9])分/.test(t) && !/點半/.test(t)
     : new RegExp(`點0?${r.m}(分|$|[^0-9])`).test(t) || (r.m === 30 && /點半/.test(t));
   const h24 = r.p && r.p !== "am" && new RegExp(`(^|[^0-9])${r.h + 12}點`).test(t);   // iPad 可能把「下午三點」寫成「15:45」
-  const perOk = !r.p || h24 || (r.p === "am" ? /早上|上午|早晨/.test(t) : r.p === "pm" ? /下午/.test(t) : /晚上|夜/.test(t));
+  const perOk = !r.p || h24 || (r.p === "am" ? /早上|上午|早晨/.test(t) : r.p === "noon" ? /中午/.test(t) : r.p === "pm" ? /下午/.test(t) : /晚上|夜/.test(t));
   return hourOk && minOk && perOk;
 }
 function tmSetListening(on){ tm.listening = on; $("tmMic").classList.toggle("listening", on); $("tmMicLabel").textContent = on ? "聽你說…" : "按我說"; }
