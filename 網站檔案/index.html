@@ -52,7 +52,7 @@
   @media (max-width:520px){ .grid{grid-template-columns:1fr 1fr;gap:12px} .cat span{font-size:20px} .brand{font-size:26px} }
 
   /* ===== 練習畫面 ===== */
-  #practiceView,#groupView,#listenView,#tmView{height:100dvh;display:grid;gap:16px;
+  #practiceView,#groupView,#listenView,#tmView,#sdView{height:100dvh;display:grid;gap:16px;
     padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
     grid-template-columns:1fr auto;grid-template-rows:auto 1fr auto;grid-template-areas:"top top" "pic nav" "tools nav"}
   .top{grid-area:top;display:flex;justify-content:space-between;align-items:center;color:var(--soft);font-size:18px}
@@ -77,7 +77,7 @@
   .mic.listening{background:#C2553F;animation:pulse 1.2s infinite}
   @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(194,85,63,.35)}50%{box-shadow:0 0 0 16px rgba(194,85,63,0)}}
   @media (max-width:700px) and (orientation:portrait){
-    #practiceView,#groupView,#listenView,#tmView{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto 1fr auto;grid-template-areas:"top" "nav" "pic" "tools";gap:12px}
+    #practiceView,#groupView,#listenView,#tmView,#sdView{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto 1fr auto;grid-template-areas:"top" "nav" "pic" "tools";gap:12px}
     .nav{flex-direction:row}
     .nav button{flex:1;width:auto;height:56px;flex-direction:row;font-size:16px}
     .nav button svg{width:22px;height:22px}
@@ -294,6 +294,26 @@
   #timeBtns .catBtn{color:var(--accent);font-size:30px;font-weight:700;height:110px;white-space:nowrap}
   @media (max-width:520px){ #timeBtns{grid-template-columns:1fr} #timeBtns .catBtn{font-size:26px;height:84px} }
   @media (max-width:700px) and (orientation:portrait){ #tmView .top>span:first-child{font-size:15px;white-space:nowrap} #tmFace span{padding:6px 8px;font-size:15px} .tmStage{gap:8px;flex-direction:column} #tmSky{height:auto;width:auto;max-height:32%;aspect-ratio:1} #tmClock{flex:1;min-height:0;height:auto;width:100%} }
+  /* ===== 時間練習：作息排程 ===== */
+  #sdView .tools{grid-area:tools}
+  .sdMain{flex:1;min-height:0;width:100%;display:flex;gap:24px;align-items:stretch}
+  .sdLeft{flex:1.25;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+  #sdClock{width:100%;max-height:48%;aspect-ratio:720/400}
+  .sdAdj{display:flex;align-items:center;gap:18px;font-size:18px;color:var(--soft)}
+  .sdAdj button{width:64px;height:64px;border-radius:50%;font-size:40px;font-weight:700;color:var(--accent);border:3px solid var(--line);line-height:1}
+  #sdText{min-height:60px}
+  .sdActs{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:10px;align-content:center}
+  .sdActs button{height:62px;font-size:24px;font-weight:700;color:var(--accent);border:3px solid var(--line);border-radius:16px}
+  .sdActs button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+  #sdList{position:absolute;inset:0;background:var(--card);border-radius:24px;display:flex;flex-direction:column;align-items:center;padding:24px;gap:14px;z-index:3}
+  #sdList.hidden{display:none}
+  #sdList h2{margin:0;font-size:34px;color:var(--accent)}
+  #sdItems{flex:1;min-height:0;overflow-y:auto;width:min(900px,100%);margin:0;padding:0;list-style:none;display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:column;grid-template-rows:repeat(var(--rows,6),auto);gap:8px 16px;align-content:start}
+  #sdItems li{display:flex;justify-content:space-between;font-size:24px;padding:9px 18px;border-radius:12px;background:#F3F0EA}
+  #sdItems li b{color:var(--accent)} #sdItems .empty{justify-content:center;color:var(--soft);background:none}
+  #sdList .row{display:flex;gap:16px} #sdList button{padding:14px 26px;font-size:22px;font-weight:700;border:3px solid var(--line);border-radius:16px}
+  #sdList #sdEdit{background:var(--accent);color:#fff;border-color:var(--accent)}
+  @media (max-width:700px) and (orientation:portrait){ .sdMain{flex-direction:column;gap:10px} #sdClock{max-height:none} .sdAdj button{width:48px;height:48px;font-size:30px} .sdActs{grid-template-columns:repeat(3,1fr);gap:6px} .sdActs button{height:44px;font-size:17px} #sdItems{grid-template-columns:1fr;grid-auto-flow:row;grid-template-rows:none} #sdItems li{font-size:20px} }
   /* ===== 對話練習 ===== */
   :root{--ask:#4F7194;--ans:#B07A4F}
   #cvView{height:100dvh;display:grid;gap:16px;
@@ -729,7 +749,32 @@
     <button class="back" data-back><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>主題</button>
     <h1>時間練習</h1></div></div>
   <div class="secTitle">選一個練習</div>
-  <div class="catBtns" id="timeBtns"><button class="catBtn" id="tmStart">看時鐘</button></div>
+  <div class="catBtns" id="timeBtns"><button class="catBtn" id="tmStart">看時鐘</button><button class="catBtn" id="sdStart">作息排程</button></div>
+</div>
+<div id="sdView" class="hidden">
+  <div class="top"><span>時間練習・作息排程</span><span id="sdProgress"></span></div>
+  <div class="pic">
+    <div class="sdMain">
+      <div class="sdLeft">
+        <svg id="sdClock" viewBox="0 0 720 400"></svg>
+        <div class="sdAdj"><button id="sdMinus" aria-label="減 30 分鐘">−</button><span>30 分鐘</span><button id="sdPlus" aria-label="加 30 分鐘">＋</button></div>
+        <div class="hint sentence" id="sdText"></div>
+      </div>
+      <div class="sdActs" id="sdActs"></div>
+    </div>
+    <div id="sdList" class="hidden"><h2>我的作息表</h2><ol id="sdItems"></ol>
+      <div class="row"><button id="sdEdit">回去修改</button><button id="sdClear">重新排程</button></div></div>
+  </div>
+  <div class="nav">
+    <button id="sdPrev"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>上一題</button>
+    <button id="sdNext"><svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>下一題</button>
+    <button id="sdHome"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>回到選單</button>
+  </div>
+  <div class="tools">
+    <button class="tool" id="sdReadAll"><svg viewBox="0 0 24 24"><path d="M4 6h10M4 10h10M4 14h6"/><path d="M15 13l3-2v8l-3-2h-2v-4z"/><path d="M20.5 12.5a3 3 0 010 3"/></svg>整句朗讀</button>
+    <button class="tool" id="sdVoice"><svg viewBox="0 0 24 24"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 010 7"/><path d="M18.5 5.5a9 9 0 010 13"/></svg>語音提示</button>
+    <button class="tool" id="sdShowList"><svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>看清單</button>
+  </div>
 </div>
 <div id="tmView" class="hidden">
   <div class="top"><span>時間練習・看時鐘</span>
@@ -880,7 +925,7 @@ const THEMES = [
   { id: "voice", name: "聲音練習", page: "voiceView" },
 ];
 let theme = null;
-const PAGES = ["themeView","homeView","practiceView","classView","groupSetupView","oddView","groupView","listenSetupView","listenView","readSetupView","readView","flSetupView","frSetupView","voiceView","timeView","tmView","auView","convView","cvView","mnSetupView","mlSetupView","mrSetupView","mptView","glView","crView","scView","mxView","rmView"];
+const PAGES = ["themeView","homeView","practiceView","classView","groupSetupView","oddView","groupView","listenSetupView","listenView","readSetupView","readView","flSetupView","frSetupView","voiceView","timeView","tmView","sdView","auView","convView","cvView","mnSetupView","mlSetupView","mrSetupView","mptView","glView","crView","scView","mxView","rmView"];
 function showPage(id){ PAGES.forEach(p => $(p).classList.toggle("hidden", p !== id)); }
 THEMES.forEach(t => {
   const b = document.createElement("button");
@@ -2918,6 +2963,65 @@ $("tmMic").onclick = () => {
   };
   rec.onend = () => { tmSetListening(false); if(!got) tmSay("retry", "沒有聽到聲音，請再按一次"); };
   try{ rec.start(); tmSetListening(true); }catch(e){ tmSay("retry", "無法啟動麥克風"); }
+};
+</script>
+<script>
+// ===================== 時間練習：作息排程 =====================
+// 時間從早上 6 點到晚上 11 點，每次 30 分鐘；每個時間選一個活動，最後列出作息表
+const SD_ACTS = ["起床","吃早餐","吃午餐","吃點心","吃晚餐","工作","復健","運動","散步","看電視","休息","睡覺"];
+const SD_START = 6 * 60, SD_END = 23 * 60;
+let sd = { t: SD_START, plan: store.get("sdPlan", {}), voiceIdx: 0 };
+const zhH = n => ["零","一","兩","三","四","五","六","七","八","九","十","十一","十二"][n];
+// 時間說法：早上 5–11 點、中午 12 點、下午 1–5 點、晚上 6–11 點（12 小時制＋時段）
+function sdPeriod(t){ const h = Math.floor(t / 60); return h < 12 ? "早上" : h < 13 ? "中午" : h < 18 ? "下午" : "晚上"; }
+function sdTimeText(t){ const h = Math.floor(t / 60), m = t % 60, h12 = h > 12 ? h - 12 : h; return `${sdPeriod(t)}${zhH(h12)}點${m ? "半" : ""}`; }
+function sdSentence(t){ const a = sd.plan[t]; return a ? `${sdTimeText(t)}在${a}` : sdTimeText(t); }
+function sdDrawClock(){
+  const h = Math.floor(sd.t / 60), mm = String(sd.t % 60).padStart(2, "0");
+  let s = `<rect x="6" y="6" width="708" height="388" rx="34" fill="#fff" stroke="#D9D6CF" stroke-width="4"/><rect x="34" y="34" width="652" height="332" rx="12" fill="#C8D5CB"/>`;
+  s += tmDigit(h >= 10 ? Math.floor(h / 10) : null, 70, 104) + tmDigit(h % 10, 210, 104);
+  s += `<rect x="352" y="167" width="22" height="30" rx="4" fill="#1F2421"/><rect x="352" y="257" width="22" height="30" rx="4" fill="#1F2421"/>`;
+  s += tmDigit(+mm[0], 400, 104) + tmDigit(+mm[1], 540, 104);
+  s += `<text x="670" y="70" text-anchor="end" font-size="24" font-weight="700" fill="#4E5A52" font-family="system-ui, sans-serif">24小時制</text>`;
+  $("sdClock").innerHTML = s;
+}
+function sdRender(){
+  sdDrawClock();
+  const a = sd.plan[sd.t];
+  $("sdText").innerHTML = a ? `${sdTimeText(sd.t)}在<span class="blank">${a}</span>` : `${sdTimeText(sd.t)}<span class="blank">＿＿＿</span>`;
+  [...$("sdActs").children].forEach(b => b.classList.toggle("on", b.textContent === a));
+  const n = (SD_END - SD_START) / 30 + 1, i = (sd.t - SD_START) / 30 + 1;
+  $("sdProgress").textContent = `${i} / ${n}`;
+  $("sdPrev").disabled = sd.t <= SD_START; $("sdMinus").disabled = sd.t <= SD_START; $("sdPlus").disabled = sd.t >= SD_END;
+}
+function sdGo(t){ speechSynthesis.cancel(); sd.t = Math.max(SD_START, Math.min(SD_END, t)); sd.voiceIdx = 0; $("sdList").classList.add("hidden"); sdRender(); }
+SD_ACTS.forEach(a => {
+  const b = document.createElement("button"); b.textContent = a;
+  b.onclick = () => { if(sd.plan[sd.t] === a) delete sd.plan[sd.t]; else sd.plan[sd.t] = a; store.set("sdPlan", sd.plan); sd.voiceIdx = 0; sdRender(); };   // 再按一次同一個＝取消
+  $("sdActs").appendChild(b);
+});
+function sdShowList(){
+  speechSynthesis.cancel();
+  const ts = Object.keys(sd.plan).map(Number).sort((a, b) => a - b);
+  $("sdItems").style.setProperty("--rows", Math.max(1, Math.ceil(ts.length / 2)));   // 兩欄：先排左欄再排右欄
+  $("sdItems").innerHTML = ts.length ? ts.map(t => `<li><span>${sdTimeText(t)}</span><b>${sd.plan[t]}</b></li>`).join("") : `<li class="empty">還沒有選任何活動</li>`;
+  $("sdList").classList.remove("hidden");
+}
+$("sdStart").onclick = () => { unlockSpeech(); showPage("sdView"); sdGo(SD_START); };
+$("sdMinus").onclick = () => sdGo(sd.t - 30);
+$("sdPlus").onclick = () => sdGo(sd.t + 30);
+$("sdPrev").onclick = () => sdGo(sd.t - 30);
+$("sdNext").onclick = () => { if(sd.t >= SD_END){ sdShowList(); chime(); } else sdGo(sd.t + 30); };   // 晚上 11 點之後：列出作息表
+$("sdHome").onclick = () => { speechSynthesis.cancel(); showPage("timeView"); };
+$("sdShowList").onclick = sdShowList;
+$("sdEdit").onclick = () => sdGo(SD_START);
+$("sdClear").onclick = () => { sd.plan = {}; store.set("sdPlan", sd.plan); sdGo(SD_START); };
+// 整句朗讀：「早上六點在睡覺」
+$("sdReadAll").onclick = () => speak(sdSentence(sd.t));
+// 語音提示：依序唸「早上」→「早上六點」→「睡覺」（循環）
+$("sdVoice").onclick = () => {
+  const list = [sdPeriod(sd.t), sdTimeText(sd.t)]; if(sd.plan[sd.t]) list.push(sd.plan[sd.t]);
+  speak(list[sd.voiceIdx % list.length]); sd.voiceIdx++;
 };
 </script>
 </body>
