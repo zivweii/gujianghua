@@ -62,6 +62,8 @@
   .hint{min-height:64px;font-size:52px;font-weight:600;letter-spacing:6px;margin-top:6px;text-align:center}
   .hint.sentence{font-size:40px;letter-spacing:2px;line-height:1.3}
   .hint.sentence .blank{color:var(--accent)}
+  .hint.veil,.hint.veil *{color:transparent !important}
+  .hint.veil{outline:3px dashed var(--line);outline-offset:4px;border-radius:14px;cursor:pointer}   /* 功能性：答對後再按一下句子，文字藏起來（位置保留，再按一下會出現） */
   .feedback{position:absolute;top:12px;right:14px;max-width:45%;background:rgba(255,255,255,.88);padding:6px 12px;border-radius:14px;text-align:right;font-size:30px;font-weight:600;min-height:0}
   .feedback:empty{display:none}
   .feedback.ok{color:var(--ok)} .feedback.retry{color:var(--retry)}
@@ -1387,6 +1389,7 @@ const lPrompt = () => lIsMulti() ? lMultiNames() + (lLevel === "hard" ? "在哪�
   : (lLevel === "hard" ? lTarget().name + "在哪裡？" : lTarget().name);
 function lSay(cls, html){ $("lFeedback").className = "feedback " + cls; $("lFeedback").innerHTML = html; }
 function lRenderHint(){
+  $("lHint").classList.remove("veil");
   $("lLevel").querySelectorAll("span").forEach(sp => sp.classList.toggle("on", sp.dataset.l === lLevel));
   if(lTextStep === 0 && !lDoneRound){ $("lHint").innerHTML = ""; return; }
   if(lIsMulti()){ $("lHint").innerHTML = `<span class="blank">${lMultiNames()}</span>` + (lLevel === "hard" ? "在哪裡？" : ""); return; }   // 文字提示一次顯示整句
@@ -1508,6 +1511,7 @@ const rLv = () => rIsMulti() ? mrLevel : rFunc ? rLevel : rvLevel;
 const rLabel = it => it.names ? (mrLevel === "hard" ? "這是" : "") + it.names.join("和") : !rFunc ? (rvLevel === "hard" ? `這是${it.name}` : it.name) : (rLevel === "hard" ? `可以用來${it.answer}的` : it.answer + "的");   // 按鈕上的字
 function rSay(cls, html){ $("rFeedback").className = "feedback " + cls; $("rFeedback").innerHTML = html; }
 function rRenderHint(){
+  $("rHint").classList.remove("veil");
   const w = rLabel(rTarget());
   if(rTextStep === 0 && !rDoneRound){ $("rHint").innerHTML = ""; return; }
   if(!rFunc && rDoneRound){ $("rHint").innerHTML = ""; return; }   // 詞彙讀理解答對後：圖片下方不再顯示文字，只顯示「答對了！」
@@ -2702,6 +2706,16 @@ $("scDownStart").onclick = () => scOpen("down");
 $("scMic").onclick = () => { if(sc.state === "idle") scBegin(); else scFinish(); };
 $("scReset").onclick = () => scReset(true);
 $("scHome").onclick = () => { if(sc.state !== "idle"){ scRelease(); sc.state = "idle"; } showPage("voiceView"); };
+</script>
+<script>
+// 功能性詞彙命名／聽理解／讀理解：答對後按一下圖片下方的句子，句子會藏起來，讓病人憑記憶再唸一次；再按一下會出現
+$("hint").addEventListener("click", () => {
+  const it = item(); if(!(it.prompt || it.hard)) return;
+  const full = textStep >= 2 || (isHard(it) && filled.size === it.hard.answers.length);
+  if(full) $("hint").classList.toggle("veil");
+});
+$("lHint").addEventListener("click", () => { if(lFunc && lDoneRound) $("lHint").classList.toggle("veil"); });
+$("rHint").addEventListener("click", () => { if(rFunc && rDoneRound) $("rHint").classList.toggle("veil"); });
 </script>
 </body>
 </html>
