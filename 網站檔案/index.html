@@ -305,15 +305,15 @@
   .sdActs{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:10px;align-content:center}
   .sdActs button{height:62px;font-size:24px;font-weight:700;color:var(--accent);border:3px solid var(--line);border-radius:16px}
   .sdActs button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
-  #sdList{position:absolute;inset:0;background:var(--card);border-radius:24px;display:flex;flex-direction:column;align-items:center;padding:24px;gap:14px;z-index:3}
+  #sdList{position:absolute;inset:0;background:var(--card);border-radius:24px;display:flex;flex-direction:column;align-items:center;padding:18px 24px;gap:10px;z-index:3}
   #sdList.hidden{display:none}
-  #sdList h2{margin:0;font-size:34px;color:var(--accent)}
-  #sdItems{flex:1;min-height:0;overflow-y:auto;width:min(900px,100%);margin:0;padding:0;list-style:none;display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:column;grid-template-rows:repeat(var(--rows,6),auto);gap:8px 16px;align-content:start}
-  #sdItems li{display:flex;justify-content:space-between;font-size:24px;padding:9px 18px;border-radius:12px;background:#F3F0EA}
+  #sdList h2{margin:0;font-size:30px;color:var(--accent)}
+  #sdItems{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;width:min(560px,100%);margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:5px}   /* 直式：由上往下依時間排 */
+  #sdItems li{flex:none;display:flex;justify-content:space-between;font-size:22px;padding:4px 20px;border-radius:12px;background:#F3F0EA}
   #sdItems li b{color:var(--accent)} #sdItems .empty{justify-content:center;color:var(--soft);background:none}
   #sdList .row{display:flex;gap:16px} #sdList button{padding:14px 26px;font-size:22px;font-weight:700;border:3px solid var(--line);border-radius:16px}
   #sdList #sdEdit{background:var(--accent);color:#fff;border-color:var(--accent)}
-  @media (max-width:700px) and (orientation:portrait){ .sdMain{flex-direction:column;gap:10px} #sdClock{max-height:none} .sdAdj button{width:48px;height:48px;font-size:30px} .sdActs{grid-template-columns:repeat(3,1fr);gap:6px} .sdActs button{height:44px;font-size:17px} #sdItems{grid-template-columns:1fr;grid-auto-flow:row;grid-template-rows:none} #sdItems li{font-size:20px} }
+  @media (max-width:700px) and (orientation:portrait){ .sdMain{flex-direction:column;gap:10px} #sdClock{max-height:none} .sdAdj button{width:48px;height:48px;font-size:30px} .sdActs{grid-template-columns:repeat(3,1fr);gap:6px} .sdActs button{height:44px;font-size:17px} #sdItems li{font-size:20px} }
   /* ===== 對話練習 ===== */
   :root{--ask:#4F7194;--ans:#B07A4F}
   #cvView{height:100dvh;display:grid;gap:16px;
@@ -598,7 +598,7 @@
 <div id="scView" class="hidden">
   <div class="top"><span id="scName">聲音練習・音階往上</span><span></span></div>
   <div class="pic">
-    <div class="scGuide"><span id="scNote">Do</span><small id="scHint">持續 3 秒</small></div>
+    <div class="scGuide"><span id="scNote">Do</span><small id="scHint">持續 2 秒</small></div>
     <div class="scHold" id="scHold"><i></i></div>
     <div class="mxStage"><svg id="scSvg" viewBox="0 0 1000 520" preserveAspectRatio="xMidYMid meet"></svg></div>
     <div class="mxStatus" id="scStatus">按下麥克風開始</div>
@@ -2671,8 +2671,8 @@ $("cvMic").onclick = () => {
 </script>
 <script>
 // ===================== 聲音練習：音階往上／往下 =====================
-// 樓梯五階：Do Re Mi Fa So。每個音持續發聲約 3 秒，球就跳到下一階
-const SC = { HOLD: 3000, NOTES: ["Do","Re","Mi","Fa","So"], FREQ: [261.63, 293.66, 329.63, 349.23, 392.00] };
+// 樓梯五階：Do Re Mi Fa So。每個音持續發聲約 2 秒，球就跳到下一階
+const SC = { HOLD: 2000, NOTES: ["Do","Re","Mi","Fa","So"], FREQ: [261.63, 293.66, 329.63, 349.23, 392.00] };
 let sc = { dir: "up", state: "idle", stream: null, ctx: null, raf: 0, anim: 0, idx: 0, done: { up: 0, down: 0 }, toneCtx: null };
 // 第 k 個要唱的音（往上：Do→So；往下：So→Do），球在第 k 塊樓梯
 const scNoteAt = k => sc.dir === "up" ? k : 4 - k;
@@ -2739,7 +2739,7 @@ async function scBegin(){
   const recent = []; let thr = 0.006, lv = 0, held = 0, last = performance.now(), quietSince = 0, ready = false, lastAct = performance.now();
   sc.state = "listen"; $("scMic").classList.add("listening"); $("scMicLabel").textContent = "按我停止";
   scDraw();
-  scStatus(`唱「${SC.NOTES[scNoteAt(sc.idx)]}」，持續 3 秒`);
+  scStatus(`唱「${SC.NOTES[scNoteAt(sc.idx)]}」，持續 2 秒`);
   const loop = () => {
     if(sc.state === "idle") return;
     an.getFloatTimeDomainData(buf);
@@ -2759,11 +2759,11 @@ async function scBegin(){
       if(held >= SC.HOLD){
         held = 0; scJump();
         if(sc.idx >= 5){ scSetHold(1); setTimeout(() => { if(sc.state !== "idle") scFinish(); }, 600); sc.state = "end"; return; }
-        scStatus(`很好！接著唱「${SC.NOTES[scNoteAt(sc.idx)]}」，持續 3 秒`, true);
+        scStatus(`很好！接著唱「${SC.NOTES[scNoteAt(sc.idx)]}」，持續 2 秒`, true);
       }
     }else if(lv < thr * 0.6){
       if(!quietSince) quietSince = now;
-      if(now - quietSince > 600 && held > 0){ held = 0; if(ready) scStatus(`聲音停了，再唱一次「${SC.NOTES[scNoteAt(sc.idx)]}」，要持續 3 秒`); }   // 中斷太久就重算這個音
+      if(now - quietSince > 600 && held > 0){ held = 0; if(ready) scStatus(`聲音停了，再唱一次「${SC.NOTES[scNoteAt(sc.idx)]}」，要持續 2 秒`); }   // 中斷太久就重算這個音
     }
     scSetHold(held / SC.HOLD);
     if(now - lastAct > 20000){ scFinish(); return; }   // 太久沒有聲音就結束
@@ -2786,7 +2786,7 @@ function scReset(clear){
   if(clear === true) sc.done[sc.dir] = 0;
   renderDone("scDone", sc.done[sc.dir]); sc.idx = 0; scDraw(); scSetHold(0);
   $("scMicLabel").textContent = "按我開始";
-  scStatus(sc.dir === "up" ? "按下麥克風，從 Do 開始，每個音持續 3 秒" : "按下麥克風，從 So 開始，每個音持續 3 秒");
+  scStatus(sc.dir === "up" ? "按下麥克風，從 Do 開始，每個音持續 2 秒" : "按下麥克風，從 So 開始，每個音持續 2 秒");
 }
 function scOpen(dir){ sc.dir = dir; $("scName").textContent = "聲音練習・" + (dir === "up" ? "音階往上" : "音階往下"); showPage("scView"); scReset(); }
 $("scUpStart").onclick = () => scOpen("up");
@@ -3003,7 +3003,6 @@ SD_ACTS.forEach(a => {
 function sdShowList(){
   speechSynthesis.cancel();
   const ts = Object.keys(sd.plan).map(Number).sort((a, b) => a - b);
-  $("sdItems").style.setProperty("--rows", Math.max(1, Math.ceil(ts.length / 2)));   // 兩欄：先排左欄再排右欄
   $("sdItems").innerHTML = ts.length ? ts.map(t => `<li><span>${sdTimeText(t)}</span><b>${sd.plan[t]}</b></li>`).join("") : `<li class="empty">還沒有選任何活動</li>`;
   $("sdList").classList.remove("hidden");
 }
