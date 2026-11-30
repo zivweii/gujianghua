@@ -268,7 +268,7 @@
   #auView .pic{grid-area:pic;background:var(--card);border-radius:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px;min-height:0}
   #auView .tools{grid-area:tools}
   #auView .rmStage{position:relative}
-  .auModes button{height:58px}
+  .auModes{gap:10px} .auModes button{height:clamp(42px,7vh,58px)}   /* 七個選項，螢幕矮一點時按鈕跟著變矮 */
   .auCard span.l3{font-size:min(20vh,160px)} .auCard span.l4{font-size:min(16vh,128px)}
   .auBeat{display:flex;align-items:center;gap:16px}
   .auBeat button{width:52px;height:52px;border-radius:50%;font-size:32px;font-weight:700;color:var(--accent);border:3px solid var(--line);line-height:1}
@@ -584,7 +584,7 @@
   <div class="pic">
     <div class="rmStage">
       <div class="rmShow"><div class="rmCard auCard"><span id="auItem">預備</span></div></div>
-      <div class="rmModes auModes" id="auModes"><button data-m="num">數字</button><button data-m="zodiac">生肖</button><button data-m="season">季節</button><button data-m="week">星期</button><button data-m="month">月份</button><button data-m="date">日期</button></div>
+      <div class="rmModes auModes" id="auModes"><button data-m="num">數字</button><button data-m="zodiac">生肖</button><button data-m="season">季節</button><button data-m="rainbow">彩虹</button><button data-m="week">星期</button><button data-m="month">月份</button><button data-m="date">日期</button></div>
     </div>
     <div class="auBeat"><button id="auMinus" aria-label="減慢">−</button><div class="auBpm"><i id="auDot"></i><b id="auBpmNum">60</b><span>BPM</span></div><button id="auPlus" aria-label="加快">＋</button></div>
   </div>
@@ -766,8 +766,8 @@
       <div class="row"><button id="sdEdit">回去修改</button><button id="sdClear">重新排程</button></div></div>
   </div>
   <div class="nav">
-    <button id="sdPrev"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>上一題</button>
-    <button id="sdNext"><svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>下一題</button>
+    <button id="sdPrev"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>上個時段</button>
+    <button id="sdNext"><svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>下個時段</button>
     <button id="sdHome"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>回到選單</button>
   </div>
   <div class="tools">
@@ -2426,6 +2426,7 @@ const AU_SEQ = {
   month: Array.from({length: 12}, (_, i) => zhNum(i + 1) + "月"),
   date: Array.from({length: 31}, (_, i) => zhNum(i + 1) + "號"),
   season: ["春","夏","秋","冬"],
+  rainbow: ["紅","橙","黃","綠","藍","靛","紫"],
 };
 const AU_MIN = 40, AU_MAX = 60;   // 自動語的速度範圍
 let au = { bpm: Math.min(AU_MAX, Math.max(AU_MIN, store.get("auBpm", 50))), mode: store.get("auMode", "num"), sound: store.get("auSound", "on"),
@@ -2970,7 +2971,7 @@ $("tmMic").onclick = () => {
 // 時間從早上 6 點到晚上 11 點，每次 30 分鐘；每個時間選一個活動，最後列出作息表
 const SD_ACTS = ["起床","吃早餐","吃午餐","吃點心","吃晚餐","工作","復健","運動","散步","看電視","休息","睡覺"];
 const SD_START = 6 * 60, SD_END = 23 * 60;
-let sd = { t: SD_START, plan: store.get("sdPlan", {}), voiceIdx: 0 };
+let sd = { t: SD_START, plan: {}, voiceIdx: 0 };   // 每次進來都從空白開始（不保留上次的選擇）
 const zhH = n => ["零","一","兩","三","四","五","六","七","八","九","十","十一","十二"][n];
 // 時間說法：早上 5–11 點、中午 12 點、下午 1–5 點、晚上 6–11 點（12 小時制＋時段）
 function sdPeriod(t){ const h = Math.floor(t / 60); return h < 12 ? "早上" : h < 13 ? "中午" : h < 18 ? "下午" : "晚上"; }
@@ -2997,7 +2998,7 @@ function sdRender(){
 function sdGo(t){ speechSynthesis.cancel(); sd.t = Math.max(SD_START, Math.min(SD_END, t)); sd.voiceIdx = 0; $("sdList").classList.add("hidden"); sdRender(); }
 SD_ACTS.forEach(a => {
   const b = document.createElement("button"); b.textContent = a;
-  b.onclick = () => { if(sd.plan[sd.t] === a) delete sd.plan[sd.t]; else sd.plan[sd.t] = a; store.set("sdPlan", sd.plan); sd.voiceIdx = 0; sdRender(); };   // 再按一次同一個＝取消
+  b.onclick = () => { if(sd.plan[sd.t] === a) delete sd.plan[sd.t]; else sd.plan[sd.t] = a; sd.voiceIdx = 0; sdRender(); };   // 再按一次同一個＝取消
   $("sdActs").appendChild(b);
 });
 function sdShowList(){
@@ -3006,7 +3007,7 @@ function sdShowList(){
   $("sdItems").innerHTML = ts.length ? ts.map(t => `<li><span>${sdTimeText(t)}</span><b>${sd.plan[t]}</b></li>`).join("") : `<li class="empty">還沒有選任何活動</li>`;
   $("sdList").classList.remove("hidden");
 }
-$("sdStart").onclick = () => { unlockSpeech(); showPage("sdView"); sdGo(SD_START); };
+$("sdStart").onclick = () => { unlockSpeech(); sd.plan = {}; try{ localStorage.removeItem("sdPlan"); }catch(e){} showPage("sdView"); sdGo(SD_START); };
 $("sdMinus").onclick = () => sdGo(sd.t - 30);
 $("sdPlus").onclick = () => sdGo(sd.t + 30);
 $("sdPrev").onclick = () => sdGo(sd.t - 30);
@@ -3014,7 +3015,7 @@ $("sdNext").onclick = () => { if(sd.t >= SD_END){ sdShowList(); chime(); } else 
 $("sdHome").onclick = () => { speechSynthesis.cancel(); showPage("timeView"); };
 $("sdShowList").onclick = sdShowList;
 $("sdEdit").onclick = () => sdGo(SD_START);
-$("sdClear").onclick = () => { sd.plan = {}; store.set("sdPlan", sd.plan); sdGo(SD_START); };
+$("sdClear").onclick = () => { sd.plan = {}; sdGo(SD_START); };
 // 整句朗讀：「早上六點在睡覺」
 $("sdReadAll").onclick = () => speak(sdSentence(sd.t));
 // 語音提示：依序唸「早上」→「早上六點」→「睡覺」（循環）
