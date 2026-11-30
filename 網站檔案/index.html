@@ -2807,8 +2807,8 @@ function tmDrawSky(r){
   const sky = { am: ["#BFE4FA","#FFF1C9"], pm: ["#5FB6EE","#BFE6FF"], night: ["#14234A","#2E4475"] }[r.p];
   let s = `<defs><linearGradient id="tmG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky[0]}"/><stop offset="1" stop-color="${sky[1]}"/></linearGradient><clipPath id="tmClip"><rect width="300" height="400" rx="28"/></clipPath></defs><g clip-path="url(#tmClip)"><rect width="300" height="400" fill="url(#tmG)"/>`;
   const sun = (x, y) => `<circle cx="${x}" cy="${y}" r="42" fill="#FFC531"/>` + [...Array(12)].map((_, i) => { const a = i * Math.PI / 6; return `<line x1="${x + Math.cos(a) * 54}" y1="${y + Math.sin(a) * 54}" x2="${x + Math.cos(a) * 72}" y2="${y + Math.sin(a) * 72}" stroke="#FFC531" stroke-width="8" stroke-linecap="round"/>`; }).join("");
-  if(r.p === "am") s += sun(80, 270);
-  else if(r.p === "pm") s += sun(200, 95);
+  if(r.p === "am") s += sun(85, 205);
+  else if(r.p === "pm") s += sun(205, 150);
   else{
     s += `<circle cx="190" cy="110" r="48" fill="#FFF4C2"/><circle cx="212" cy="96" r="44" fill="#1A2B55"/>`;   // 彎彎的月亮
     [[50,60],[90,170],[250,60],[60,250],[250,210],[150,40],[140,200]].forEach(([x, y]) => s += `<circle cx="${x}" cy="${y}" r="4" fill="#fff"/>`);
@@ -2859,10 +2859,12 @@ function tmDigits(t){
 }
 function tmCheck(t){
   const r = tmCur(); t = tmDigits(t);
-  const hourOk = new RegExp(`(^|[^0-9])${r.h}點`).test(t) || new RegExp(`(^|[^0-9])${r.h}:${String(r.m).padStart(2, "0")}`).test(t);
+  const hs = r.p === "pm" || r.p === "night" ? [r.h, r.h + 12] : [r.h];   // 下午、晚上也接受 24 小時制（15點）
+  const hourOk = hs.some(h => new RegExp(`(^|[^0-9])${h}點`).test(t));
   const minOk = r.m === 0 ? !/點([1-9]|[1-5][0-9])分/.test(t) && !/點半/.test(t)
-    : new RegExp(`點0?${r.m}分?`).test(t) || (r.m === 30 && /點半/.test(t)) || new RegExp(`:${String(r.m).padStart(2, "0")}`).test(t);
-  const perOk = !r.p || (r.p === "am" ? /早上|上午|早晨/.test(t) : r.p === "pm" ? /下午/.test(t) : /晚上|夜/.test(t));
+    : new RegExp(`點0?${r.m}(分|$|[^0-9])`).test(t) || (r.m === 30 && /點半/.test(t));
+  const h24 = r.p && r.p !== "am" && new RegExp(`(^|[^0-9])${r.h + 12}點`).test(t);   // iPad 可能把「下午三點」寫成「15:45」
+  const perOk = !r.p || h24 || (r.p === "am" ? /早上|上午|早晨/.test(t) : r.p === "pm" ? /下午/.test(t) : /晚上|夜/.test(t));
   return hourOk && minOk && perOk;
 }
 function tmSetListening(on){ tm.listening = on; $("tmMic").classList.toggle("listening", on); $("tmMicLabel").textContent = on ? "聽你說…" : "按我說"; }
@@ -2877,7 +2879,8 @@ $("tmMic").onclick = () => {
   let got = false;
   rec.onresult = e => {
     got = true;
-    const alts = [...e.results[0]].map(a => clean(a.transcript));
+    // iPad 常把時間辨識成「12:55」：先把「12:55」換成「12點55分」再判斷
+    const alts = [...e.results[0]].map(a => clean(a.transcript.replace(/(\d{1,2})\s*[:：]\s*(\d{2})/g, (_, h, m) => `${+h}點${+m}分`)));
     const heard = `<span class="heard">聽到：${[...e.results[0]][0].transcript}</span>`;
     if(alts.some(tmCheck)){ tm.solved = true; tmRenderHint(); tmSay("ok", "答對了！" + heard); chime(); }
     else tmSay("retry", "再試一次" + heard);
