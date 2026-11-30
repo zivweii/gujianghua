@@ -288,7 +288,9 @@
   .cvMic.listening{background:#C2553F}
   .cvRole span[data-r="ask"].on{background:var(--ask)} .cvRole span[data-r="answer"].on{background:var(--ans)}
   .cvRole span{font-size:20px;padding:6px 22px}
-  #convBtns .catBtn{color:var(--accent);font-size:28px;font-weight:700;height:96px}
+  #convBtns{grid-template-columns:repeat(3,1fr)}
+  #convBtns .catBtn{color:var(--accent);font-size:30px;font-weight:700;height:110px;white-space:nowrap}
+  @media (max-width:520px){ #convBtns{grid-template-columns:1fr} #convBtns .catBtn{font-size:26px;height:84px} }
   #cvView .tools{grid-area:tools}
   @media (max-width:700px) and (orientation:portrait){
     #cvView{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto 1fr auto;grid-template-areas:"top" "nav" "boxes" "tools";gap:12px}
@@ -765,9 +767,9 @@
   </div>
 </div>
 
-<script>const DATA_V = "21f1ee16";</script>
-<script src="data/index.js?v=21f1ee16"></script>
-<script src="data/func_index.js?v=21f1ee16"></script>
+<script>const DATA_V = "216c0add";</script>
+<script src="data/index.js?v=216c0add"></script>
+<script src="data/func_index.js?v=216c0add"></script>
 <script>
 const $ = id => document.getElementById(id);
 const store = {
@@ -2289,7 +2291,8 @@ const AU_SEQ = {
   date: Array.from({length: 31}, (_, i) => zhNum(i + 1) + "號"),
   season: ["春","夏","秋","冬"],
 };
-let au = { bpm: Math.min(90, Math.max(40, store.get("auBpm", 60))), mode: store.get("auMode", "num"), sound: store.get("auSound", "on"),
+const AU_MIN = 40, AU_MAX = 60;   // 自動語的速度範圍
+let au = { bpm: Math.min(AU_MAX, Math.max(AU_MIN, store.get("auBpm", 50))), mode: store.get("auMode", "num"), sound: store.get("auSound", "on"),
            on: false, ctx: null, t0: 0, next: 0, beat: 0, raf: 0, timer: 0, off: 0, shown: -1, said: -1 };
 // 第 i 拍（從開始算）要顯示的字：預備、開始、題目…；唸完一輪回傳 null（自動停止）
 function auText(i){
@@ -2314,10 +2317,11 @@ function auRender(){
   [...$("auModes").children].forEach(b => b.classList.toggle("on", b.dataset.m === au.mode));
   $("auSound").querySelectorAll("span").forEach(sp => sp.classList.toggle("on", sp.dataset.l === au.sound));
   $("auBpmNum").textContent = au.bpm;
+  $("auMinus").disabled = au.bpm <= AU_MIN; $("auPlus").disabled = au.bpm >= AU_MAX;
 }
 function auSetBpm(v){
   const old = au.bpm;
-  au.bpm = Math.min(90, Math.max(40, Math.round(v))); store.set("auBpm", au.bpm); auRender();
+  au.bpm = Math.min(AU_MAX, Math.max(AU_MIN, Math.round(v))); store.set("auBpm", au.bpm); auRender();
   if(au.on && old !== au.bpm){   // 播放中改速度：從目前位置接著算
     const now = auNow(), phase = (now - au.t0) * old / 60;
     au.t0 = now - phase * 60 / au.bpm; au.next = au.t0 + Math.ceil(phase) * 60 / au.bpm; au.beat = Math.ceil(phase);
