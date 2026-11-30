@@ -284,7 +284,7 @@
   /* ===== 時間練習：看時鐘 ===== */
   #tmView .tools{grid-area:tools}
   .tmStage{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;gap:28px}
-  #tmClock{height:100%;max-height:100%;width:auto;max-width:100%;aspect-ratio:1}
+  #tmClock{cursor:pointer;height:100%;max-height:100%;width:auto;max-width:100%;aspect-ratio:1}
   #tmSky{height:72%;width:auto;aspect-ratio:1;flex:none;object-fit:cover;border-radius:28px}
   #tmDone{position:absolute;inset:0;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;border-radius:24px;z-index:3}
   #tmDone.hidden{display:none}
@@ -293,7 +293,7 @@
   #timeBtns{grid-template-columns:repeat(3,1fr)}
   #timeBtns .catBtn{color:var(--accent);font-size:30px;font-weight:700;height:110px;white-space:nowrap}
   @media (max-width:520px){ #timeBtns{grid-template-columns:1fr} #timeBtns .catBtn{font-size:26px;height:84px} }
-  @media (max-width:700px) and (orientation:portrait){ .tmStage{gap:8px;flex-direction:column} #tmSky{height:auto;width:auto;max-height:32%;aspect-ratio:1} #tmClock{flex:1;min-height:0;height:auto;width:100%} }
+  @media (max-width:700px) and (orientation:portrait){ #tmView .top>span:first-child{font-size:15px;white-space:nowrap} #tmFace span{padding:6px 8px;font-size:15px} .tmStage{gap:8px;flex-direction:column} #tmSky{height:auto;width:auto;max-height:32%;aspect-ratio:1} #tmClock{flex:1;min-height:0;height:auto;width:100%} }
   /* ===== 對話練習 ===== */
   :root{--ask:#4F7194;--ans:#B07A4F}
   #cvView{height:100dvh;display:grid;gap:16px;
@@ -733,7 +733,7 @@
 </div>
 <div id="tmView" class="hidden">
   <div class="top"><span>時間練習・看時鐘</span>
-    <div class="gTopR"><button class="levelBtn" id="tmLevel"><span data-l="easy">簡單</span><span data-l="hard">困難</span></button><span id="tmProgress"></span></div></div>
+    <div class="gTopR"><button class="levelBtn" id="tmFace"><span data-l="analog">指針時鐘</span><span data-l="digital">電子鐘</span></button><span id="tmProgress"></span></div></div>
   <div class="pic">
     <div class="tmStage"><img id="tmSky" class="hidden" alt=""><svg id="tmClock" viewBox="0 0 400 400"></svg></div>
     <div class="hint sentence" id="tmHint"></div>
@@ -2763,7 +2763,8 @@ $("rHint").addEventListener("click", () => { if(rFunc && rDoneRound) $("rHint").
 <script>
 // ===================== 時間練習：看時鐘 =====================
 // 系統出 20 題時間（分鐘都是 5 的倍數），病人說出幾點幾分；困難版加上早上／下午／晚上，旁邊畫太陽或月亮
-let tm = { level: store.get("tmLevel", "easy"), rounds: [], pos: 0, voiceStep: 0, textStep: 0, solved: false, rec: null, listening: false };
+// 題目一律含早上／中午／下午／晚上；右上角切換「指針時鐘」或「電子鐘」（同一題，只換顯示方式）
+let tm = { level: "hard", face: store.get("tmFace", "analog"), h24: store.get("tmH24", false), rounds: [], pos: 0, voiceStep: 0, textStep: 0, solved: false, rec: null, listening: false };
 const TM_PERIOD = { am: "早上", noon: "中午", pm: "下午", night: "晚上" };
 function tmMakeRounds(){
   const out = [];
@@ -2801,6 +2802,34 @@ function tmDrawClock(r){
   s += `<circle cx="${C}" cy="${C}" r="10" fill="#fff" stroke="#222" stroke-width="4"/>`;
   $("tmClock").innerHTML = s;
 }
+// 電子鐘：像液晶時鐘，大大的七段數字（12 小時制，例如 10:20）
+const TM_SEG = { 0:"abcdef", 1:"bc", 2:"abged", 3:"abgcd", 4:"fgbc", 5:"afgcd", 6:"afgedc", 7:"abc", 8:"abcdefg", 9:"abcdfg" };
+function tmDigit(d, x, y){
+  const w = 120, h = 230, t = 24, gp = 4;
+  const hs = (x0, y0, L) => `M${x0 + gp} ${y0} L${x0 + gp + t / 2} ${y0 - t / 2} L${x0 + L - gp - t / 2} ${y0 - t / 2} L${x0 + L - gp} ${y0} L${x0 + L - gp - t / 2} ${y0 + t / 2} L${x0 + gp + t / 2} ${y0 + t / 2}Z`;
+  const vs = (x0, y0, L) => `M${x0} ${y0 + gp} L${x0 + t / 2} ${y0 + gp + t / 2} L${x0 + t / 2} ${y0 + L - gp - t / 2} L${x0} ${y0 + L - gp} L${x0 - t / 2} ${y0 + L - gp - t / 2} L${x0 - t / 2} ${y0 + gp + t / 2}Z`;
+  const P = { a: hs(x, y + t / 2, w), g: hs(x, y + h / 2, w), d: hs(x, y + h - t / 2, w),
+              f: vs(x + t / 2, y, h / 2), b: vs(x + w - t / 2, y, h / 2), e: vs(x + t / 2, y + h / 2, h / 2), c: vs(x + w - t / 2, y + h / 2, h / 2) };
+  const on = d === null ? "" : TM_SEG[d];
+  return Object.entries(P).map(([k, path]) => `<path d="${path}" fill="${on.includes(k) ? "#1F2421" : "rgba(31,36,33,.07)"}"/>`).join("");
+}
+function tmDrawDigital(r){
+  // 24 小時制：下午、晚上加 12（中午 12 點不變）
+  const hh = tm.h24 && (r.p === "pm" || r.p === "night") ? r.h + 12 : r.h, mm = String(r.m).padStart(2, "0");
+  let s = `<rect x="6" y="6" width="708" height="388" rx="34" fill="#fff" stroke="#D9D6CF" stroke-width="4"/><rect x="34" y="34" width="652" height="332" rx="12" fill="#C8D5CB"/>`;
+  s += tmDigit(hh >= 10 ? Math.floor(hh / 10) : null, 70, 104) + tmDigit(hh % 10, 210, 104);
+  s += `<text x="670" y="70" text-anchor="end" font-size="24" font-weight="700" fill="#4E5A52" font-family="system-ui, sans-serif">${tm.h24 ? "24小時制" : "12小時制"}</text>`;
+  s += `<rect x="352" y="167" width="22" height="30" rx="4" fill="#1F2421"/><rect x="352" y="257" width="22" height="30" rx="4" fill="#1F2421"/>`;
+  s += tmDigit(+mm[0], 400, 104) + tmDigit(+mm[1], 540, 104);
+  $("tmClock").setAttribute("viewBox", "0 0 720 400"); $("tmClock").style.aspectRatio = "720/400";
+  $("tmClock").innerHTML = s;
+}
+function tmDraw(r){
+  if(tm.face === "digital") tmDrawDigital(r);
+  else { $("tmClock").setAttribute("viewBox", "0 0 400 400"); $("tmClock").style.aspectRatio = "1"; tmDrawClock(r); }
+}
+// 點一下電子鐘：切換 12 小時制／24 小時制
+$("tmClock").addEventListener("click", () => { if(tm.face !== "digital") return; tm.h24 = !tm.h24; store.set("tmH24", tm.h24); tmDrawDigital(tmCur()); });
 // 困難版：旁邊放同一個地方的照片（早上、中午、下午、晚上），讓病人判斷是什麼時候
 function tmLoadSky(){
   return new Promise(ok => {
@@ -2815,7 +2844,7 @@ function tmDrawSky(r){
 }
 function tmRenderHint(){
   const r = tmCur();
-  $("tmLevel").querySelectorAll("span").forEach(sp => sp.classList.toggle("on", sp.dataset.l === tm.level));
+  $("tmFace").querySelectorAll("span").forEach(sp => sp.classList.toggle("on", sp.dataset.l === tm.face));
   if(tm.solved || tm.textStep >= 2){ $("tmHint").innerHTML = `<span class="blank">${tmFullText(r)}</span>`; return; }
   if(tm.textStep === 1){ $("tmHint").innerHTML = `<span class="blank">${tmHourText(r)}</span>` + (r.m ? "＿＿分" : ""); return; }
   $("tmHint").innerHTML = (r.p ? "＿＿" : "") + "＿點" + (r.m ? "＿＿分" : "");
@@ -2825,14 +2854,14 @@ function tmShow(){
   tmStopListening(); speechSynthesis.cancel();
   tm.voiceStep = tm.textStep = 0; tm.solved = false;
   $("tmDone").classList.add("hidden");
-  const r = tmCur(); tmDrawClock(r); tmDrawSky(r);
+  const r = tmCur(); tmDraw(r); tmDrawSky(r);
   tmSay("", ""); tmRenderHint();
   $("tmProgress").textContent = `${tm.pos + 1} / ${ROUNDS}`;
   $("tmPrev").disabled = tm.pos === 0; $("tmNext").disabled = false;
 }
 function tmStartRounds(){ tm.rounds = tmMakeRounds(); tm.pos = 0; tmShow(); }
 $("tmStart").onclick = async () => { unlockSpeech(); await tmLoadSky(); showPage("tmView"); tmStartRounds(); };
-$("tmLevel").onclick = () => { tm.level = tm.level === "easy" ? "hard" : "easy"; store.set("tmLevel", tm.level); tmStartRounds(); };
+$("tmFace").onclick = () => { tm.face = tm.face === "analog" ? "digital" : "analog"; store.set("tmFace", tm.face); tmDraw(tmCur()); tmRenderHint(); };
 $("tmPrev").onclick = () => { if(tm.pos > 0){ tm.pos--; tmShow(); } };
 $("tmNext").onclick = () => {
   if(tm.pos < ROUNDS - 1){ tm.pos++; tmShow(); return; }
