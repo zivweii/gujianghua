@@ -190,7 +190,7 @@
   .mxGuide{font-size:38px;font-weight:700;letter-spacing:4px}
   .mxStage{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center}
   .mxStage svg{width:100%;height:100%;max-height:56vh}
-  .mxStep{fill:#ECE8E1;transition:fill .3s} .mxStep.reached{fill:#CFE3DB} .mxStep.top{fill:#F3E2BC} .mxStep.top.reached{fill:#E0A83A}
+  .mxGrass{fill:#A9C99A;transition:fill .3s} .mxGrass.reached{fill:#5FA36F} .mxGrass.goal.reached{fill:#E0A83A}
   .mxBall{fill:#E0703A}
   .mxDb{position:absolute;left:24px;top:20px;display:flex;flex-direction:column;gap:6px;min-width:150px}
   .mxDbNum{font-size:44px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
@@ -206,6 +206,24 @@
   @media (max-width:700px) and (orientation:portrait){
     #mxView{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto 1fr auto;grid-template-areas:"top" "nav" "pic" "tools";gap:12px}
     .mxDb{position:static;align-self:flex-start} .mxGuide{font-size:28px} .mxStatus{font-size:18px}
+  }
+  /* ===== 聲音練習：音階往上／往下 ===== */
+  #scView{height:100dvh;display:grid;gap:16px;
+    padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
+    grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto 1fr auto;grid-template-areas:"top top" "pic nav" "tools nav"}
+  #scView .top{grid-area:top;display:flex;justify-content:space-between;align-items:center;color:var(--soft);font-size:18px}
+  #scView .pic{grid-area:pic;background:var(--card);border-radius:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px;min-height:0;position:relative}
+  #scView .tools{grid-area:tools}
+  .scGuide{display:flex;align-items:baseline;gap:14px}
+  .scGuide span{font-size:64px;font-weight:800;color:var(--accent);line-height:1}
+  .scGuide small{font-size:22px;color:var(--soft)}
+  .scHold{width:min(420px,70%);height:16px;border-radius:8px;background:var(--line);overflow:hidden}
+  .scHold i{display:block;height:100%;width:0;background:var(--accent)}
+  .scStep{fill:#ECE8E1;transition:fill .3s} .scStep.reached{fill:#CFE3DB} .scStep.now{fill:#F3E2BC}
+  .scLbl{font-size:34px;font-weight:700;fill:#8A857C;text-anchor:middle} .scLbl.now{fill:#C77B2E} .scLbl.reached{fill:var(--accent)}
+  @media (max-width:700px) and (orientation:portrait){
+    #scView{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto 1fr auto;grid-template-areas:"top" "nav" "pic" "tools";gap:12px}
+    .scGuide span{font-size:48px} .scGuide small{font-size:18px}
   }
   /* ===== 聲音練習：節奏練習（節拍器） ===== */
   #rmView{height:100dvh;display:grid;gap:16px;
@@ -487,7 +505,7 @@
     <button class="back" data-back><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>主題</button>
     <h1>聲音練習</h1></div></div>
   <div class="secTitle">選一個練習</div>
-  <div class="catBtns" id="voiceBtns"><button class="catBtn" id="mptStart">最長發聲</button><button class="catBtn" id="glUpStart">滑音往上</button><button class="catBtn" id="glDownStart">滑音往下</button><button class="catBtn" id="mxStart">最大音量</button><button class="catBtn" id="crStart">音量漸強</button><button class="catBtn" id="rmStart">節奏練習</button><button class="catBtn" id="auStart">自動語</button></div>
+  <div class="catBtns" id="voiceBtns"><button class="catBtn" id="mptStart">最長發聲</button><button class="catBtn" id="glUpStart">滑音往上</button><button class="catBtn" id="glDownStart">滑音往下</button><button class="catBtn" id="mxStart">最大音量</button><button class="catBtn" id="crStart">音量漸強</button><button class="catBtn" id="scUpStart">音階往上</button><button class="catBtn" id="scDownStart">音階往下</button><button class="catBtn" id="rmStart">節奏練習</button><button class="catBtn" id="auStart">自動語</button></div>
 </div>
 <div id="rmView" class="hidden">
   <div class="top"><span>聲音練習・節奏練習</span><span></span></div>
@@ -540,6 +558,24 @@
   </div>
   <div class="tools">
     <button class="mic" id="auPlay"><svg id="auIcon" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z" fill="currentColor"/></svg><span id="auPlayLabel">開始</span></button>
+  </div>
+</div>
+<div id="scView" class="hidden">
+  <div class="top"><span id="scName">聲音練習・音階往上</span><span></span></div>
+  <div class="pic">
+    <div class="scGuide"><span id="scNote">Do</span><small id="scHint">持續 3 秒</small></div>
+    <div class="scHold" id="scHold"><i></i></div>
+    <div class="mxStage"><svg id="scSvg" viewBox="0 0 1000 520" preserveAspectRatio="xMidYMid meet"></svg></div>
+    <div class="mxStatus" id="scStatus">按下麥克風開始</div>
+    <ol class="doneLog" id="scDone"></ol>
+  </div>
+  <div class="nav">
+    <button id="scReset"><svg viewBox="0 0 24 24"><path d="M4 4v6h6"/><path d="M5 15a8 8 0 102-8.5L4 10"/></svg>重來</button>
+    <button id="scHome"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>回到選單</button>
+  </div>
+  <div class="tools">
+    <button class="tool" id="scTone"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>聽音高</button>
+    <button class="mic" id="scMic"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0"/><path d="M12 18v3"/></svg><span id="scMicLabel">按我開始</span></button>
   </div>
 </div>
 <div id="mxView" class="hidden">
@@ -799,7 +835,7 @@ const THEMES = [
   { id: "voice", name: "聲音練習", page: "voiceView" },
 ];
 let theme = null;
-const PAGES = ["themeView","homeView","practiceView","classView","groupSetupView","oddView","groupView","listenSetupView","listenView","readSetupView","readView","flSetupView","frSetupView","voiceView","auView","convView","cvView","mnSetupView","mlSetupView","mrSetupView","mptView","glView","crView","mxView","rmView"];
+const PAGES = ["themeView","homeView","practiceView","classView","groupSetupView","oddView","groupView","listenSetupView","listenView","readSetupView","readView","flSetupView","frSetupView","voiceView","auView","convView","cvView","mnSetupView","mlSetupView","mrSetupView","mptView","glView","crView","scView","mxView","rmView"];
 function showPage(id){ PAGES.forEach(p => $(p).classList.toggle("hidden", p !== id)); }
 THEMES.forEach(t => {
   const b = document.createElement("button");
@@ -1997,32 +2033,40 @@ window.addEventListener("resize", () => { if(!$("crView").classList.contains("hi
 </script>
 <script>
 // ===================== 聲音練習：最大音量（階梯） =====================
-// 每發一聲大聲的「ㄚ」超過 MX.GOAL 分貝，球就往上跳一階；簡單 3 階、困難 5 階。
+// 每發一聲大聲的「ㄚ」超過 MX.GOAL 分貝，球就跳過一個坑洞；簡單 3 個、困難 5 個。
 // 分貝是「估計值」：網頁只能拿到相對音量，用 MX.OFFSET 換算成大約的分貝（iPad 麥克風、AGC 關閉）。
 const MX = { GOAL: 60, REARM: 55, OFFSET: 94, MIN: 30, MAXDB: 90 };   // GOAL：超過幾分貝球才跳（2026-11-23 由 55 調高到 60）
 let mx = { level: store.get("mxLevel", "easy"), state: "idle", stream: null, ctx: null, raf: 0, pos: 0, done: 0, anim: 0 };
 const mxN = () => mx.level === "hard" ? 5 : 3;
-const mxGeo = () => {   // 階梯幾何：共 N+1 塊（最左邊一塊是起點）
-  const n = mxN(), cols = n + 1, x0 = 60, x1 = 940, yB = 500, yT = 110, w = (x1 - x0) / cols, h = (yB - yT) / cols;
-  return { n, cols, x0, w, h, yB, top: i => yB - (i + 1) * h, cx: i => x0 + w * i + w / 2, r: Math.min(w, h) * 0.32 };
+// 跳坑洞：N 個坑洞、N+1 塊地面（最左邊一塊是起點），每大聲一次跳過一個坑洞
+const mxGeo = () => {
+  const n = mxN(), cols = n + 1, x0 = 30, x1 = 970, yG = 330, yB = 480;
+  const pw = (x1 - x0) / (cols + n * 0.8), hw = pw * 0.8;   // 地面寬、坑洞寬
+  return { n, cols, x0, pw, hw, yG, yB, h: 150, top: () => yG, cx: i => x0 + i * (pw + hw) + pw / 2, r: Math.min(pw * 0.3, 40) };
 };
 function mxDraw(){
   const g = mxGeo(); let svg = "";
-  for(let i = 0; i < g.cols; i++){
-    const cls = "mxStep" + (i === g.cols - 1 ? " top" : "") + (i <= mx.pos && i > 0 ? " reached" : "");
-    svg += `<rect class="${cls}" x="${g.x0 + g.w * i + 3}" y="${g.top(i)}" width="${g.w - 6}" height="${g.yB - g.top(i)}" rx="10"/>`;
+  for(let i = 0; i < g.cols; i++){   // 地面（上面一層草）
+    const x = g.x0 + i * (g.pw + g.hw);
+    svg += `<rect x="${x}" y="${g.yG}" width="${g.pw}" height="${g.yB - g.yG}" rx="8" fill="#D9C7A3"/>`;
+    svg += `<rect class="mxGrass${i <= mx.pos && i > 0 ? " reached" : ""}${i === g.cols - 1 ? " goal" : ""}" x="${x}" y="${g.yG}" width="${g.pw}" height="22" rx="8"/>`;
+    if(i < g.cols - 1){   // 坑洞
+      const hx = x + g.pw;
+      svg += `<path d="M${hx} ${g.yG + 6} L${hx + g.hw} ${g.yG + 6} L${hx + g.hw} ${g.yB - 14} Q${hx + g.hw} ${g.yB} ${hx + g.hw - 14} ${g.yB} L${hx + 14} ${g.yB} Q${hx} ${g.yB} ${hx} ${g.yB - 14} Z" fill="#5B534A"/>`;
+      svg += `<rect x="${hx}" y="${g.yG + 6}" width="${g.hw}" height="40" fill="#3F3933"/>`;   // 坑洞口比較暗，看起來比較深
+    }
   }
-  // 最上面那階插一面小旗子
-  const fx = g.cx(g.cols - 1) + g.w * 0.22, fy = g.top(g.cols - 1);
-  svg += `<line x1="${fx}" y1="${fy}" x2="${fx}" y2="${fy - g.h * 0.9}" stroke="#8A857C" stroke-width="5"/><path d="M${fx} ${fy - g.h * 0.9} l${g.w * 0.28} ${g.h * 0.18} l${-g.w * 0.28} ${g.h * 0.18}z" fill="#E0703A"/>`;
+  // 終點插一面小旗子
+  const fx = g.cx(g.cols - 1) + g.pw * 0.25, fy = g.yG;
+  svg += `<line x1="${fx}" y1="${fy}" x2="${fx}" y2="${fy - 120}" stroke="#8A857C" stroke-width="5"/><path d="M${fx} ${fy - 120} l46 22 l-46 22z" fill="#E0703A"/>`;
   svg += `<circle class="mxBall" id="mxBall" r="${g.r}" cx="${g.cx(mx.pos)}" cy="${g.top(mx.pos) - g.r}"/>`;
   $("mxSvg").innerHTML = svg;
   $("mxLevel").querySelectorAll("span").forEach(sp => sp.classList.toggle("on", sp.dataset.l === mx.level));
 }
-function mxJump(){   // 球跳到下一階（拋物線動畫 0.45 秒）
+function mxJump(){   // 球跳過一個坑洞（拋物線動畫 0.55 秒）
   const g = mxGeo(), from = mx.pos, to = Math.min(mx.pos + 1, g.n);
   mx.pos = to;
-  const ball = $("mxBall"), x0 = g.cx(from), y0 = g.top(from) - g.r, x1 = g.cx(to), y1 = g.top(to) - g.r, t0 = performance.now(), D = 450;
+  const ball = $("mxBall"), x0 = g.cx(from), y0 = g.top(from) - g.r, x1 = g.cx(to), y1 = g.top(to) - g.r, t0 = performance.now(), D = 550;
   cancelAnimationFrame(mx.anim);
   const step = () => {
     const t = Math.min(1, (performance.now() - t0) / D), x = x0 + (x1 - x0) * t, y = y0 + (y1 - y0) * t - Math.sin(Math.PI * t) * g.h * 1.1;
@@ -2045,11 +2089,11 @@ function mxRelease(){
 }
 function mxFinish(){
   mxRelease(); mx.state = "idle";
-  if(mx.pos >= mxN()){ mxStatus("很棒！爬到最上面了", true); chime(); mx.done++; renderDone("mxDone", mx.done); $("mxMicLabel").textContent = "再來一次"; }
-  else { mxStatus(mx.pos ? `爬到第 ${mx.pos} 階，再試一次，要更大聲` : "還不夠大聲，再試一次，用力發ㄚ"); $("mxMicLabel").textContent = "再試一次"; }
+  if(mx.pos >= mxN()){ mxStatus("很棒！跳過所有坑洞了", true); chime(); mx.done++; renderDone("mxDone", mx.done); $("mxMicLabel").textContent = "再來一次"; }
+  else { mxStatus(mx.pos ? `跳過 ${mx.pos} 個坑洞，再試一次，要更大聲` : "還不夠大聲，再試一次，用力發ㄚ"); $("mxMicLabel").textContent = "再試一次"; }
 }
 async function mxBegin(){
-  if(mx.pos >= mxN()){ mx.pos = 0; mxDraw(); }   // 上次已經爬到頂，重新從底下開始
+  if(mx.pos >= mxN()){ mx.pos = 0; mxDraw(); }   // 上次已經跳到終點，重新從起點開始
   mx.ctx = new (window.AudioContext || window.webkitAudioContext)();
   try{ mx.ctx.resume(); }catch(e){}
   try{
@@ -2064,7 +2108,7 @@ async function mxBegin(){
   const buf = new Float32Array(an.fftSize);
   let lv = 0, shown = 0, loudSince = 0, quietSince = 0, armed = true, lastAct = performance.now();
   mx.state = "listen"; $("mxMic").classList.add("listening"); $("mxMicLabel").textContent = "按我停止";
-  mxStatus(`用力發「ㄚ」，超過 ${MX.GOAL} 分貝球就會往上跳`);
+  mxStatus(`用力發「ㄚ」，超過 ${MX.GOAL} 分貝球就會跳過坑洞`);
   const loop = () => {
     if(mx.state === "idle") return;
     an.getFloatTimeDomainData(buf);
@@ -2532,6 +2576,132 @@ $("cvMic").onclick = () => {
   rec.onend = () => { cvSetListening(false); if(!got) msg("", "沒有聽到聲音，請再按一次"); };
   try{ rec.start(); cvSetListening(true); }catch(e){ msg("", "無法啟動麥克風"); }
 };
+</script>
+<script>
+// ===================== 聲音練習：音階往上／往下 =====================
+// 樓梯五階：Do Re Mi Fa So。每個音持續發聲約 3 秒，球就跳到下一階
+const SC = { HOLD: 3000, NOTES: ["Do","Re","Mi","Fa","So"], FREQ: [261.63, 293.66, 329.63, 349.23, 392.00] };
+let sc = { dir: "up", state: "idle", stream: null, ctx: null, raf: 0, anim: 0, idx: 0, done: { up: 0, down: 0 }, toneCtx: null };
+// 第 k 個要唱的音（往上：Do→So；往下：So→Do），球在第 k 塊樓梯
+const scNoteAt = k => sc.dir === "up" ? k : 4 - k;
+const scGeo = () => {
+  const cols = 5, x0 = 60, x1 = 940, yB = 500, yT = 120, w = (x1 - x0) / cols, h = (yB - yT) / cols;
+  // 往上：左低右高；往下：左高右低（球都從最左邊開始）
+  const lvl = i => sc.dir === "up" ? i : cols - 1 - i;
+  return { cols, x0, w, h, yB, top: i => yB - (lvl(i) + 1) * h, cx: i => x0 + w * i + w / 2, r: Math.min(w, h) * 0.3 };
+};
+function scDraw(){
+  const g = scGeo(); let svg = "";
+  for(let i = 0; i < g.cols; i++){
+    const st = i < sc.idx ? " reached" : i === sc.idx ? " now" : "";
+    svg += `<rect class="scStep${st}" x="${g.x0 + g.w * i + 3}" y="${g.top(i)}" width="${g.w - 6}" height="${g.yB - g.top(i)}" rx="10"/>`;
+    svg += `<text class="scLbl${st}" x="${g.cx(i)}" y="${g.top(i) + 48}">${SC.NOTES[scNoteAt(i)]}</text>`;
+  }
+  const k = Math.min(sc.idx, g.cols - 1);
+  svg += `<circle class="mxBall" id="scBall" r="${g.r}" cx="${g.cx(k)}" cy="${g.top(k) - g.r}"/>`;
+  $("scSvg").innerHTML = svg;
+  const n = SC.NOTES[scNoteAt(k)];
+  $("scNote").textContent = n; $("scTone").disabled = sc.state !== "idle";
+}
+function scJump(){
+  const g = scGeo(), from = sc.idx, to = sc.idx + 1;
+  sc.idx = to; if(to >= g.cols){ scDraw(); return; }
+  const ball = $("scBall"), x0 = g.cx(from), y0 = g.top(from) - g.r, x1 = g.cx(to), y1 = g.top(to) - g.r, t0 = performance.now(), D = 500;
+  cancelAnimationFrame(sc.anim);
+  const step = () => {
+    const t = Math.min(1, (performance.now() - t0) / D), x = x0 + (x1 - x0) * t, y = y0 + (y1 - y0) * t - Math.sin(Math.PI * t) * g.h * 1.1;
+    ball.setAttribute("cx", x); ball.setAttribute("cy", y);
+    if(t < 1) sc.anim = requestAnimationFrame(step); else scDraw();
+  };
+  step();
+}
+function scStatus(t, ok){ $("scStatus").textContent = t; $("scStatus").className = "mxStatus" + (ok ? " ok" : ""); }
+function scSetHold(p){ $("scHold").querySelector("i").style.width = Math.min(100, p * 100) + "%"; }
+function scRelease(){
+  cancelAnimationFrame(sc.raf); sc.raf = 0;
+  if(sc.stream){ sc.stream.getTracks().forEach(t => t.stop()); sc.stream = null; }
+  if(sc.ctx){ try{ sc.ctx.close(); }catch(e){} sc.ctx = null; }
+  $("scMic").classList.remove("listening"); scSetHold(0);
+}
+function scFinish(){
+  scRelease(); sc.state = "idle";
+  if(sc.idx >= 5){ scStatus(sc.dir === "up" ? "很棒！從 Do 唱到 So 了" : "很棒！從 So 唱到 Do 了", true); chime(); sc.done[sc.dir]++; renderDone("scDone", sc.done[sc.dir]); $("scMicLabel").textContent = "再來一次"; }
+  else { scStatus(`唱到 ${SC.NOTES[scNoteAt(sc.idx)]}，再按麥克風繼續`); $("scMicLabel").textContent = "繼續"; }
+  scDraw();
+}
+async function scBegin(){
+  if(sc.idx >= 5){ sc.idx = 0; }
+  sc.ctx = new (window.AudioContext || window.webkitAudioContext)();   // iPad：按下當下就建立
+  try{ sc.ctx.resume(); }catch(e){}
+  try{
+    sc.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+  }catch(e){
+    try{ sc.ctx.close(); }catch(e2){} sc.ctx = null;
+    scStatus("無法使用麥克風，請確認 Safari 已允許使用麥克風"); return;
+  }
+  const ctx = sc.ctx; try{ await ctx.resume(); }catch(e){}
+  const an = ctx.createAnalyser(); an.fftSize = 1024;
+  ctx.createMediaStreamSource(sc.stream).connect(an);
+  const buf = new Float32Array(an.fftSize);
+  // 門檻：和最長發聲一樣，先量環境聲音（第 20 百分位×2.5，限制 0.003～0.02）
+  const recent = []; let thr = 0.006, lv = 0, held = 0, last = performance.now(), quietSince = 0, ready = false, lastAct = performance.now();
+  sc.state = "listen"; $("scMic").classList.add("listening"); $("scMicLabel").textContent = "按我停止";
+  scDraw();
+  scStatus(`唱「${SC.NOTES[scNoteAt(sc.idx)]}」，持續 3 秒`);
+  const loop = () => {
+    if(sc.state === "idle") return;
+    an.getFloatTimeDomainData(buf);
+    let sum = 0; for(let i = 0; i < buf.length; i++) sum += buf[i] * buf[i];
+    const rms = Math.sqrt(sum / buf.length), now = performance.now(), dt = now - last; last = now;
+    lv = lv ? lv * 0.6 + rms * 0.4 : rms;
+    if(!ready){
+      if(rms < 1e-5){ sc.raf = requestAnimationFrame(loop); return; }   // 麥克風剛打開的全靜音略過
+      recent.push(rms); if(recent.length > 60) recent.shift();
+      const c = [...recent].sort((a, b) => a - b);
+      thr = Math.min(0.02, Math.max(0.003, c[Math.floor(c.length * 0.2)] * 2.5));
+      if(recent.length < 10){ sc.raf = requestAnimationFrame(loop); return; }
+      if(lv > thr) ready = true;
+    }
+    if(lv > thr){
+      quietSince = 0; held += dt; lastAct = now;
+      if(held >= SC.HOLD){
+        held = 0; scJump();
+        if(sc.idx >= 5){ scSetHold(1); setTimeout(() => { if(sc.state !== "idle") scFinish(); }, 600); sc.state = "end"; return; }
+        scStatus(`很好！接著唱「${SC.NOTES[scNoteAt(sc.idx)]}」，持續 3 秒`, true);
+      }
+    }else if(lv < thr * 0.6){
+      if(!quietSince) quietSince = now;
+      if(now - quietSince > 600 && held > 0){ held = 0; if(ready) scStatus(`聲音停了，再唱一次「${SC.NOTES[scNoteAt(sc.idx)]}」，要持續 3 秒`); }   // 中斷太久就重算這個音
+    }
+    scSetHold(held / SC.HOLD);
+    if(now - lastAct > 20000){ scFinish(); return; }   // 太久沒有聲音就結束
+    sc.raf = requestAnimationFrame(loop);
+  };
+  loop();
+}
+// 聽音高：播放目前這個音（鋼琴中央 C 的 Do Re Mi Fa So）讓病人參考
+$("scTone").onclick = () => {
+  if(sc.state !== "idle") return;
+  const c = sc.toneCtx = sc.toneCtx || new (window.AudioContext || window.webkitAudioContext)();
+  try{ c.resume(); }catch(e){}
+  const f = SC.FREQ[scNoteAt(Math.min(sc.idx, 4))], o = c.createOscillator(), g = c.createGain(), t = c.currentTime;
+  o.type = "triangle"; o.frequency.value = f;
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.4, t + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.2);
+  o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + 1.3);
+};
+function scReset(clear){
+  if(sc.state !== "idle"){ scRelease(); sc.state = "idle"; }
+  if(clear === true) sc.done[sc.dir] = 0;
+  renderDone("scDone", sc.done[sc.dir]); sc.idx = 0; scDraw(); scSetHold(0);
+  $("scMicLabel").textContent = "按我開始";
+  scStatus(sc.dir === "up" ? "按下麥克風，從 Do 開始，每個音持續 3 秒" : "按下麥克風，從 So 開始，每個音持續 3 秒");
+}
+function scOpen(dir){ sc.dir = dir; $("scName").textContent = "聲音練習・" + (dir === "up" ? "音階往上" : "音階往下"); showPage("scView"); scReset(); }
+$("scUpStart").onclick = () => scOpen("up");
+$("scDownStart").onclick = () => scOpen("down");
+$("scMic").onclick = () => { if(sc.state === "idle") scBegin(); else scFinish(); };
+$("scReset").onclick = () => scReset(true);
+$("scHome").onclick = () => { if(sc.state !== "idle"){ scRelease(); sc.state = "idle"; } showPage("voiceView"); };
 </script>
 </body>
 </html>
