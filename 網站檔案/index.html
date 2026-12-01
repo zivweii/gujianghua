@@ -384,10 +384,10 @@
   #gDone button{padding:18px 28px;font-size:22px;border:3px solid var(--line);border-radius:18px}
   @media (max-width:520px){ .levelBtn span{padding:6px 10px} .countBtn{font-size:20px;height:60px} .catBtn{font-size:18px;height:60px} .catBtns{grid-template-columns:1fr 1fr} #gDone h2{font-size:36px} }
   /* ===== 詞彙聽理解 ===== */
-  #lPics .cell{cursor:pointer;border-radius:16px;border:4px solid transparent;transition:opacity .2s}
-  #lPics .cell.ok{border-color:var(--ok);background:#EEF6F2}
+  #lPics .cell,#gPics.pick .cell{cursor:pointer;border-radius:16px;border:4px solid transparent;transition:opacity .2s}
+  #lPics .cell.ok,#gPics .cell.ok{border-color:var(--ok);background:#EEF6F2;border-radius:16px;border-width:4px;border-style:solid}
   #lPics .cell.no{opacity:.3}
-  #lPics .cell.shake{animation:shake .35s}
+  #lPics .cell.shake,#gPics .cell.shake{animation:shake .35s}
   @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
   #lHint{flex:none;background:#F3F0EA;border-radius:16px;padding:6px 18px;margin-top:10px;min-height:0}
   #lHint:empty{display:none}
@@ -1140,7 +1140,7 @@ const ROUNDS = 20;
 let gCount = store.get("gCount", 2), gLevel = store.get("gLevel", "easy");
 let gCat, gRounds, gPos, gVoiceStep, gTextStep, gSolved;
 let gMode = "group";            // "group"＝同類命名，"odd"＝找不同類
-let oddCount = store.get("oddCount", 3), oddFilled = new Set();
+let oddCount = store.get("oddCount", 3), oddFilled = new Set(), oddPicked = false;   // oddPicked：找不同類要先按出不一樣的那張圖，下面的句子才出現
 // 找不同類：這些類別彼此太像，不拿來當「不同類」
 const ODD_AVOID = { food:["snack","tw"], snack:["food","tw"], tw:["food","snack"], body:["feeling"], feeling:["body","verb","social"], verb:["feeling","social"], social:["verb","feeling"], appliance:["furniture"], furniture:["appliance"] };
 
@@ -1297,6 +1297,7 @@ function gRender(){
     return;
   }
   if(gMode === "odd"){
+    if(!oddPicked){ $("gHint").innerHTML = ""; return; }   // 還沒找到不同類：先不顯示句子
     const f = oddWords().map((o, i) => (oddFilled.has(i) || gTextStep >= 2) ? `<span class="blank">${o.word}</span>` : part(o.word, gTextStep));
     $("gHint").innerHTML = oddSentence(f) + "。";
     return;
@@ -1313,14 +1314,23 @@ function gRender(){
   $("gHint").innerHTML = html + "。";
   $("gLevel").querySelectorAll("span").forEach(sp => sp.classList.toggle("on", sp.dataset.l === gLevel));
 }
+// 找不同類：按到不一樣的那張 → 框起來，下面才出現「水梨和李子為＿＿，豬為＿＿」
+function oddPick(i, cell){
+  if(oddPicked) return;
+  const r = gRounds[gPos];
+  if(r.pics[i] === r.odd){ oddPicked = true; cell.classList.add("ok"); gSay("ok", "找到了！"); chime(); gRender(); }
+  else { cell.classList.remove("shake"); void cell.offsetWidth; cell.classList.add("shake"); gSay("retry", "再找找看"); }
+}
 function gSay(cls, html){ $("gFeedback").className = "feedback " + cls; $("gFeedback").innerHTML = html; }
 function gShow(){
   gStopListening(); speechSynthesis.cancel();
-  gVoiceStep = gTextStep = 0; gSolved = false; gVoiceIdx = 0; oddFilled = new Set();
+  gVoiceStep = gTextStep = 0; gSolved = false; gVoiceIdx = 0; oddFilled = new Set(); oddPicked = false;
   $("gDone").classList.add("hidden");
   const its = gPicsNow();
   $("gPics").className = "gPics n" + its.length;
   $("gPics").innerHTML = its.map(it => `<div class="cell"><img src="${it.img}" alt=""></div>`).join("");
+  $("gPics").classList.toggle("pick", gMode === "odd");
+  if(gMode === "odd") [...$("gPics").children].forEach((cell, i) => cell.onclick = () => oddPick(i, cell));
   gSay("", "");
   $("gProgress").textContent = `${gPos+1} / ${ROUNDS}`;
   $("gPrev").disabled = gPos === 0;
@@ -1344,7 +1354,7 @@ $("gLevel").onclick = () => { gLevel = gLevel === "easy" ? "hard" : "easy"; stor
 
 // 提示：簡單 2 段，困難 3 段
 const maxStep = () => (gMode !== "group" || gLevel === "easy") ? 2 : 3;
-$("gText").onclick = () => { gTextStep = Math.min(gTextStep+1, maxStep()); gRender(); };
+$("gText").onclick = () => { if(gMode === "odd" && !oddPicked){ gSay("retry", "先找出不一樣的那張圖片"); return; } gTextStep = Math.min(gTextStep+1, maxStep()); gRender(); };
 // 語音提示：簡單＝類別第一字→完整類別；困難＝依序唸每個詞彙（物品名稱…最後是類別），唸完重新開始
 let gVoiceIdx = 0;
 $("gVoice").onclick = () => {
@@ -1369,6 +1379,7 @@ let gRec = null, gListening = false;
 function gSetListening(on){ gListening = on; $("gMic").classList.toggle("listening", on); $("gMicLabel").textContent = on ? "聽你說…" : "按我說"; }
 function gStopListening(){ if(gRec){ gRec.onresult = gRec.onerror = gRec.onend = null; try{ gRec.abort(); }catch(e){} gRec = null; } gSetListening(false); }
 $("gMic").onclick = () => {
+  if(gMode === "odd" && !oddPicked && !gListening){ gSay("retry", "先找出不一樣的那張圖片"); return; }
   if(!SR){ gSay("retry","這台裝置不支援語音辨識"); return; }
   if(STANDALONE){ gSay("retry","主畫面模式無法使用麥克風<span class=\"heard\">請改用 Safari 打開</span>"); return; }
   if(gListening){ gRec && gRec.stop(); return; }
