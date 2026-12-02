@@ -298,10 +298,11 @@
   #ftDone{position:absolute;inset:0;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;border-radius:24px;z-index:3}
   #ftDone.hidden{display:none} #ftDone h2{font-size:48px;margin:0;color:var(--accent)} #ftDone p{font-size:22px;color:var(--soft);margin:0}
   #ftDone button{padding:18px 28px;font-size:22px;font-weight:700;border:3px solid var(--accent);background:var(--accent);color:#fff;border-radius:18px}
-  #featBtns{grid-template-columns:repeat(3,1fr)}
+  #featBtns,#ftCats{grid-template-columns:repeat(3,1fr)}
+  #ftCats .catBtn{color:var(--accent);font-size:28px;font-weight:700;height:96px}
   #featBtns .catBtn{color:var(--accent);font-size:30px;font-weight:700;height:110px;white-space:nowrap;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
   #featBtns .catBtn small{font-size:16px;color:var(--soft);font-weight:400}
-  @media (max-width:520px){ #featBtns{grid-template-columns:1fr} #featBtns .catBtn{font-size:26px;height:84px} }
+  @media (max-width:520px){ #ftCats{grid-template-columns:1fr 1fr} #ftCats .catBtn{font-size:22px;height:72px} #featBtns{grid-template-columns:1fr} #featBtns .catBtn{font-size:26px;height:84px} }
   @media (max-width:700px) and (orientation:portrait){
     #ftView{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto 1fr auto auto;grid-template-areas:"top" "nav" "pic" "words" "tools";gap:10px}
     #ftView .nav{flex-direction:row} #ftView .nav button{flex:1;width:auto;height:52px;flex-direction:row;font-size:16px}
@@ -779,6 +780,13 @@
   <div class="secTitle">選一個練習</div>
   <div class="catBtns" id="featBtns"><button class="catBtn" id="ftStart">特徵命名</button><button class="catBtn" id="fgStart">特徵猜答</button></div>
 </div>
+<div id="ftCatView" class="menuPage hidden">
+  <div class="homeTop"><div class="catHead">
+    <button class="back" id="ftCatBack"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>特徵練習</button>
+    <h1 id="ftCatTitle">特徵命名</h1></div></div>
+  <div class="secTitle">選一個類別開始練習</div>
+  <div class="catBtns" id="ftCats"></div>
+</div>
 <div id="ftView" class="hidden">
   <div class="top"><span id="ftTitle">特徵練習・特徵命名</span>
     <div class="gTopR"><button class="levelBtn" id="ftShow"><span data-l="pic">圖片</span><span data-l="text">文字</span></button><span id="ftProgress"></span></div></div>
@@ -951,9 +959,9 @@
   </div>
 </div>
 
-<script>const DATA_V = "3b33b048";</script>
-<script src="data/index.js?v=3b33b048"></script>
-<script src="data/func_index.js?v=3b33b048"></script>
+<script>const DATA_V = "0df258d3";</script>
+<script src="data/index.js?v=0df258d3"></script>
+<script src="data/func_index.js?v=0df258d3"></script>
 <script>
 const $ = id => document.getElementById(id);
 const store = {
@@ -985,7 +993,7 @@ const THEMES = [
   { id: "voice", name: "聲音練習", page: "voiceView" },
 ];
 let theme = null;
-const PAGES = ["themeView","homeView","practiceView","classView","groupSetupView","oddView","groupView","listenSetupView","listenView","readSetupView","readView","flSetupView","frSetupView","voiceView","featView","ftView","timeView","tmView","sdView","auView","convView","cvView","mnSetupView","mlSetupView","mrSetupView","mptView","glView","crView","scView","mxView","rmView"];
+const PAGES = ["themeView","homeView","practiceView","classView","groupSetupView","oddView","groupView","listenSetupView","listenView","readSetupView","readView","flSetupView","frSetupView","voiceView","featView","ftCatView","ftView","timeView","tmView","sdView","auView","convView","cvView","mnSetupView","mlSetupView","mrSetupView","mptView","glView","crView","scView","mxView","rmView"];
 function showPage(id){ PAGES.forEach(p => $(p).classList.toggle("hidden", p !== id)); }
 THEMES.forEach(t => {
   const b = document.createElement("button");
@@ -1493,7 +1501,7 @@ if("serviceWorker" in navigator && (location.protocol === "https:" || location.h
   navigator.serviceWorker.register("sw.js").then(() => {
     // 開啟 8 秒後，在背景一個一個把所有照片檔先存起來（不影響練習）
     setTimeout(async () => {
-      const ids = [...DATA.map(c => c.id), ...(typeof FUNC_DATA !== "undefined" ? FUNC_DATA.map(c => c.id) : []), "odd_pool", "func_pool", "tm_sky"];
+      const ids = [...DATA.map(c => c.id), ...(typeof FUNC_DATA !== "undefined" ? FUNC_DATA.map(c => c.id) : []), "odd_pool", "func_pool", "tm_sky", "feat"];
       for(const id of ids){ try{ await fetch(`data/${id}.js?v=${DATA_V}`); }catch(e){} }
     }, 8000);
   }).catch(() => {});
@@ -3108,34 +3116,12 @@ $("sdVoice").onclick = () => {
 <script>
 // ===================== 特徵練習：特徵命名 =====================
 // 左邊一張日常用品的照片，右邊五個特徵；[ ] 裡是重點詞（加淡灰底色、麥克風聽到就算說對），| 分隔其他說法
-const FEAT = [
-  ["牙刷", ["可以[刷牙]的","放在[浴室|廁所]的","[早晚|早上|晚上]會使用的","[細細長長|細長|長長]的","需要[清洗|洗]的"]],
-  ["牙膏", ["可以[刷牙]的","[擠]出來用的","放在[浴室|廁所]的","味道[涼涼|清涼|薄荷|涼]的","裝在[軟管|管子|管]裡的"]],
-  ["毛巾", ["可以[擦臉|擦手|擦身體|擦]的","[軟軟|柔軟|軟]的","會[吸水]的","[掛]在浴室的","[洗澡]後會用的"]],
-  ["肥皂", ["可以[洗手]的","會[起泡泡|泡泡|泡]的","[香香|香]的","[滑滑|滑]的","[一塊一塊|一塊|塊]的"]],
-  ["洗髮精", ["可以[洗頭|洗頭髮]的","[香香|香]的","會[起泡泡|泡泡|泡]的","放在[浴室|廁所]的","[瓶子|瓶]裝的"]],
-  ["梳子", ["可以[梳頭髮|梳頭|梳]的","有很多[齒|梳齒]的","[出門|出去]前會用的","放在[化妝台|梳妝台|房間]的","[塑膠|木頭]做的"]],
-  ["剪刀", ["可以[剪]紙的","[尖尖|尖|利|鋒利]的","[金屬|鐵|不鏽鋼]做的","有兩個[圈圈|洞|把手]的","要[小心]使用的"]],
-  ["雨傘", ["[下雨]天用的","可以[遮雨|擋雨]的","可以[撐開|打開]的","也可以[遮太陽|太陽]的","出門會[帶]的"]],
-  ["鑰匙", ["可以[開門]的","可以[鎖門|鎖]的","[金屬|鐵]做的","[小小|小]的","出門要[帶]的"]],
-  ["杯子", ["可以[喝水|喝]的","可以[裝水|裝]的","有[把手|手把|耳朵]的","[圓圓|圓]的","放在[桌上|桌子|廚房]的"]],
-  ["碗", ["可以[裝飯|盛飯|飯]的","可以[裝湯|湯]的","[圓圓|圓]的","[陶瓷|瓷|磁]做的","吃完要[洗]的"]],
-  ["筷子", ["可以[夾菜|夾]的","[一雙|兩支|一對|兩根]的","[細細長長|細長|長長|長]的","[吃飯]時用的","[木頭|竹子|竹|木]做的"]],
-  ["湯匙", ["可以[喝湯|湯]的","可以[舀|挖]東西的","前面[圓圓|圓]的","[吃飯]時用的","有長長的[柄|把手]的"]],
-  ["鍋子", ["可以[煮菜|煮飯|煮]的","放在[瓦斯爐|爐子|爐]上的","會[很燙|燙]的","有[蓋子|蓋]的","放在[廚房]的"]],
-  ["衛生紙", ["可以[擦嘴巴|擦屁股|擦]的","[軟軟|柔軟|軟]的","[白色|白]的","[一張一張|一張|抽]的","用完要[丟掉|丟]的"]],
-  ["垃圾桶", ["可以[丟]垃圾的","有[蓋子|蓋]的","會[臭臭|臭]的","要[倒]垃圾的","放在[角落|廚房|地上]的"]],
-  ["掃把", ["可以[掃地]的","[長長|長]的","和[畚箕]一起用的","可以掃[灰塵|垃圾]的","[打掃]時用的"]],
-  ["眼鏡", ["可以[看清楚|看]東西的","戴在[眼睛|臉]上的","有[鏡片]的","[老花|近視]會用的","要[擦]乾淨的"]],
-  ["手錶", ["可以[看時間|時間]的","戴在[手腕|手]上的","[圓圓|圓]的","有[指針|針]的","要[換電池|電池]的"]],
-  ["錢包", ["可以[放錢|裝錢|錢]的","可以放[卡片|證件|身分證|卡]的","[皮]做的","放在[口袋|包包]的","出門要[帶]的"]],
-  ["口罩", ["戴在[臉|嘴巴|鼻子]上的","可以[防病毒|病毒|細菌]的","[感冒|生病]時戴的","有[耳帶|掛耳|耳朵]的","用完要[丟掉|丟]的"]],
-];
+// 題目在 data/feat.js（window.FEAT_DATA，來源 build/feat_items.py）：{ 類別id: [[名稱, [5 個特徵]], …] }
 const ftPlain = f => f.replace(/\[([^\]|]+)[^\]]*\]/g, "$1");                       // 「可以刷牙的」
 const ftHtml = f => f.replace(/\[([^\]|]+)[^\]]*\]/g, (_, w) => `<mark class="kw">${w}</mark>`);
 const ftKeys = f => (f.match(/\[([^\]]+)\]/) || [, ""])[1].split("|").map(clean);   // 麥克風要聽到的詞
 // mode："name"＝特徵命名（圖片＋文字都顯示）；"guess"＝特徵猜答，gmode "pic"＝看圖說特徵（文字藏起來）、"text"＝看特徵猜物品（圖片藏起來）
-let ft = { mode: "name", gmode: store.get("fgMode", "pic"), pos: 0, got: new Set(), shown: new Set(), voiceIdx: 0, nameStep: 0, solved: false, rec: null, listening: false, items: [] };
+let ft = { mode: "name", cat: null, gmode: store.get("fgMode", "pic"), pos: 0, got: new Set(), shown: new Set(), veil: new Set(), voiceIdx: 0, nameStep: 0, solved: false, rec: null, listening: false, items: [] };
 const ftHideFeats = () => ft.mode === "guess" && ft.gmode === "pic";
 const ftGuessName = () => ft.mode === "guess" && ft.gmode === "text";
 const ftCur = () => ft.items[ft.pos];
@@ -3148,17 +3134,21 @@ function ftRender(){
   $("ftPhoto").classList.toggle("hidden", hideObj); $("ftQ").classList.toggle("hidden", !hideObj);
   $("ftName").innerHTML = !hideObj ? name : ft.nameStep === 0 ? "" : `<span class="blank">${ft.nameStep === 1 ? name[0] + "＿".repeat(name.length - 1) : name}</span>`;
   $("ftFeats").innerHTML = feats.map((f, i) => {
-    const vis = !ftHideFeats() || ft.got.has(i) || ft.shown.has(i);
+    const vis = ft.mode === "name" ? (!ft.veil.has(i) || ft.got.has(i)) : (!ftHideFeats() || ft.got.has(i) || ft.shown.has(i));
     return `<button class="${ft.got.has(i) ? "ok" : vis ? "" : "hid"}" data-i="${i}"><span>${vis ? ftHtml(f) : "？？？"}</span></button>`;
   }).join("");
   // 點一下特徵：唸出來（隱藏模式時也會打開那一格）
-  [...$("ftFeats").children].forEach(b => b.onclick = () => { const i = +b.dataset.i; ft.shown.add(i); ftRender(); speak(ftPlain(feats[i])); });
+  [...$("ftFeats").children].forEach(b => b.onclick = () => {
+    const i = +b.dataset.i;
+    if(ft.mode === "name"){ if(ft.veil.has(i)) ft.veil.delete(i); else ft.veil.add(i); ftRender(); return; }   // 特徵命名：按一下藏起來，讓病人記住後自己說；再按一下出現
+    ft.shown.add(i); ftRender(); speak(ftPlain(feats[i]));
+  });
   if(ftGuessName() && ft.solved) [...$("ftFeats").children].forEach(b => b.classList.add("ok"));
 }
 function ftSay(cls, html){ $("ftFeedback").className = "feedback " + cls; $("ftFeedback").innerHTML = html; }
 function ftShowQ(){
   ftStopListening(); speechSynthesis.cancel();
-  ft.got = new Set(); ft.shown = new Set(); ft.voiceIdx = 0; ft.nameStep = 0; ft.solved = false;
+  ft.got = new Set(); ft.shown = new Set(); ft.veil = new Set(); ft.voiceIdx = 0; ft.nameStep = 0; ft.solved = false;
   $("ftDone").classList.add("hidden");
   const it = ftCur();
   $("ftPhoto").src = it.img;
@@ -3166,20 +3156,37 @@ function ftShowQ(){
   $("ftProgress").textContent = `${ft.pos + 1} / ${ft.items.length}`;
   $("ftPrev").disabled = ft.pos === 0; $("ftNext").disabled = false;
 }
-async function ftOpen(mode, btn){
+// 類別：和詞彙命名一樣（日常用品、衣物配件、交通工具、傢俱、家電）
+const FT_CATS = ["daily","clothes","vehicle","furniture","appliance"];
+function ftLoadData(){
+  return new Promise((ok, fail) => {
+    if(window.FEAT_DATA) return ok();
+    const sc = document.createElement("script"); sc.src = `data/feat.js?v=${DATA_V}`; sc.onload = ok; sc.onerror = fail;
+    document.head.appendChild(sc);
+  });
+}
+FT_CATS.forEach(id => {
+  const c = DATA.find(x => x.id === id); if(!c) return;
+  const b = document.createElement("button"); b.className = "catBtn"; b.textContent = c.name;
+  b.onclick = () => ftOpen(ft.mode, id, b);
+  $("ftCats").appendChild(b);
+});
+function ftMenu(mode){ ft.mode = mode; $("ftCatTitle").textContent = mode === "guess" ? "特徵猜答" : "特徵命名"; showPage("ftCatView"); }
+$("ftCatBack").onclick = () => showPage("featView");
+async function ftOpen(mode, cat, btn){
   unlockSpeech();
   btn.disabled = true; const t = btn.textContent; btn.textContent = "載入中…";
-  try{ await loadCategory("daily"); }catch(e){ alert("載入失敗，請檢查網路後再試一次"); return; }
+  try{ await Promise.all([ftLoadData(), loadCategory(cat)]); }catch(e){ alert("載入失敗，請檢查網路後再試一次"); return; }
   finally{ btn.disabled = false; btn.textContent = t; }
-  const list = window.CAT.daily;
-  ft.mode = mode;
-  ft.items = FEAT.map(f => { const it = list.find(x => x.name === f[0]) || {}; return { f, img: it.img, accept: [f[0], ...(it.accept || [])] }; }).filter(x => x.img);
+  const list = window.CAT[cat];
+  ft.mode = mode; ft.cat = cat;
+  ft.items = window.FEAT_DATA[cat].map(f => { const it = list.find(x => x.name === f[0]) || {}; return { f, img: it.img, accept: [f[0], ...(it.accept || [])] }; }).filter(x => x.img);
   if(mode === "guess") ft.items = shuffled(ft.items);   // 猜答：每次順序不一樣
-  $("ftTitle").textContent = "特徵練習・" + (mode === "guess" ? "特徵猜答" : "特徵命名");
+  $("ftTitle").textContent = "特徵練習・" + (mode === "guess" ? "特徵猜答" : "特徵命名") + "・" + DATA.find(x => x.id === cat).name;
   ft.pos = 0; showPage("ftView"); ftShowQ();
 }
-$("ftStart").onclick = () => ftOpen("name", $("ftStart"));
-$("fgStart").onclick = () => ftOpen("guess", $("fgStart"));
+$("ftStart").onclick = () => ftMenu("name");
+$("fgStart").onclick = () => ftMenu("guess");
 $("ftShow").onclick = () => { ft.gmode = ft.gmode === "pic" ? "text" : "pic"; store.set("fgMode", ft.gmode); ftShowQ(); };
 $("ftPrev").onclick = () => { if(ft.pos > 0){ ft.pos--; ftShowQ(); } };
 $("ftNext").onclick = () => {
@@ -3187,8 +3194,8 @@ $("ftNext").onclick = () => {
   ftStopListening(); speechSynthesis.cancel();
   $("ftDoneText").textContent = `${ft.mode === "guess" ? "特徵猜答" : "特徵命名"}・${ft.items.length} 題都練習完了`; $("ftDone").classList.remove("hidden"); $("ftNext").disabled = true; chime();
 };
-$("ftAgain").onclick = () => { ft.pos = 0; ftShowQ(); };
-$("ftHome").onclick = () => { ftStopListening(); speechSynthesis.cancel(); showPage("featView"); };
+$("ftAgain").onclick = () => { ft.pos = 0; if(ft.mode === "guess") ft.items = shuffled(ft.items); ftShowQ(); };
+$("ftHome").onclick = () => { ftStopListening(); speechSynthesis.cancel(); showPage("ftCatView"); };
 // 整句朗讀：「牙刷，可以刷牙的、放在浴室的……」（猜物品時不唸出名稱）
 $("ftReadAll").onclick = () => { const [name, feats] = ftCur().f; speak((ftGuessName() && !ft.solved ? "" : name + "，") + feats.map(ftPlain).join("、")); };
 // 語音提示：猜物品時＝第一個字 → 整個名稱；其他＝依序唸下一個還沒說到的特徵
@@ -3201,6 +3208,7 @@ $("ftVoice").onclick = () => {
 // 文字提示：隱藏模式時，打開下一格
 $("ftText").onclick = () => {
   if(ftGuessName()){ ft.nameStep = Math.min(ft.nameStep + 1, 2); ftRender(); return; }   // 猜物品：第一個字 → 整個名稱
+  if(ft.mode === "name"){ const k = [...ft.veil].sort((x, y) => x - y)[0]; if(k === undefined){ ftSay("", "文字都已經顯示了"); return; } ft.veil.delete(k); ftRender(); return; }   // 特徵命名：打開一格藏起來的
   const feats = ftCur().f[1], i = feats.findIndex((f, k) => !ft.got.has(k) && !ft.shown.has(k));
   if(!ftHideFeats() || i < 0){ ftSay("", "文字都已經顯示了"); return; }
   ft.shown.add(i); ftRender();
