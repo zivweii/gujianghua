@@ -410,8 +410,10 @@
   .wordBtn{flex:0 1 96px;min-height:56px;font-size:34px;font-weight:700;border:3px solid var(--line);border-radius:20px;letter-spacing:2px}
   .wordBtn.long{font-size:34px;letter-spacing:1px;line-height:1.25;padding:8px 12px}
   #readView.longWords{grid-template-columns:minmax(0,1fr) minmax(260px,36%) auto}
-  .wordBtn.long.m3{font-size:30px} .wordBtn.long.m4{font-size:27px} .wordBtn.long.m5{font-size:24px;letter-spacing:0}
+  .wordBtn.long.m3{font-size:30px} .wordBtn.long.m4{font-size:27px} .wordBtn.long.m5{font-size:23px;letter-spacing:0}
   .wordBtn.ok{border-color:var(--ok);background:#EEF6F2;color:var(--ok)}
+  mark.kw{color:inherit;background:#E6E3DC;border-radius:6px;padding:0;box-decoration-break:clone;-webkit-box-decoration-break:clone}   /* 讀理解：重點詞淡淡的灰色底色 */
+  .wordBtn.ok mark.kw{background:#D6EBE1}
   .wordBtn.no{opacity:.3}
   .wordBtn.shake{animation:shake .35s}
   #rHint:empty{display:none}
@@ -1026,9 +1028,12 @@ function zhVoice(){
   return vs.find(v=>v.lang==="zh-TW") || vs.find(v=>/zh[-_]?(TW|Hant)/i.test(v.lang)) || vs.find(v=>v.lang.startsWith("zh"));
 }
 speechSynthesis.getVoices();
+// iPad 語音有些字會唸錯（例如「地瓜」的「地」唸成ㄉㄜ˙），唸之前換成同音字（只影響聲音，畫面上的字不變）
+const TTS_FIX = [["地", "第"], ["和", "漢"]];   // 「地」都唸ㄉㄧˋ（地瓜、拖地…）；連接詞「和」統一唸ㄏㄢˋ（蘋果和香蕉）
+function ttsFix(t){ return TTS_FIX.reduce((x, [a, b]) => x.split(a).join(b), String(t)); }
 function speak(text){
   speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text);
+  const u = new SpeechSynthesisUtterance(ttsFix(text));
   u.lang = "zh-TW"; u.rate = 0.8;
   const v = zhVoice(); if(v) u.voice = v;
   speechSynthesis.speak(u);
@@ -1608,6 +1613,13 @@ let mrLevel = store.get("mrLevel", "easy");   // 多項詞彙讀理解的簡單/
 const rIsMulti = () => !!(rRounds && rRounds[0] && rRounds[0].multi);
 const rLv = () => rIsMulti() ? mrLevel : rFunc ? rLevel : rvLevel;
 const rLabel = it => it.names ? (mrLevel === "hard" ? "這是" : "") + it.names.join("和") : !rFunc ? (rvLevel === "hard" ? `這是${it.name}` : it.name) : (rLevel === "hard" ? `可以用來${it.answer}的` : it.answer + "的");   // 按鈕上的字
+// 按鈕上的字，重點詞加上螢光筆底色（多項：每個詞彙；功能性：用途），方便閱讀
+const kw = w => `<mark class="kw">${w}</mark>`;
+function rLabelHtml(it){
+  if(it.names) return (mrLevel === "hard" ? "這是" : "") + it.names.map(kw).join("和");
+  if(rFunc) return rLevel === "hard" ? `可以用來${kw(it.answer)}的` : kw(it.answer) + "的";
+  return rLabel(it);
+}
 function rSay(cls, html){ $("rFeedback").className = "feedback " + cls; $("rFeedback").innerHTML = html; }
 function rRenderHint(){
   $("rHint").classList.remove("veil");
@@ -1635,7 +1647,7 @@ function rShow(){
   const long = rLv() === "hard" || multi;
   $("readView").classList.toggle("longWords", long);
   const mcls = multi ? " m" + (rLv() === "hard" ? r.items.length + 1 : r.items.length) : "";   // 字越多，字體稍微小一點
-  $("rWords").innerHTML = r.opts.map((it, i) => `<button class="wordBtn${long ? " long" : ""}${mcls}" data-i="${i}">${rLabel(it)}</button>`).join("");
+  $("rWords").innerHTML = r.opts.map((it, i) => `<button class="wordBtn${long ? " long" : ""}${mcls}" data-i="${i}"><span>${rLabelHtml(it)}</span></button>`).join("");   // 包一層 span：按鈕是直排 flex，不包的話每段字會被拆成好幾行
   [...$("rWords").children].forEach(b => b.onclick = () => rPick(+b.dataset.i, b));
   rSay("", "");
   $("rProgress").textContent = `${rPos+1} / ${ROUNDS}`;
@@ -2456,7 +2468,7 @@ function auShow(text){
 }
 function auSay(text){
   speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text);
+  const u = new SpeechSynthesisUtterance(ttsFix(text));
   u.lang = "zh-TW"; u.rate = Math.min(1.5, 0.9 + (au.bpm - 40) / 100);   // 拍子越快唸得越快
   const v = zhVoice(); if(v) u.voice = v;
   speechSynthesis.speak(u);
@@ -2582,7 +2594,7 @@ function cvSpeak(text, boxId, done){
   const box = $(boxId); box.classList.add("flash");
   let ended = false;
   const finish = () => { if(ended || my !== cv.token) return; ended = true; box.classList.remove("flash"); done && done(); };
-  const u = new SpeechSynthesisUtterance(text);
+  const u = new SpeechSynthesisUtterance(ttsFix(text));
   u.lang = "zh-TW"; u.rate = 0.85; const v = zhVoice(); if(v) u.voice = v;
   u.onend = finish; u.onerror = finish;
   speechSynthesis.speak(u);
