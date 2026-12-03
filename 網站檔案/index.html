@@ -1395,7 +1395,7 @@ function oddPick(i, cell){
 function gSay(cls, html){ $("gFeedback").className = "feedback " + cls; $("gFeedback").innerHTML = html; }
 function gShow(){
   gStopListening(); speechSynthesis.cancel();
-  gVoiceStep = gTextStep = 0; gSolved = false; gVoiceIdx = 0; oddFilled = new Set(); oddPicked = false;
+  gVoiceStep = gTextStep = 0; gSolved = false; gVoiceIdx = 0; oddFilled = new Set(); oddPicked = false; $("gHint").classList.remove("veil");
   $("gDone").classList.add("hidden");
   const its = gPicsNow();
   $("gPics").className = "gPics n" + its.length;
@@ -3247,6 +3247,14 @@ $("ftMic").onclick = () => {
   rec.onend = () => { ftSetListening(false); if(!gotRes) ftSay("retry", "沒有聽到聲音，請再按一次"); };
   try{ rec.start(); ftSetListening(true); }catch(e){ ftSay("retry", "無法啟動麥克風"); }
 };
+</script>
+<script>
+// 分類練習（同類命名、找不同類）：答對後按一下圖片下方的整句，句子藏起來，讓病人自己說出整句；再按一下出現
+$("gHint").addEventListener("click", () => {
+  if(gMode === "multi") return;
+  const full = gMode === "odd" ? (oddFilled.size === 2 || gTextStep >= 2) : (gSolved || gTextStep >= maxStep());
+  if(full) $("gHint").classList.toggle("veil");
+});
 </script>
 </body>
 </html>
