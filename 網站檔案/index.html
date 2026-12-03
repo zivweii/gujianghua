@@ -350,6 +350,10 @@
   .cvBox{background:#fff;border-radius:28px;border:12px solid var(--c);color:var(--c);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;min-height:0;position:relative;transition:box-shadow .2s}
   .cvBox.ask{--c:var(--ask);--cf:rgba(79,113,148,.25);--cb:#F1F4F7} .cvBox.answer{--c:var(--ans);--cf:rgba(176,122,79,.25);--cb:#F8F2EC}
   .cvWho{position:absolute;top:12px;left:18px;font-size:24px;font-weight:700}
+  .cvBox{padding-top:54px}   /* 留位置給左上角「問／答」，圖片多時字才不會疊在一起 */
+  .cvVis{flex:0 1 auto;min-height:0;width:100%;display:flex;justify-content:center;max-height:52%}
+  .cvVis img{max-width:100%;max-height:100%;min-height:0;aspect-ratio:1;object-fit:cover;border-radius:18px}
+  .cvVis svg{width:100%;max-height:100%}
   .cvText{font-size:42px;font-weight:700;line-height:1.35;text-align:center;letter-spacing:1px;word-break:break-all}
   .cvText.dim{opacity:.35}
   .cvHeard{font-size:20px;color:var(--soft);text-align:center;min-height:0}
@@ -375,7 +379,7 @@
   @media (max-width:700px) and (orientation:portrait){
     #cvView{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto 1fr auto;grid-template-areas:"top" "nav" "boxes" "tools";gap:12px}
     #cvView .nav{flex-direction:row} #cvView .nav button{flex:1;width:auto;height:56px;flex-direction:row;font-size:16px}
-    .cvBoxes{grid-template-columns:1fr;grid-template-rows:1fr 1fr;gap:12px} .cvBox{border-width:8px;padding:14px;gap:8px} .cvText{font-size:28px} .cvWho{font-size:18px;position:static;align-self:flex-start;margin-bottom:-4px} .cvHeard.ok{font-size:18px} .cvMic{width:84px;height:84px}
+    .cvBoxes{grid-template-columns:1fr;grid-template-rows:1fr 1fr;gap:12px} .cvBox{border-width:8px;padding:14px;gap:8px} .cvText{font-size:28px} .cvBox{padding-top:14px} .cvVis{max-height:32%} .cvWho{font-size:18px;position:static;align-self:flex-start;margin-bottom:-4px} .cvHeard.ok{font-size:18px} .cvMic{width:84px;height:84px}
   }
   /* ===== 分類練習 ===== */
   .menuPage{height:100dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;
@@ -803,7 +807,7 @@
     <button id="ftHome"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>回到選單</button>
   </div>
   <div class="tools">
-    <button class="tool" id="ftReadAll"><svg viewBox="0 0 24 24"><path d="M4 6h10M4 10h10M4 14h6"/><path d="M15 13l3-2v8l-3-2h-2v-4z"/><path d="M20.5 12.5a3 3 0 010 3"/></svg>整句朗讀</button>
+    <button class="tool hidden" id="ftReadAll"><svg viewBox="0 0 24 24"><path d="M4 6h10M4 10h10M4 14h6"/><path d="M15 13l3-2v8l-3-2h-2v-4z"/><path d="M20.5 12.5a3 3 0 010 3"/></svg>整句朗讀</button>
     <button class="tool" id="ftVoice"><svg viewBox="0 0 24 24"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 010 7"/><path d="M18.5 5.5a9 9 0 010 13"/></svg>語音提示</button>
     <button class="mic" id="ftMic"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0"/><path d="M12 18v3"/></svg><span id="ftMicLabel">按我說</span></button>
     <button class="tool" id="ftText"><svg viewBox="0 0 24 24"><path d="M4 6h16"/><path d="M12 6v13"/><path d="M8 19h8"/></svg>文字提示</button>
@@ -816,7 +820,7 @@
     <button class="back" data-back><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>主題</button>
     <h1>時間練習</h1></div></div>
   <div class="secTitle">選一個練習</div>
-  <div class="catBtns" id="timeBtns"><button class="catBtn" id="tmStart">看時鐘</button><button class="catBtn" id="sdStart">作息排程</button></div>
+  <div class="catBtns" id="timeBtns"><button class="catBtn" id="tmStart">看時鐘</button><button class="catBtn" id="sdStart">作息排程</button><button class="catBtn" id="tqStart">時間問答</button></div>
 </div>
 <div id="sdView" class="hidden">
   <div class="top"><span>時間練習・作息排程</span><span id="sdProgress"></span></div>
@@ -870,13 +874,13 @@
     <button class="back" data-back><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>主題</button>
     <h1>對話練習</h1></div></div>
   <div class="secTitle">選一個主題</div>
-  <div class="catBtns" id="convBtns"><button class="catBtn" data-topic="basic">基本資料</button><button class="catBtn" data-topic="orient">定向感練習</button></div>
+  <div class="catBtns" id="convBtns"><button class="catBtn" data-topic="basic">基本資料</button><button class="catBtn" data-topic="orient">定向感練習</button><button class="catBtn" data-topic="timeqa">時間問答</button></div>
 </div>
 <div id="cvView" class="hidden">
   <div class="top"><span id="cvName">對話練習・基本資料</span>
     <div class="gTopR"><button class="levelBtn cvRole" id="cvRole"><span data-r="ask">問</span><span data-r="answer">答</span></button><span id="cvProgress"></span></div></div>
   <div class="cvBoxes">
-    <div class="cvBox ask" id="cvAsk"><div class="cvWho" id="cvAskWho">問</div><div class="cvText" id="cvAskText"></div><div class="cvHeard" id="cvAskHeard"></div><div class="cvMicSlot" id="cvAskMic"></div></div>
+    <div class="cvBox ask" id="cvAsk"><div class="cvWho" id="cvAskWho">問</div><div class="cvText" id="cvAskText"></div><div class="cvVis hidden" id="cvVis"></div><div class="cvHeard" id="cvAskHeard"></div><div class="cvMicSlot" id="cvAskMic"></div></div>
     <div id="cvDone" class="hidden"><h2>恭喜完成！</h2><p id="cvDoneText"></p>
       <div class="row"><button id="cvAgain">再來一次</button></div></div>
     <div class="cvBox answer" id="cvAns"><div class="cvWho" id="cvAnsWho">答</div><div class="cvText" id="cvAnsText"></div><div class="cvHeard" id="cvAnsHeard"></div><div class="cvMicSlot" id="cvAnsMic"></div></div>
@@ -2647,6 +2651,22 @@ const CONV = {
     { q: "你旁邊有誰？", a: "旁邊有＿＿＿", sys: "旁邊有病人", key: ["旁邊","身邊"] },
   ]},
 };
+// 時間問答：左邊「問」的框裡放一張圖（現在時間的電子鐘，或早上／中午／下午／晚上的照片），病人看圖回答
+CONV.timeqa = { name: "時間問答", items: [
+  { q: "現在是什麼時間？", a: "＿＿＿＿", vis: "clock", sys: () => { const d = new Date(), h = d.getHours() % 12 || 12, m = d.getMinutes(); return `現在是${cvPeriod()}${h}點` + (m ? `${m}分` : ""); }, key: ["時間","幾點"] },
+  { q: "這是什麼時間？", a: "＿＿＿＿", vis: "am", sys: "這是早上", key: ["時間","什麼時候","幾點"] },
+  { q: "這是什麼時間？", a: "＿＿＿＿", vis: "noon", sys: "這是中午", key: ["時間","什麼時候","幾點"] },
+  { q: "這是什麼時間？", a: "＿＿＿＿", vis: "pm", sys: "這是下午", key: ["時間","什麼時候","幾點"] },
+  { q: "這是什麼時間？", a: "＿＿＿＿", vis: "night", sys: "這是晚上", key: ["時間","什麼時候","幾點"] },
+]};
+// 現在時間的電子鐘（12 小時制）
+function cvClockSvg(){
+  const d = new Date(), h = d.getHours() % 12 || 12, mm = String(d.getMinutes()).padStart(2, "0");
+  let s = `<svg viewBox="0 0 720 400"><rect x="6" y="6" width="708" height="388" rx="34" fill="#fff" stroke="#D9D6CF" stroke-width="4"/><rect x="34" y="34" width="652" height="332" rx="12" fill="#C8D5CB"/>`;
+  s += tmDigit(h >= 10 ? 1 : null, 70, 85) + tmDigit(h % 10, 210, 85);
+  s += `<rect x="352" y="148" width="22" height="30" rx="4" fill="#1F2421"/><rect x="352" y="238" width="22" height="30" rx="4" fill="#1F2421"/>`;
+  return s + tmDigit(+mm[0], 400, 85) + tmDigit(+mm[1], 540, 85) + "</svg>";
+}
 // 早上 5–11 點、下午 12–17 點、其他時間晚上
 const cvPeriod = () => { const h = new Date().getHours(); return h >= 5 && h < 12 ? "早上" : h >= 12 && h < 18 ? "下午" : "晚上"; };
 const cvSys = it => typeof it.sys === "function" ? it.sys() : it.sys;   // 系統的回答（定向感的題目每次重新算）
@@ -2678,6 +2698,8 @@ function cvRender(){
   $("cvAskWho").textContent = patientAsks ? "問（你）" : "問";
   $("cvAnsWho").textContent = patientAsks ? "答" : "答（你）";
   $("cvAskText").textContent = it.q; $("cvAskText").classList.remove("dim");
+  $("cvVis").classList.toggle("hidden", !it.vis);
+  if(it.vis) $("cvVis").innerHTML = it.vis === "clock" ? cvClockSvg() : (window.TM_SKY ? `<img src="${window.TM_SKY[it.vis]}" alt="">` : "");
   $("cvAnsText").textContent = patientAsks ? (cv.asked ? cvSys(it) : it.a) : it.a;
   $("cvAnsText").classList.toggle("dim", patientAsks && !cv.asked);
   $("cvAskHeard").textContent = ""; $("cvAnsHeard").textContent = "";
@@ -2708,13 +2730,18 @@ function cvShow(){
   if(cv.role === "answer") setTimeout(() => cvSpeak(cvItem().q, "cvAsk", () => cvPrompt("cvAns")), 400);   // 系統先問
   else cvPrompt("cvAsk");                                                                                  // 病人先問
 }
-function cvStart(topic){ unlockSpeech(); cv.topic = topic; cv.pos = 0; $("cvName").textContent = `對話練習・${CONV[topic].name}`; showPage("cvView"); cvShow(); }
+// from：從哪個選單進來（回到選單時回去那裡）；時間問答要先載入早上／中午／下午／晚上的照片
+async function cvStart(topic, from){
+  unlockSpeech(); cv.back = from || "convView";
+  if(topic === "timeqa"){ try{ await tmLoadSky(); }catch(e){} }
+  cv.topic = topic; cv.pos = 0; $("cvName").textContent = `${from === "timeView" ? "時間練習" : "對話練習"}・${CONV[topic].name}`; showPage("cvView"); cvShow();
+}
 document.querySelectorAll("#convBtns [data-topic]").forEach(b => b.onclick = () => cvStart(b.dataset.topic));
 $("cvRole").onclick = () => { cv.role = cv.role === "ask" ? "answer" : "ask"; store.set("cvRole", cv.role); cvShow(); };
 $("cvPrev").onclick = () => { if(cv.pos > 0){ cv.pos--; cvShow(); } };
 $("cvNext").onclick = () => { if(!cvLast()){ cv.pos++; cvShow(); } else cvFinish(); };
 $("cvAgain").onclick = () => { cv.pos = 0; cvShow(); };
-$("cvHome").onclick = () => { cvStopListening(); cv.token++; speechSynthesis.cancel(); showPage("convView"); };
+$("cvHome").onclick = () => { cvStopListening(); cv.token++; speechSynthesis.cancel(); showPage(cv.back || "convView"); };
 // 選「答」：再問一次；選「問」：唸出要問的問題給病人聽（示範）
 $("cvReplay").onclick = () => cv.role === "answer" ? cvSpeak(cvItem().q, "cvAsk", () => cvPrompt("cvAns")) : cvSpeak(cvItem().q, "cvAsk", () => cvPrompt("cvAsk"));
 
@@ -3255,6 +3282,10 @@ $("gHint").addEventListener("click", () => {
   const full = gMode === "odd" ? (oddFilled.size === 2 || gTextStep >= 2) : (gSolved || gTextStep >= maxStep());
   if(full) $("gHint").classList.toggle("veil");
 });
+</script>
+<script>
+// 時間練習 → 時間問答（和對話練習的時間問答是同一個練習）
+$("tqStart").onclick = () => cvStart("timeqa", "timeView");
 </script>
 </body>
 </html>
