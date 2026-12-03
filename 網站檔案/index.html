@@ -963,9 +963,9 @@
   </div>
 </div>
 
-<script>const DATA_V = "dfdd16d5";</script>
-<script src="data/index.js?v=dfdd16d5"></script>
-<script src="data/func_index.js?v=dfdd16d5"></script>
+<script>const DATA_V = "15c110ca";</script>
+<script src="data/index.js?v=15c110ca"></script>
+<script src="data/func_index.js?v=15c110ca"></script>
 <script>
 const $ = id => document.getElementById(id);
 const store = {
@@ -2440,7 +2440,7 @@ function multiSets(items, n){
     while(s.length < n && guard++ < 500){
       if(!bag.length) bag = pickRandom(items.length, items.length);
       const i = bag.shift();
-      if(!s.includes(i)) s.push(i); else bag.push(i);
+      if(!s.includes(i) && !s.some(j => items[j].name.includes(items[i].name) || items[i].name.includes(items[j].name))) s.push(i); else bag.push(i);
     }
     if(out.length && sameSet(s, out[out.length - 1]) && guard < 400) continue;
     out.push(s);
