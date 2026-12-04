@@ -476,7 +476,8 @@
   #msDone.hidden,#asDone.hidden{display:none}
   #msDone h2,#asDone h2{font-size:48px;margin:0;color:var(--accent)} #msDone p,#asDone p{font-size:22px;color:var(--soft);margin:0}
   #msDone .row,#asDone .row{display:flex;gap:16px} #msDone button,#asDone button{padding:18px 28px;font-size:22px;border:3px solid var(--line);border-radius:18px}
-  #msHint:empty{display:none}
+  .msLabel.name{font-size:48px;font-weight:700;color:inherit;letter-spacing:4px}
+  #msPics.n3{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr} #msPics.n3 .cell:nth-child(1){grid-column:1/span 2} #msPics.n3 .cell:nth-child(3){grid-column:auto}   /* 三張：上面一張、下面兩張 */
   @media (max-width:700px) and (orientation:portrait){ .msMain{flex-direction:column;gap:10px} .msTarget{flex:0 0 30%} }
 </style>
 </head>
@@ -559,10 +560,9 @@
   <div class="top"><span id="msName"></span><span id="msProgress"></span></div>
   <div class="pic">
     <div class="msMain">
-      <div class="msTarget"><img id="msTarget" alt=""><div class="msLabel">找出一樣的圖片</div></div>
+      <div class="msTarget"><img id="msTarget" alt=""><div class="msLabel" id="msLabel">找出一樣的圖片</div></div>
       <div class="gPics" id="msPics"></div>
     </div>
-    <div class="hint" id="msHint"></div>
     <div class="feedback" id="msFeedback"></div>
     <div id="msDone" class="hidden"><h2>恭喜完成！</h2><p id="msDoneText"></p>
       <div class="row"><button id="msAgain">再練一次</button><button id="msMenu">回到選單</button></div></div>
@@ -3420,7 +3420,7 @@ function msShow(){
   $("msPics").className = "gPics n" + r.items.length;
   $("msPics").innerHTML = r.items.map((it, i) => `<div class="cell" data-i="${i}"><img src="${it.img}" alt=""></div>`).join("");
   [...$("msPics").children].forEach(cell => cell.onclick = () => msPick(+cell.dataset.i, cell));
-  $("msHint").textContent = "";
+  msName(false);
   msSay("", "");
   $("msProgress").textContent = `${msPos+1} / ${ROUNDS}`;
   $("msPrev").disabled = msPos === 0;
@@ -3431,7 +3431,7 @@ function msPick(i, cell){
   if(i === msRounds[msPos].target){
     msDoneRound = true; cell.classList.add("ok");
     [...$("msPics").children].forEach(c => { if(c !== cell) c.classList.add("no"); });
-    $("msHint").textContent = msTarget().name;
+    msName(true);
     msSay("ok", "答對了！"); chime();
   }else{
     cell.classList.remove("shake"); void cell.offsetWidth; cell.classList.add("shake");
@@ -3451,7 +3451,9 @@ $("msHome").onclick = () => { speechSynthesis.cancel(); showPage("msSetupView");
 $("msMenu").onclick = () => showPage("msSetupView");
 $("msAgain").onclick = () => startSame(msCat.id ? DATA.find(c => c.id === msCat.id) : null);
 $("msVoice").onclick = () => speak(msTarget().name);
-$("msText").onclick = () => { $("msHint").textContent = msTarget().name; };
+$("msText").onclick = () => msName(true);
+// 目標詞彙放在左邊框框內（取代「找出一樣的圖片」）
+function msName(on){ const l = $("msLabel"); l.textContent = on ? msTarget().name : "找出一樣的圖片"; l.classList.toggle("name", on); }
 
 // ----- 關聯配對 -----
 let asRounds, asPos, asTextStep, asFilled, asVoiceIdx, asSolved;
