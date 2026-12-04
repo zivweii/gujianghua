@@ -3486,6 +3486,7 @@ function asRender(){
 function asShow(){
   asStopListening(); speechSynthesis.cancel();
   asTextStep = 0; asFilled = new Set(); asVoiceIdx = 0; asSolved = false;
+  $("asHint").classList.remove("veil");
   $("asDone").classList.add("hidden");
   $("asPics").innerHTML = asItems().map(it => `<div class="cell"><img src="${window.ASSOC.imgs[it.k]}" alt=""></div>`).join("");
   [...$("asPics").children].forEach(cell => cell.onclick = () => cell.classList.toggle("gone"));   // 按一下藏起來，再按一下出現
@@ -3509,6 +3510,8 @@ $("asMenu").onclick = () => showPage("matchView");
 $("asAgain").onclick = () => startAssoc();
 $("asReadAll").onclick = () => speak(asItems().map(it => it.name).join("和"));
 $("asVoice").onclick = () => { const l = asItems().map(it => it.name); speak(l[asVoiceIdx % l.length]); asVoiceIdx++; };   // 依序唸第一個、第二個（循環）
+// 句子完整出現後（說對兩個或文字提示全開），按一下句子藏起來，再按一下出現
+$("asHint").addEventListener("click", () => { if(asSolved || asTextStep >= 2) $("asHint").classList.toggle("veil"); });
 $("asText").onclick = () => { asTextStep = Math.min(asTextStep + 1, 2); asRender(); };
 let asRec = null, asListening = false;
 function asSetListening(on){ asListening = on; $("asMic").classList.toggle("listening", on); $("asMicLabel").textContent = on ? "聽你說…" : "按我說"; }
