@@ -52,7 +52,7 @@
   @media (max-width:520px){ .grid{grid-template-columns:1fr 1fr;gap:12px} .cat span{font-size:20px} .brand{font-size:26px} }
 
   /* ===== 練習畫面 ===== */
-  #practiceView,#groupView,#listenView,#tmView,#sdView{height:100dvh;display:grid;gap:16px;
+  #practiceView,#groupView,#listenView,#tmView,#sdView,#msView,#asView{height:100dvh;display:grid;gap:16px;
     padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
     grid-template-columns:1fr auto;grid-template-rows:auto 1fr auto;grid-template-areas:"top top" "pic nav" "tools nav"}
   .top{grid-area:top;display:flex;justify-content:space-between;align-items:center;color:var(--soft);font-size:18px}
@@ -77,7 +77,7 @@
   .mic.listening{background:#C2553F;animation:pulse 1.2s infinite}
   @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(194,85,63,.35)}50%{box-shadow:0 0 0 16px rgba(194,85,63,0)}}
   @media (max-width:700px) and (orientation:portrait){
-    #practiceView,#groupView,#listenView,#tmView,#sdView{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto 1fr auto;grid-template-areas:"top" "nav" "pic" "tools";gap:12px}
+    #practiceView,#groupView,#listenView,#tmView,#sdView,#msView,#asView{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto 1fr auto;grid-template-areas:"top" "nav" "pic" "tools";gap:12px}
     .nav{flex-direction:row}
     .nav button{flex:1;width:auto;height:56px;flex-direction:row;font-size:16px}
     .nav button svg{width:22px;height:22px}
@@ -460,6 +460,24 @@
     .wordBtn.long.m3,.wordBtn.long.m4{font-size:22px} .wordBtn.long.m5{font-size:20px}
   }
   @media (max-height:500px){ .wordBtn{font-size:24px;min-height:44px} }
+  /* ===== 配對練習 ===== */
+  .msMain{flex:1 1 0;min-height:0;width:100%;display:flex;gap:18px}
+  .msTarget{flex:0 0 32%;min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px;background:#F6F3EE;border:4px dashed var(--accent);border-radius:20px;padding:12px}
+  .msTarget img{flex:1;min-height:0;width:100%;object-fit:contain}
+  .msLabel{font-size:20px;color:var(--soft);white-space:nowrap}
+  #msPics{flex:1 1 0}
+  #msPics .cell,#asPics .cell{cursor:pointer;border-radius:16px;border:4px solid transparent;transition:opacity .2s}
+  #msPics .cell.ok{border-color:var(--ok);background:#EEF6F2}
+  #msPics .cell.no{opacity:.3}
+  #msPics .cell.shake{animation:shake .35s}
+  #asPics .cell.gone{border:3px dashed var(--line)}
+  #asPics .cell.gone img{visibility:hidden}
+  #msDone,#asDone{position:absolute;inset:0;z-index:5;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;border-radius:24px}
+  #msDone.hidden,#asDone.hidden{display:none}
+  #msDone h2,#asDone h2{font-size:48px;margin:0;color:var(--accent)} #msDone p,#asDone p{font-size:22px;color:var(--soft);margin:0}
+  #msDone .row,#asDone .row{display:flex;gap:16px} #msDone button,#asDone button{padding:18px 28px;font-size:22px;border:3px solid var(--line);border-radius:18px}
+  #msHint:empty{display:none}
+  @media (max-width:700px) and (orientation:portrait){ .msMain{flex-direction:column;gap:10px} .msTarget{flex:0 0 30%} }
 </style>
 </head>
 <body>
@@ -516,6 +534,69 @@
   <div class="countRow" id="oddCountRow"></div>
   <div class="secTitle">選一個類別開始練習</div>
   <div class="catBtns" id="oddCats"></div>
+</div>
+
+<!-- 配對練習 -->
+<div id="matchView" class="menuPage hidden">
+  <div class="homeTop"><div class="catHead">
+    <button class="back" data-back><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>主題</button>
+    <h1>配對練習</h1></div></div>
+  <div class="themes">
+    <button class="theme" id="toSame">相同配對</button>
+    <button class="theme" id="toAssoc">關聯配對</button>
+  </div>
+</div>
+<div id="msSetupView" class="menuPage hidden">
+  <div class="homeTop"><div class="catHead">
+    <button class="back" id="msBack"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>配對練習</button>
+    <h1>相同配對</h1></div></div>
+  <div class="secTitle">右邊出現幾張圖片</div>
+  <div class="countRow" id="msCountRow"></div>
+  <div class="secTitle">選一個類別開始練習</div>
+  <div class="catBtns" id="msCats"></div>
+</div>
+<div id="msView" class="practice hidden">
+  <div class="top"><span id="msName"></span><span id="msProgress"></span></div>
+  <div class="pic">
+    <div class="msMain">
+      <div class="msTarget"><img id="msTarget" alt=""><div class="msLabel">找出一樣的圖片</div></div>
+      <div class="gPics" id="msPics"></div>
+    </div>
+    <div class="hint" id="msHint"></div>
+    <div class="feedback" id="msFeedback"></div>
+    <div id="msDone" class="hidden"><h2>恭喜完成！</h2><p id="msDoneText"></p>
+      <div class="row"><button id="msAgain">再練一次</button><button id="msMenu">回到選單</button></div></div>
+  </div>
+  <div class="nav">
+    <button id="msPrev"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>上一題</button>
+    <button id="msNext"><svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>下一題</button>
+    <button id="msHome"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>回到選單</button>
+  </div>
+  <div class="tools">
+    <button class="tool" id="msVoice"><svg viewBox="0 0 24 24"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 010 7"/><path d="M18.5 5.5a9 9 0 010 13"/></svg>語音提示</button>
+    <button class="tool" id="msText"><svg viewBox="0 0 24 24"><path d="M4 6h16"/><path d="M12 6v13"/><path d="M8 19h8"/></svg>文字提示</button>
+  </div>
+</div>
+<div id="asView" class="practice hidden">
+  <div class="top"><span>配對練習・關聯配對</span><span id="asProgress"></span></div>
+  <div class="pic">
+    <div class="gPics n2" id="asPics"></div>
+    <div class="hint sentence" id="asHint"></div>
+    <div class="feedback" id="asFeedback"></div>
+    <div id="asDone" class="hidden"><h2>恭喜完成！</h2><p id="asDoneText"></p>
+      <div class="row"><button id="asAgain">再練一次</button><button id="asMenu">回到選單</button></div></div>
+  </div>
+  <div class="nav">
+    <button id="asPrev"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>上一題</button>
+    <button id="asNext"><svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>下一題</button>
+    <button id="asHome"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>回到選單</button>
+  </div>
+  <div class="tools">
+    <button class="tool" id="asReadAll"><svg viewBox="0 0 24 24"><path d="M4 6h10M4 10h10M4 14h6"/><path d="M15 13l3-2v8l-3-2h-2v-4z"/><path d="M20.5 12.5a3 3 0 010 3"/></svg>整句朗讀</button>
+    <button class="tool" id="asVoice"><svg viewBox="0 0 24 24"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 010 7"/><path d="M18.5 5.5a9 9 0 010 13"/></svg>語音提示</button>
+    <button class="mic" id="asMic"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0"/><path d="M12 18v3"/></svg><span id="asMicLabel">按我說</span></button>
+    <button class="tool" id="asText"><svg viewBox="0 0 24 24"><path d="M4 6h16"/><path d="M12 6v13"/><path d="M8 19h8"/></svg>文字提示</button>
+  </div>
 </div>
 
 <!-- 詞彙聽理解：選張數與類別 -->
@@ -992,12 +1073,13 @@ const THEMES = [
   { id: "fread", name: "功能性詞彙讀理解", page: "frSetupView" },
   { id: "feat", name: "特徵練習", page: "featView" },
   { id: "class", name: "分類練習", page: "classView" },
+  { id: "match", name: "配對練習", page: "matchView" },
   { id: "time", name: "時間練習", page: "timeView" },
   { id: "conv", name: "對話練習", page: "convView" },
   { id: "voice", name: "聲音練習", page: "voiceView" },
 ];
 let theme = null;
-const PAGES = ["themeView","homeView","practiceView","classView","groupSetupView","oddView","groupView","listenSetupView","listenView","readSetupView","readView","flSetupView","frSetupView","voiceView","featView","ftCatView","ftView","timeView","tmView","sdView","auView","convView","cvView","mnSetupView","mlSetupView","mrSetupView","mptView","glView","crView","scView","mxView","rmView"];
+const PAGES = ["themeView","matchView","msSetupView","msView","asView","homeView","practiceView","classView","groupSetupView","oddView","groupView","listenSetupView","listenView","readSetupView","readView","flSetupView","frSetupView","voiceView","featView","ftCatView","ftView","timeView","tmView","sdView","auView","convView","cvView","mnSetupView","mlSetupView","mrSetupView","mptView","glView","crView","scView","mxView","rmView"];
 function showPage(id){ PAGES.forEach(p => $(p).classList.toggle("hidden", p !== id)); }
 THEMES.forEach(t => {
   const b = document.createElement("button");
@@ -1505,7 +1587,7 @@ if("serviceWorker" in navigator && (location.protocol === "https:" || location.h
   navigator.serviceWorker.register("sw.js").then(() => {
     // 開啟 8 秒後，在背景一個一個把所有照片檔先存起來（不影響練習）
     setTimeout(async () => {
-      const ids = [...DATA.map(c => c.id), ...(typeof FUNC_DATA !== "undefined" ? FUNC_DATA.map(c => c.id) : []), "odd_pool", "func_pool", "tm_sky", "feat"];
+      const ids = [...DATA.map(c => c.id), ...(typeof FUNC_DATA !== "undefined" ? FUNC_DATA.map(c => c.id) : []), "odd_pool", "func_pool", "tm_sky", "feat", "assoc"];
       for(const id of ids){ try{ await fetch(`data/${id}.js?v=${DATA_V}`); }catch(e){} }
     }, 8000);
   }).catch(() => {});
@@ -1569,7 +1651,7 @@ function lRenderHint(){
   if(lIsMulti()){ $("lHint").innerHTML = `<span class="blank">${lMultiNames()}</span>` + (lLevel === "hard" ? "在哪裡？" : ""); return; }   // 文字提示一次顯示整句
   const w = lTarget().name;
   if(lFunc){   // 功能性：文字提示一次就顯示整句
-    $("lHint").innerHTML = lDoneRound ? `${lPrompt()}<br><span class="blank">${w}</span>` : lPrompt();
+    $("lHint").innerHTML = lDoneRound ? `${lLevel === "hard" ? "可以用來" : "可以"}${lTarget().answer}的<span class="blank">${w}</span>` : lPrompt();   // 答對後一排：「可以刷牙的牙刷」
     return;
   }
   const t = (lTextStep >= 2 || lDoneRound) ? w : w[0] + "＿".repeat(w.length - 1);
@@ -3159,7 +3241,7 @@ function ftRender(){
   // 圖片／名稱：猜物品時先藏起來，答對才出現
   const hideObj = ftGuessName() && !ft.solved;
   $("ftPhoto").classList.toggle("hidden", hideObj); $("ftQ").classList.toggle("hidden", !hideObj);
-  $("ftName").innerHTML = !hideObj ? name : ft.nameStep === 0 ? "" : `<span class="blank">${ft.nameStep === 1 ? name[0] + "＿".repeat(name.length - 1) : name}</span>`;
+  $("ftName").innerHTML = (ft.mode === "name" && !ft.nameShown) ? "" : !hideObj ? name : ft.nameStep === 0 ? "" : `<span class="blank">${ft.nameStep === 1 ? name[0] + "＿".repeat(name.length - 1) : name}</span>`;
   $("ftFeats").innerHTML = feats.map((f, i) => {
     const vis = ft.mode === "name" ? (!ft.veil.has(i) || ft.got.has(i)) : (!ftHideFeats() || ft.got.has(i) || ft.shown.has(i));
     return `<button class="${ft.got.has(i) ? "ok" : vis ? "" : "hid"}" data-i="${i}"><span>${vis ? ftHtml(f) : "？？？"}</span></button>`;
@@ -3175,7 +3257,7 @@ function ftRender(){
 function ftSay(cls, html){ $("ftFeedback").className = "feedback " + cls; $("ftFeedback").innerHTML = html; }
 function ftShowQ(){
   ftStopListening(); speechSynthesis.cancel();
-  ft.got = new Set(); ft.shown = new Set(); ft.veil = new Set(); ft.voiceIdx = 0; ft.nameStep = 0; ft.solved = false;
+  ft.got = new Set(); ft.shown = new Set(); ft.veil = new Set(); ft.voiceIdx = 0; ft.nameStep = 0; ft.solved = false; ft.nameShown = false;
   $("ftDone").classList.add("hidden");
   const it = ftCur();
   $("ftPhoto").src = it.img;
@@ -3235,6 +3317,7 @@ $("ftVoice").onclick = () => {
 // 文字提示：隱藏模式時，打開下一格
 $("ftText").onclick = () => {
   if(ftGuessName()){ ft.nameStep = Math.min(ft.nameStep + 1, 2); ftRender(); return; }   // 猜物品：第一個字 → 整個名稱
+  if(ft.mode === "name" && !ft.nameShown){ ft.nameShown = true; ftRender(); return; }   // 特徵命名：物品名稱一開始藏起來，按文字提示才出現
   if(ft.mode === "name"){ const k = [...ft.veil].sort((x, y) => x - y)[0]; if(k === undefined){ ftSay("", "文字都已經顯示了"); return; } ft.veil.delete(k); ftRender(); return; }   // 特徵命名：打開一格藏起來的
   const feats = ftCur().f[1], i = feats.findIndex((f, k) => !ft.got.has(k) && !ft.shown.has(k));
   if(!ftHideFeats() || i < 0){ ftSay("", "文字都已經顯示了"); return; }
@@ -3279,13 +3362,181 @@ $("ftMic").onclick = () => {
 // 分類練習（同類命名、找不同類）：答對後按一下圖片下方的整句，句子藏起來，讓病人自己說出整句；再按一下出現
 $("gHint").addEventListener("click", () => {
   if(gMode === "multi") return;
-  const full = gMode === "odd" ? (oddFilled.size === 2 || gTextStep >= 2) : (gSolved || gTextStep >= maxStep());
+  const full = gMode === "odd" ? oddPicked : (gSolved || gTextStep >= maxStep());
   if(full) $("gHint").classList.toggle("veil");
 });
 </script>
 <script>
 // 時間練習 → 時間問答（和對話練習的時間問答是同一個練習）
 $("tqStart").onclick = () => cvStart("timeqa", "timeView");
+</script>
+<script>
+// ===================== 配對練習 =====================
+// 相同配對：左邊一張題目圖，右邊 N 張圖，點出一樣的那張
+// 關聯配對：兩張有關聯的物品（data/assoc.js，來源 製作工具/assoc_pairs.json），按圖片會藏起來，練習記住並說出名稱
+$("toSame").onclick = () => showPage("msSetupView");
+$("toAssoc").onclick = () => startAssoc($("toAssoc"));
+$("msBack").onclick = () => showPage("matchView");
+let msCount = store.get("msCount", 4), msCat, msRounds, msPos, msDoneRound, msShowName;
+["二張","三張","四張","五張"].forEach((t, i) => {
+  const b = document.createElement("button");
+  b.className = "countBtn"; b.textContent = t; b.dataset.n = i + 2;
+  b.onclick = () => { msCount = i + 2; store.set("msCount", msCount); renderMsCount(); };
+  $("msCountRow").appendChild(b);
+});
+function renderMsCount(){ [...$("msCountRow").children].forEach(b => b.classList.toggle("on", +b.dataset.n === msCount)); }
+renderMsCount();
+{ const b = document.createElement("button");
+  b.className = "catBtn"; b.textContent = "全部隨機"; b.style.borderColor = "var(--accent)"; b.style.color = "var(--accent)";
+  b.onclick = () => startSame(null, b);
+  $("msCats").appendChild(b); }
+DATA.forEach(c => {
+  const b = document.createElement("button");
+  b.className = "catBtn"; b.textContent = c.name;
+  b.onclick = () => startSame(c, b);
+  $("msCats").appendChild(b);
+});
+async function startSame(c, btn){
+  unlockSpeech();
+  if(btn){ btn.dataset.name = btn.dataset.name || btn.textContent; btn.textContent = "載入中…"; btn.disabled = true; }
+  try{ await (c ? loadCategory(c.id) : loadPool()); }
+  catch(e){ alert("載入失敗，請檢查網路後再試一次"); return; }
+  finally{ if(btn){ btn.textContent = btn.dataset.name; btn.disabled = false; } }
+  msCat = c ? { id: c.id, name: c.name } : { id: null, name: "全部隨機" };
+  msRounds = vocabRounds(c, msCount);
+  msPos = 0;
+  $("msName").textContent = `配對練習・相同配對・${msCat.name}・${["","","二","三","四","五"][msCount]}張`;
+  showPage("msView");
+  msShow();
+}
+const msTarget = () => msRounds[msPos].items[msRounds[msPos].target];
+function msSay(cls, html){ $("msFeedback").className = "feedback " + cls; $("msFeedback").innerHTML = html; }
+function msShow(){
+  speechSynthesis.cancel();
+  msDoneRound = false; msShowName = false;
+  $("msDone").classList.add("hidden");
+  const r = msRounds[msPos];
+  $("msTarget").src = msTarget().img;
+  $("msPics").className = "gPics n" + r.items.length;
+  $("msPics").innerHTML = r.items.map((it, i) => `<div class="cell" data-i="${i}"><img src="${it.img}" alt=""></div>`).join("");
+  [...$("msPics").children].forEach(cell => cell.onclick = () => msPick(+cell.dataset.i, cell));
+  $("msHint").textContent = "";
+  msSay("", "");
+  $("msProgress").textContent = `${msPos+1} / ${ROUNDS}`;
+  $("msPrev").disabled = msPos === 0;
+  $("msNext").disabled = false;
+}
+function msPick(i, cell){
+  if(msDoneRound) return;
+  if(i === msRounds[msPos].target){
+    msDoneRound = true; cell.classList.add("ok");
+    [...$("msPics").children].forEach(c => { if(c !== cell) c.classList.add("no"); });
+    $("msHint").textContent = msTarget().name;
+    msSay("ok", "答對了！"); chime();
+  }else{
+    cell.classList.remove("shake"); void cell.offsetWidth; cell.classList.add("shake");
+    msSay("retry", "再試一次");
+  }
+}
+function msFinish(){
+  speechSynthesis.cancel();
+  $("msDoneText").textContent = `${msCat.name}・${ROUNDS} 題都練習完了`;
+  $("msDone").classList.remove("hidden");
+  $("msNext").disabled = true;
+  chime();
+}
+$("msPrev").onclick = () => { if(msPos > 0){ msPos--; msShow(); } };
+$("msNext").onclick = () => { if(msPos < ROUNDS-1){ msPos++; msShow(); } else msFinish(); };
+$("msHome").onclick = () => { speechSynthesis.cancel(); showPage("msSetupView"); };
+$("msMenu").onclick = () => showPage("msSetupView");
+$("msAgain").onclick = () => startSame(msCat.id ? DATA.find(c => c.id === msCat.id) : null);
+$("msVoice").onclick = () => speak(msTarget().name);
+$("msText").onclick = () => { $("msHint").textContent = msTarget().name; };
+
+// ----- 關聯配對 -----
+let asRounds, asPos, asTextStep, asFilled, asVoiceIdx, asSolved;
+function loadAssoc(){
+  return new Promise((ok, fail) => {
+    if(window.ASSOC) return ok();
+    const s = document.createElement("script");
+    s.src = `data/assoc.js?v=${DATA_V}`; s.onload = ok; s.onerror = fail;
+    document.head.appendChild(s);
+  });
+}
+async function startAssoc(btn){
+  unlockSpeech();
+  if(btn){ btn.dataset.name = btn.dataset.name || btn.textContent; btn.textContent = "載入中…"; btn.disabled = true; }
+  try{ await loadAssoc(); }
+  catch(e){ alert("載入失敗，請檢查網路後再試一次"); return; }
+  finally{ if(btn){ btn.textContent = btn.dataset.name; btn.disabled = false; } }
+  const P = window.ASSOC.pairs;
+  asRounds = pickRandom(P.length, Math.min(ROUNDS, P.length)).map(i => P[i]);
+  asPos = 0;
+  showPage("asView");
+  asShow();
+}
+const asItems = () => [asRounds[asPos].a, asRounds[asPos].b];
+const asTotal = () => asRounds.length;
+function asSay(cls, html){ $("asFeedback").className = "feedback " + cls; $("asFeedback").innerHTML = html; }
+function asRender(){
+  $("asHint").innerHTML = asItems().map((it, i) => (asSolved || asFilled.has(i)) ? `<span class="blank">${it.name}</span>` : part(it.name, asTextStep)).join("和");
+}
+function asShow(){
+  asStopListening(); speechSynthesis.cancel();
+  asTextStep = 0; asFilled = new Set(); asVoiceIdx = 0; asSolved = false;
+  $("asDone").classList.add("hidden");
+  $("asPics").innerHTML = asItems().map(it => `<div class="cell"><img src="${window.ASSOC.imgs[it.k]}" alt=""></div>`).join("");
+  [...$("asPics").children].forEach(cell => cell.onclick = () => cell.classList.toggle("gone"));   // 按一下藏起來，再按一下出現
+  asSay("", "");
+  $("asProgress").textContent = `${asPos+1} / ${asTotal()}`;
+  $("asPrev").disabled = asPos === 0;
+  $("asNext").disabled = false;
+  asRender();
+}
+function asFinish(){
+  asStopListening(); speechSynthesis.cancel();
+  $("asDoneText").textContent = `關聯配對・${asTotal()} 題都練習完了`;
+  $("asDone").classList.remove("hidden");
+  $("asNext").disabled = true;
+  chime();
+}
+$("asPrev").onclick = () => { if(asPos > 0){ asPos--; asShow(); } };
+$("asNext").onclick = () => { if(asPos < asTotal()-1){ asPos++; asShow(); } else asFinish(); };
+$("asHome").onclick = () => { asStopListening(); speechSynthesis.cancel(); showPage("matchView"); };
+$("asMenu").onclick = () => showPage("matchView");
+$("asAgain").onclick = () => startAssoc();
+$("asReadAll").onclick = () => speak(asItems().map(it => it.name).join("和"));
+$("asVoice").onclick = () => { const l = asItems().map(it => it.name); speak(l[asVoiceIdx % l.length]); asVoiceIdx++; };   // 依序唸第一個、第二個（循環）
+$("asText").onclick = () => { asTextStep = Math.min(asTextStep + 1, 2); asRender(); };
+let asRec = null, asListening = false;
+function asSetListening(on){ asListening = on; $("asMic").classList.toggle("listening", on); $("asMicLabel").textContent = on ? "聽你說…" : "按我說"; }
+function asStopListening(){ if(asRec){ asRec.onresult = asRec.onerror = asRec.onend = null; try{ asRec.abort(); }catch(e){} asRec = null; } asSetListening(false); }
+$("asMic").onclick = () => {
+  if(!SR){ asSay("retry","這台裝置不支援語音辨識"); return; }
+  if(STANDALONE){ asSay("retry","主畫面模式無法使用麥克風<span class=\"heard\">請改用 Safari 打開</span>"); return; }
+  if(asListening){ asRec && asRec.stop(); return; }
+  asSay("",""); speechSynthesis.cancel();
+  asRec = new SR();
+  asRec.lang = "zh-TW"; asRec.interimResults = false; asRec.maxAlternatives = 5; asRec.continuous = false;
+  let got = false;
+  asRec.onresult = e => {
+    got = true;
+    const alts = [...e.results[0]].map(a => clean(a.transcript));
+    const heard = `<span class="heard">聽到：${alts[0]||""}</span>`;
+    const its = asItems(), before = asFilled.size;
+    its.forEach((it, i) => { const l = [it.name, ...(it.accept || [])].map(clean); if(alts.some(t => l.some(a => t.includes(a)))) asFilled.add(i); });
+    if(asFilled.size === its.length){ asSolved = true; asRender(); asSay("ok", "全部答對了！" + heard); chime(); }
+    else if(asFilled.size > before){ asRender(); asSay("ok", "很好！還有 1 個" + heard); }
+    else asSay("retry", "再試一次" + heard);
+  };
+  asRec.onerror = e => {
+    got = true;
+    asSay("retry", {"not-allowed":"請允許使用麥克風","service-not-allowed":"請到「設定 › 一般 › 鍵盤」開啟聽寫",
+      "no-speech":"沒有聽到聲音，請再按一次","audio-capture":"找不到麥克風","network":"網路連線有問題"}[e.error] || "發生問題，請再按一次");
+  };
+  asRec.onend = () => { asSetListening(false); if(!got) asSay("retry","沒有聽到聲音，請再按一次"); };
+  try{ asRec.start(); asSetListening(true); }catch(e){ asSay("retry","無法啟動麥克風"); }
+};
 </script>
 </body>
 </html>
