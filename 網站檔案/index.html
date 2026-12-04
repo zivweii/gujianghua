@@ -372,9 +372,9 @@
   .cvMic.listening{background:#C2553F}
   .cvRole span[data-r="ask"].on{background:var(--ask)} .cvRole span[data-r="answer"].on{background:var(--ans)}
   .cvRole span{font-size:20px;padding:6px 22px}
-  #convBtns{grid-template-columns:repeat(3,1fr)}
-  #convBtns .catBtn{color:var(--accent);font-size:30px;font-weight:700;height:110px;white-space:nowrap}
-  @media (max-width:520px){ #convBtns{grid-template-columns:1fr} #convBtns .catBtn{font-size:26px;height:84px} }
+  #convBtns,#classBtns,#matchBtns,#featBtns,#timeBtns{grid-template-columns:repeat(3,1fr)}   /* 練習選單：一排三個 */
+  #convBtns .catBtn,#classBtns .catBtn,#matchBtns .catBtn,#featBtns .catBtn,#timeBtns .catBtn{color:var(--accent);font-size:30px;font-weight:700;height:110px;white-space:nowrap}
+  @media (max-width:520px){ #convBtns,#classBtns,#matchBtns,#featBtns,#timeBtns{grid-template-columns:1fr} #convBtns .catBtn,#classBtns .catBtn,#matchBtns .catBtn,#featBtns .catBtn,#timeBtns .catBtn{font-size:26px;height:84px} }
   #cvView .tools{grid-area:tools}
   @media (max-width:700px) and (orientation:portrait){
     #cvView{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto 1fr auto;grid-template-areas:"top" "nav" "boxes" "tools";gap:12px}
@@ -509,10 +509,8 @@
   <div class="homeTop"><div class="catHead">
     <button class="back" id="classBack"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>主題</button>
     <h1>分類練習</h1></div></div>
-  <div class="themes">
-    <button class="theme" id="toGroup">同類命名</button>
-    <button class="theme" id="toOdd">找不同類</button>
-  </div>
+  <div class="secTitle">選一個練習</div>
+  <div class="catBtns" id="classBtns"><button class="catBtn" id="toGroup">同類命名</button><button class="catBtn" id="toOdd">找不同類</button></div>
 </div>
 
 <!-- 同類命名：選張數與類別 -->
@@ -542,10 +540,8 @@
   <div class="homeTop"><div class="catHead">
     <button class="back" data-back><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>主題</button>
     <h1>配對練習</h1></div></div>
-  <div class="themes">
-    <button class="theme" id="toSame">相同配對</button>
-    <button class="theme" id="toAssoc">關聯配對</button>
-  </div>
+  <div class="secTitle">選一個練習</div>
+  <div class="catBtns" id="matchBtns"><button class="catBtn" id="toSame">相同配對</button><button class="catBtn" id="toAssoc">關聯配對</button></div>
 </div>
 <div id="msSetupView" class="menuPage hidden">
   <div class="homeTop"><div class="catHead">
