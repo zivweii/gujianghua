@@ -1644,14 +1644,14 @@ function lRenderHint(){
   $("lHint").classList.remove("veil");
   $("lLevel").querySelectorAll("span").forEach(sp => sp.classList.toggle("on", sp.dataset.l === lLevel));
   if(lTextStep === 0 && !lDoneRound){ $("lHint").innerHTML = ""; return; }
-  if(lIsMulti()){ $("lHint").innerHTML = `<span class="blank">${lMultiNames()}</span>` + (lLevel === "hard" ? "在哪裡？" : ""); return; }   // 文字提示一次顯示整句
+  if(lIsMulti()){ $("lHint").innerHTML = `<span class="blank">${lMultiNames()}</span>`; return; }   // 多項：句子只顯示詞彙（困難也不加「在哪裡？」）   // 文字提示一次顯示整句
   const w = lTarget().name;
   if(lFunc){   // 功能性：文字提示一次就顯示整句
     $("lHint").innerHTML = lDoneRound ? `${lLevel === "hard" ? "可以用來" : "可以"}${lTarget().answer}的<span class="blank">${w}</span>` : lPrompt();   // 答對後一排：「可以刷牙的牙刷」
     return;
   }
   const t = (lTextStep >= 2 || lDoneRound) ? w : w[0] + "＿".repeat(w.length - 1);
-  $("lHint").innerHTML = `<span class="blank">${t}</span>` + (lLevel === "hard" ? "在哪裡？" : "");
+  $("lHint").innerHTML = `<span class="blank">${t}</span>`;   // 畫面只顯示詞彙（困難也不加「在哪裡？」，語音照唸）
 }
 function lShow(){
   speechSynthesis.cancel();
