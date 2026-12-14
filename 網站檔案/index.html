@@ -418,6 +418,9 @@
   #lPics .cell,#gPics.pick .cell{cursor:pointer;border-radius:16px;border:4px solid transparent;transition:opacity .2s}
   #lPics .cell.ok,#gPics .cell.ok{border-color:var(--ok);background:#EEF6F2;border-radius:16px;border-width:4px;border-style:solid}
   #lPics .cell.no{opacity:.3}
+  #lPics .cell.named img{height:calc(100% - 64px)}   /* 聽理解答對：名稱放在正確圖片下方 */
+  #lPics .cellName{position:absolute;left:0;right:0;bottom:4px;text-align:center;color:var(--accent);font-size:44px;font-weight:700;letter-spacing:4px;line-height:56px;white-space:nowrap}
+  @media (max-width:700px){ #lPics .cell.named img{height:calc(100% - 40px)} #lPics .cellName{font-size:26px;line-height:36px} }
   #lPics .cell.shake,#gPics .cell.shake{animation:shake .35s}
   @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
   #lHint{flex:none;background:#F3F0EA;border-radius:16px;padding:6px 18px;margin-top:10px;min-height:0}
@@ -1644,6 +1647,7 @@ function lRenderHint(){
   $("lHint").classList.remove("veil");
   $("lLevel").querySelectorAll("span").forEach(sp => sp.classList.toggle("on", sp.dataset.l === lLevel));
   if(lTextStep === 0 && !lDoneRound){ $("lHint").innerHTML = ""; return; }
+  if(lDoneRound && !lFunc){ $("lHint").innerHTML = ""; return; }   // 答對後：名稱改放在正確圖片下方（lNameCell）
   if(lIsMulti()){ $("lHint").innerHTML = `<span class="blank">${lMultiNames()}</span>`; return; }   // 多項：句子只顯示詞彙（困難也不加「在哪裡？」）   // 文字提示一次顯示整句
   const w = lTarget().name;
   if(lFunc){   // 功能性：文字提示一次就顯示整句
@@ -1670,13 +1674,14 @@ function lShow(){
   setTimeout(() => speak(lPrompt()), 300);   // 進入題目自動播放
 }
 let lFound = new Set();
+function lNameCell(cell, name){ cell.classList.add("named"); cell.insertAdjacentHTML("beforeend", `<div class="cellName">${name}</div>`); }
 function lPick(i, cell){
   if(lDoneRound) return;
   if(lIsMulti()){   // 多項：每個目標都要點到（順序不限）
     const ts = lRounds[lPos].targets;
     if(lFound.has(i)) return;
     if(ts.includes(i)){
-      lFound.add(i); cell.classList.add("ok");
+      lFound.add(i); cell.classList.add("ok"); lNameCell(cell, lRounds[lPos].pics[i].name);
       if(lFound.size === ts.length){
         lDoneRound = true;
         [...$("lPics").children].forEach(c => { if(!c.classList.contains("ok")) c.classList.add("no"); });
@@ -1689,7 +1694,7 @@ function lPick(i, cell){
     return;
   }
   if(i === lRounds[lPos].target){
-    lDoneRound = true; cell.classList.add("ok");
+    lDoneRound = true; cell.classList.add("ok"); if(!lFunc) lNameCell(cell, lTarget().name);
     [...$("lPics").children].forEach(c => { if(c !== cell) c.classList.add("no"); });
     lSay("ok", "答對了！"); chime(); lRenderHint();
   }else{
@@ -3087,8 +3092,11 @@ function tmDrawSky(r){
 function tmRenderHint(){
   const r = tmCur();
   $("tmFace").querySelectorAll("span").forEach(sp => sp.classList.toggle("on", sp.dataset.l === tm.face));
-  if(tm.solved || tm.textStep >= 2){ $("tmHint").innerHTML = `<span class="blank">${tmFullText(r)}</span>`; return; }
-  if(tm.textStep === 1){ $("tmHint").innerHTML = `<span class="blank">${tmHourText(r)}</span>` + (r.m ? "＿＿分" : ""); return; }
+  // 文字提示：第一下只出現 早上／中午／下午／晚上 → 第二下加上「幾點」 → 第三下整個時間
+  const st = r.p ? tm.textStep : (tm.textStep ? tm.textStep + 1 : 0);
+  if(tm.solved || st >= 3){ $("tmHint").innerHTML = `<span class="blank">${tmFullText(r)}</span>`; return; }
+  if(st === 2){ $("tmHint").innerHTML = `<span class="blank">${tmHourText(r)}</span>` + (r.m ? "＿＿分" : ""); return; }
+  if(st === 1){ $("tmHint").innerHTML = `<span class="blank">${tmPre(r)}</span>＿點` + (r.m ? "＿＿分" : ""); return; }
   $("tmHint").innerHTML = (r.p ? "＿＿" : "") + "＿點" + (r.m ? "＿＿分" : "");
 }
 function tmSay(cls, html){ $("tmFeedback").className = "feedback " + cls; $("tmFeedback").innerHTML = html; }
@@ -3115,7 +3123,7 @@ $("tmHome").onclick = () => { tmStopListening(); speechSynthesis.cancel(); showP
 // 語音提示：第一次唸「幾點」，第二次唸「幾點幾分」
 $("tmVoice").onclick = () => { tm.voiceStep = Math.min(tm.voiceStep + 1, 2); speak(tm.voiceStep === 1 ? tmHourText(tmCur()) : tmFullText(tmCur())); };
 // 文字提示：第一次顯示「幾點」，第二次顯示「幾點幾分」
-$("tmText").onclick = () => { tm.textStep = Math.min(tm.textStep + 1, 2); tmRenderHint(); };
+$("tmText").onclick = () => { tm.textStep = Math.min(tm.textStep + 1, tmCur().p ? 3 : 2); tmRenderHint(); };
 
 // 把語音辨識的中文數字換成阿拉伯數字（十點二十五分 → 10點25分）
 function tmDigits(t){
