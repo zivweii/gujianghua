@@ -3268,29 +3268,32 @@ const ftPlain = f => f.replace(/\[([^\]|]+)[^\]]*\]/g, "$1");                   
 const ftHtml = f => f.replace(/\[([^\]|]+)[^\]]*\]/g, (_, w) => `<mark class="kw">${w}</mark>`);
 const ftKeys = f => (f.match(/\[([^\]]+)\]/) || [, ""])[1].split("|").map(clean);   // 麥克風要聽到的詞
 // mode："name"＝特徵命名（圖片＋文字都顯示）；"guess"＝特徵猜答，gmode "pic"＝看圖說特徵（文字藏起來）、"text"＝看特徵猜物品（圖片藏起來）
-let ft = { mode: "name", cat: null, gmode: store.get("fgMode", "pic"), pos: 0, got: new Set(), shown: new Set(), veil: new Set(), voiceIdx: 0, nameStep: 0, solved: false, rec: null, listening: false, items: [] };
+let ft = { mode: "name", cat: null, nmode: store.get("ftNmode", "text"), gmode: "text", pos: 0, got: new Set(), shown: new Set(), veil: new Set(), voiceIdx: 0, nameStep: 0, solved: false, rec: null, listening: false, items: [] };
 // mode "listen"＝特徵聽答：圖片和特徵文字都藏起來，系統自動一段一段唸（間隔約 1 秒），按一下格子才顯示文字，病人聽完說出物品名稱
 const FT_TITLE = { name: "特徵命名", listen: "特徵聽答", guess: "特徵讀答" };
-const ftHideFeats = () => (ft.mode === "guess" && ft.gmode === "pic") || ft.mode === "listen";
-const ftGuessName = () => (ft.mode === "guess" && ft.gmode === "text") || ft.mode === "listen";
+// 特徵命名右上角切換 圖片／文字（ft.nmode）：圖片＝看圖說特徵（特徵文字先藏起來）、文字＝特徵文字都顯示
+// 特徵讀答：固定讀特徵文字猜物品（不切換）
+const ftHideFeats = () => (ft.mode === "name" && ft.nmode === "pic") || ft.mode === "listen";
+const ftGuessName = () => ft.mode === "guess" || ft.mode === "listen";
+const ftNameText = () => ft.mode === "name" && ft.nmode !== "pic";
 const ftCur = () => ft.items[ft.pos];
 function ftRender(){
   const [name, feats] = ftCur().f;
-  $("ftShow").classList.toggle("hidden", ft.mode !== "guess");
+  $("ftShow").classList.toggle("hidden", ft.mode !== "name");
   $("ftReadAll").classList.toggle("hidden", ft.mode !== "listen");
-  $("ftShow").querySelectorAll("span").forEach(sp => sp.classList.toggle("on", sp.dataset.l === ft.gmode));
+  $("ftShow").querySelectorAll("span").forEach(sp => sp.classList.toggle("on", sp.dataset.l === ft.nmode));
   // 圖片／名稱：猜物品時先藏起來，答對才出現
   const hideObj = ftGuessName() && !ft.solved;
   $("ftPhoto").classList.toggle("hidden", hideObj); $("ftQ").classList.toggle("hidden", !hideObj);
   $("ftName").innerHTML = (ft.mode === "name" && !ft.nameShown) ? "" : !hideObj ? name : ft.nameStep === 0 ? "" : `<span class="blank">${ft.nameStep === 1 ? name[0] + "＿".repeat(name.length - 1) : name}</span>`;
   $("ftFeats").innerHTML = feats.map((f, i) => {
-    const vis = ft.mode === "name" ? (!ft.veil.has(i) || ft.got.has(i)) : (!ftHideFeats() || ft.got.has(i) || ft.shown.has(i));
+    const vis = ftNameText() ? (!ft.veil.has(i) || ft.got.has(i)) : (!ftHideFeats() || ft.got.has(i) || ft.shown.has(i));
     return `<button class="${ft.got.has(i) ? "ok" : vis ? "" : "hid"}" data-i="${i}"><span>${vis ? ftHtml(f) : "？？？"}</span></button>`;
   }).join("");
   // 點一下特徵：唸出來（隱藏模式時也會打開那一格）
   [...$("ftFeats").children].forEach(b => b.onclick = () => {
     const i = +b.dataset.i;
-    if(ft.mode === "name"){ if(ft.veil.has(i)) ft.veil.delete(i); else ft.veil.add(i); ftRender(); return; }   // 特徵命名：按一下藏起來，讓病人記住後自己說；再按一下出現
+    if(ftNameText()){ if(ft.veil.has(i)) ft.veil.delete(i); else ft.veil.add(i); ftRender(); return; }   // 特徵命名：按一下藏起來，讓病人記住後自己說；再按一下出現
     if(ft.mode === "listen"){ ft.shown.add(i); ftRender(); return; }   // 聽答：按一下只顯示文字
     ft.shown.add(i); ftRender(); speak(ftPlain(feats[i]));
   });
@@ -3353,7 +3356,7 @@ async function ftOpen(mode, cat, btn){
 $("ftStart").onclick = () => ftMenu("name");
 $("fgStart").onclick = () => ftMenu("guess");
 $("flStartF").onclick = () => ftMenu("listen");
-$("ftShow").onclick = () => { ft.gmode = ft.gmode === "pic" ? "text" : "pic"; store.set("fgMode", ft.gmode); ftShowQ(); };
+$("ftShow").onclick = () => { ft.nmode = ft.nmode === "pic" ? "text" : "pic"; store.set("ftNmode", ft.nmode); ftShowQ(); };
 $("ftPrev").onclick = () => { if(ft.pos > 0){ ft.pos--; ftShowQ(); } };
 $("ftNext").onclick = () => {
   if(ft.pos < ft.items.length - 1){ ft.pos++; ftShowQ(); return; }
@@ -3377,7 +3380,7 @@ $("ftVoice").onclick = () => {
 $("ftText").onclick = () => {
   if(ftGuessName()){ ft.nameStep = Math.min(ft.nameStep + 1, 2); ftRender(); return; }   // 猜物品：第一個字 → 整個名稱
   if(ft.mode === "name" && !ft.nameShown){ ft.nameShown = true; ftRender(); return; }   // 特徵命名：物品名稱一開始藏起來，按文字提示才出現
-  if(ft.mode === "name"){ const k = [...ft.veil].sort((x, y) => x - y)[0]; if(k === undefined){ ftSay("", "文字都已經顯示了"); return; } ft.veil.delete(k); ftRender(); return; }   // 特徵命名：打開一格藏起來的
+  if(ftNameText()){ const k = [...ft.veil].sort((x, y) => x - y)[0]; if(k === undefined){ ftSay("", "文字都已經顯示了"); return; } ft.veil.delete(k); ftRender(); return; }   // 特徵命名：打開一格藏起來的
   const feats = ftCur().f[1], i = feats.findIndex((f, k) => !ft.got.has(k) && !ft.shown.has(k));
   if(!ftHideFeats() || i < 0){ ftSay("", "文字都已經顯示了"); return; }
   ft.shown.add(i); ftRender();
