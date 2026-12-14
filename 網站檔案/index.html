@@ -967,7 +967,7 @@
     <button class="back" data-back><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>主題</button>
     <h1>對話練習</h1></div></div>
   <div class="secTitle">選一個主題</div>
-  <div class="catBtns" id="convBtns"><button class="catBtn" data-topic="basic">基本資料</button><button class="catBtn" data-topic="orient">定向感練習</button><button class="catBtn" data-topic="timeqa">時間問答</button></div>
+  <div class="catBtns" id="convBtns"><button class="catBtn" data-topic="basic">基本資料</button><button class="catBtn" data-topic="orient">定向感練習</button><button class="catBtn" data-topic="timeqa">時間問答</button><button class="catBtn" data-topic="seasonqa">季節問答</button></div>
 </div>
 <div id="cvView" class="hidden">
   <div class="top"><span id="cvName">對話練習・基本資料</span>
@@ -2779,6 +2779,20 @@ CONV.timeqa = { name: "時間問答", items: [
   { q: "這是什麼時候？", a: "＿＿＿＿", vis: "pm", sys: "這是下午", key: ["時間","什麼時候","幾點"] },
   { q: "這是什麼時候？", a: "＿＿＿＿", vis: "night", sys: "這是晚上", key: ["時間","什麼時候","幾點"] },
 ]};
+// 季節問答：照片用詞彙命名「自然與天氣」裡的 春天／夏天／秋天／冬天（使用者自己的照片）
+const cvSeasonNow = () => ["冬天","冬天","春天","春天","春天","夏天","夏天","夏天","秋天","秋天","秋天","冬天"][new Date().getMonth()];
+CONV.seasonqa = { name: "季節問答", items: [
+  { q: "現在是什麼季節？", a: "現在是＿＿＿", vis: "season:now", sys: () => "現在是" + cvSeasonNow(), key: ["季節"] },
+  { q: "這是什麼季節？", a: "＿＿＿＿", vis: "season:春天", sys: "這是春天", key: ["季節"] },
+  { q: "這是什麼季節？", a: "＿＿＿＿", vis: "season:夏天", sys: "這是夏天", key: ["季節"] },
+  { q: "這是什麼季節？", a: "＿＿＿＿", vis: "season:秋天", sys: "這是秋天", key: ["季節"] },
+  { q: "這是什麼季節？", a: "＿＿＿＿", vis: "season:冬天", sys: "這是冬天", key: ["季節"] },
+]};
+function cvSeasonImg(v){
+  const n = v === "season:now" ? cvSeasonNow() : v.slice(7);
+  const it = window.CAT && window.CAT.nature && window.CAT.nature.find(x => x.name === n);
+  return it ? `<img src="${it.img}" alt="">` : "";
+}
 // 現在時間的電子鐘（12 小時制）
 function cvClockSvg(){
   const d = new Date(), h = d.getHours() % 12 || 12, mm = String(d.getMinutes()).padStart(2, "0");
@@ -2819,7 +2833,7 @@ function cvRender(){
   $("cvAnsWho").textContent = patientAsks ? "答" : "答（你）";
   $("cvAskText").textContent = it.q; $("cvAskText").classList.remove("dim");
   $("cvVis").classList.toggle("hidden", !it.vis);
-  if(it.vis) $("cvVis").innerHTML = it.vis === "clock" ? cvClockSvg() : (window.TM_SKY ? `<img src="${window.TM_SKY[it.vis]}" alt="">` : "");
+  if(it.vis) $("cvVis").innerHTML = it.vis === "clock" ? cvClockSvg() : it.vis.startsWith("season") ? cvSeasonImg(it.vis) : (window.TM_SKY ? `<img src="${window.TM_SKY[it.vis]}" alt="">` : "");
   $("cvAnsText").textContent = patientAsks ? (cv.asked ? cvSys(it) : it.a) : it.a;
   $("cvAnsText").classList.toggle("dim", patientAsks && !cv.asked);
   $("cvAskHeard").textContent = ""; $("cvAnsHeard").textContent = "";
@@ -2854,6 +2868,7 @@ function cvShow(){
 async function cvStart(topic, from){
   unlockSpeech(); cv.back = from || "convView";
   if(topic === "timeqa"){ try{ await tmLoadSky(); }catch(e){} }
+  if(topic === "seasonqa"){ try{ await loadCategory("nature"); }catch(e){} }
   cv.topic = topic; cv.pos = 0; $("cvName").textContent = `${from === "timeView" ? "時間練習" : "對話練習"}・${CONV[topic].name}`; showPage("cvView"); cvShow();
 }
 document.querySelectorAll("#convBtns [data-topic]").forEach(b => b.onclick = () => cvStart(b.dataset.topic));
