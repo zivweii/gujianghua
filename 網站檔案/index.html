@@ -491,7 +491,7 @@
   #twView{height:100dvh;display:grid;gap:16px;
     padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
     grid-template-columns:minmax(0,1fr) auto auto;grid-template-rows:auto minmax(0,1fr);grid-template-areas:"top top top" "map side nav"}
-  .twMap{grid-area:map;background:var(--card);border-radius:24px;min-height:0;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:8px}
+  .twMap{grid-area:map;background:var(--card);border-radius:24px;min-height:0;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:4px}
   #twSvg{width:100%;height:100%;touch-action:none}
   #twSvg .tw{stroke:#fff;stroke-width:2.5;stroke-linejoin:round;cursor:pointer;transition:filter .15s}
   #twSvg .r-n{fill:#7CC8F2} #twSvg .r-c{fill:#EE7EA2} #twSvg .r-s{fill:#F4A06E} #twSvg .r-e{fill:#6CC4BD} #twSvg .r-i{fill:#B58FE6}
@@ -504,7 +504,7 @@
   .twLegend i{display:inline-block;width:26px;height:26px;border-radius:50%;margin-right:10px;vertical-align:-5px}
   .twLegend .r-n{background:#7CC8F2} .twLegend .r-c{background:#EE7EA2} .twLegend .r-s{background:#F4A06E} .twLegend .r-e{background:#6CC4BD} .twLegend .r-i{background:#B58FE6}
   @media (max-width:700px){ .twLegend{font-size:15px;gap:6px;left:10px;bottom:10px} .twLegend i{width:16px;height:16px;margin-right:6px;vertical-align:-2px} }
-  #twSvg text{font-size:21px;font-weight:700;fill:#2A2A2A;text-anchor:middle;dominant-baseline:middle;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;pointer-events:none}
+  #twSvg text{font-size:22px;font-weight:700;fill:#2A2A2A;text-anchor:middle;dominant-baseline:middle;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;pointer-events:none}
   #twSvg text.new{fill:var(--ok)}
   #twSide{grid-area:side;width:330px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;align-content:center;overflow-y:auto;min-height:0}
   #twSide.hidden{display:none}
@@ -652,7 +652,7 @@
   <div class="top"><span>其他練習・台灣縣市練習</span>
     <div class="gTopR"><button class="levelBtn" id="twMode"><span data-l="learn">練習</span><span data-l="fill">填空</span></button><span id="twProgress"></span></div></div>
   <div class="twMap">
-    <svg id="twSvg" viewBox="0 0 620 820" preserveAspectRatio="xMidYMid meet"></svg>
+    <svg id="twSvg" viewBox="0 0 700 820" preserveAspectRatio="xMidYMid meet"></svg>
     <div class="twLegend"><span><i class="r-n"></i>北部</span><span><i class="r-c"></i>中部</span><span><i class="r-s"></i>南部</span><span><i class="r-e"></i>東部</span><span><i class="r-i"></i>離島</span></div>
     <div class="feedback" id="twFeedback"></div>
     <div id="twDone" class="hidden"><h2>恭喜完成！</h2><p>全部的縣市都放對了</p><button id="twAgain">再練一次</button></div>
@@ -1109,9 +1109,9 @@
   </div>
 </div>
 
-<script>const DATA_V = "75ff38d5";</script>
-<script src="data/index.js?v=75ff38d5"></script>
-<script src="data/func_index.js?v=75ff38d5"></script>
+<script>const DATA_V = "e6b287bb";</script>
+<script src="data/index.js?v=e6b287bb"></script>
+<script src="data/func_index.js?v=e6b287bb"></script>
 <script>
 const $ = id => document.getElementById(id);
 const store = {
