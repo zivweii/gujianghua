@@ -1425,7 +1425,11 @@ DATA.forEach(c => {
   b.onclick = () => startOdd(c, b);
   $("oddCats").appendChild(b);
 });
-// 類別按鈕（詞彙命名的所有類別）
+// 類別按鈕：全部隨機＋詞彙命名的所有類別
+{ const b = document.createElement("button");
+  b.className = "catBtn"; b.textContent = "全部隨機"; b.style.borderColor = "var(--accent)"; b.style.color = "var(--accent)";
+  b.onclick = () => startGroup(null, b);
+  $("groupCats").appendChild(b); }
 DATA.forEach(c => {
   const b = document.createElement("button");
   b.className = "catBtn"; b.textContent = c.name;
@@ -1470,7 +1474,26 @@ function vocabRounds(c, k){
     return withTarget(ds, t.it);
   });
 }
-async function startGroup(c){
+let gRandom = false;   // 同類命名「全部隨機」：每一題隨機挑一個類別（用找不同類的小照片庫 odd_pool）
+async function startGroup(c, rbtn){
+  if(!c){
+    if(rbtn){ rbtn.textContent = "載入中…"; rbtn.disabled = true; }
+    try{ await loadPool(); }catch(e){ alert("載入失敗，請檢查網路後再試一次"); return; }
+    finally{ if(rbtn){ rbtn.textContent = "全部隨機"; rbtn.disabled = false; } }
+    const P = window.ODD_POOL, ids = Object.keys(P).filter(id => P[id].length >= 2);
+    gMode = "group"; gRandom = true;
+    gCat = { id: null, name: "全部隨機", items: [], word: "", wordAccept: [] };
+    gRounds = []; let last = null;
+    while(gRounds.length < ROUNDS){
+      const id = ids[Math.floor(Math.random() * ids.length)]; if(id === last && ids.length > 1) continue; last = id;
+      const its = P[id], k = Math.min(gCount, its.length);
+      gRounds.push({ cat: catWord(id), items: pickRandom(its.length, k).map(i => its[i]) });
+    }
+    gPos = 0;
+    $("gName").textContent = `同類命名・全部隨機・${["","","兩","三","四","五"][gCount]}個`;
+    showPage("groupView"); gShow(); return;
+  }
+  gRandom = false;
   const btn = [...$("groupCats").children].find(b => b.textContent === c.name);
   if(btn && !(window.CAT && window.CAT[c.id])){ btn.textContent = "載入中…"; btn.disabled = true; }
   try{ await loadCategory(c.id); }catch(e){ alert("載入失敗，請檢查網路後再試一次"); return; }
@@ -1523,7 +1546,7 @@ async function startOdd(c, btn){
   showPage("groupView");
   gShow();
 }
-function gItems(){ return gMode === "odd" ? gRounds[gPos].same : gMode === "multi" ? gRounds[gPos] : gRounds[gPos].map(i => gCat.items[i]); }
+function gItems(){ return gMode === "odd" ? gRounds[gPos].same : gMode === "multi" ? gRounds[gPos] : gRandom ? gRounds[gPos].items : gRounds[gPos].map(i => gCat.items[i]); }
 function gPicsNow(){ return gMode === "odd" ? gRounds[gPos].pics : gItems(); }
 // 找不同類的兩個空格：0＝同類的類別，1＝不同類那張的類別
 function oddWords(){ const r = gRounds[gPos]; return [{ word: r.sameCat.word, accept: r.sameCat.accept }, { word: r.oddCat.word, accept: r.oddCat.accept }]; }
@@ -1569,6 +1592,7 @@ function oddPick(i, cell){
 }
 function gSay(cls, html){ $("gFeedback").className = "feedback " + cls; $("gFeedback").innerHTML = html; }
 function gShow(){
+  if(gMode === "group" && gRandom){ const w = gRounds[gPos].cat; gCat.word = w.word; gCat.wordAccept = w.accept; }   // 全部隨機：每題的類別不一樣
   gStopListening(); speechSynthesis.cancel();
   gVoiceStep = gTextStep = 0; gSolved = false; gVoiceIdx = 0; oddFilled = new Set(); oddPicked = false; $("gHint").classList.remove("veil");
   $("gDone").classList.add("hidden");
