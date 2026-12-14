@@ -3291,7 +3291,8 @@ function ftRender(){
   const qPic = ftNameText() && !ft.picShown;
   $("ftPhoto").classList.toggle("hidden", hideObj || qPic); $("ftQ").classList.toggle("hidden", !(hideObj || qPic));
   $("ftQ").classList.toggle("tap", qPic);
-  $("ftName").innerHTML = ftNameText() ? name : (ft.mode === "name" && !ft.nameShown) ? "" : !hideObj ? name : ft.nameStep === 0 ? "" : `<span class="blank">${ft.nameStep === 1 ? name[0] + "＿".repeat(name.length - 1) : name}</span>`;
+  $("ftName").innerHTML = ft.mode === "name" ? (ft.nameStep === 0 ? "" : `<span class="blank">${ft.nameStep === 1 ? name[0] + "＿".repeat(name.length - 1) : name}</span>`) :   // 特徵命名：名稱先藏起來，文字提示第一下出現第一個字，第二下完整
+     !hideObj ? name : ft.nameStep === 0 ? "" : `<span class="blank">${ft.nameStep === 1 ? name[0] + "＿".repeat(name.length - 1) : name}</span>`;
   $("ftFeats").innerHTML = feats.map((f, i) => {
     const vis = ftNameText() ? (!ft.veil.has(i) || ft.got.has(i)) : (!ftHideFeats() || ft.got.has(i) || ft.shown.has(i));
     return `<button class="${ft.got.has(i) ? "ok" : vis ? "" : "hid"}" data-i="${i}"><span>${vis ? ftHtml(f) : "？？？"}</span></button>`;
@@ -3387,7 +3388,7 @@ $("ftVoice").onclick = () => {
 // 文字提示：隱藏模式時，打開下一格
 $("ftText").onclick = () => {
   if(ftGuessName()){ ft.nameStep = Math.min(ft.nameStep + 1, 2); ftRender(); return; }   // 猜物品：第一個字 → 整個名稱
-  if(ft.mode === "name" && !ftNameText() && !ft.nameShown){ ft.nameShown = true; ftRender(); return; }   // 特徵命名：物品名稱一開始藏起來，按文字提示才出現
+  if(ft.mode === "name" && ft.nameStep < 2){ ft.nameStep++; ftRender(); return; }   // 特徵命名：先提示名稱（第一個字 → 完整），之後再按才打開特徵   // 特徵命名：物品名稱一開始藏起來，按文字提示才出現
   if(ftNameText()){ const k = [...ft.veil].sort((x, y) => x - y)[0]; if(k === undefined){ ftSay("", "文字都已經顯示了"); return; } ft.veil.delete(k); ftRender(); return; }   // 特徵命名：打開一格藏起來的
   const feats = ftCur().f[1], i = feats.findIndex((f, k) => !ft.got.has(k) && !ft.shown.has(k));
   if(!ftHideFeats() || i < 0){ ftSay("", "文字都已經顯示了"); return; }
