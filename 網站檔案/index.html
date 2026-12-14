@@ -288,6 +288,7 @@
   #ftView .tools{grid-area:tools}
   #ftView .pic img{flex:1;min-height:0;width:100%;object-fit:contain}
   .ftName{font-size:44px;font-weight:700;margin-top:6px;min-height:56px}
+  .ftQ.tap{cursor:pointer}
   .ftName.big{flex:1;display:flex;align-items:center;justify-content:center;font-size:110px;letter-spacing:10px;margin:0}   /* 特徵命名「文字」：名稱取代圖片 */
   @media (max-width:700px){ .ftName.big{font-size:64px} }
   .ftName .blank{color:var(--accent)}
@@ -3286,8 +3287,10 @@ function ftRender(){
   $("ftShow").querySelectorAll("span").forEach(sp => sp.classList.toggle("on", sp.dataset.l === ft.nmode));
   // 圖片／名稱：猜物品時先藏起來，答對才出現
   const hideObj = ftGuessName() && !ft.solved;
-  $("ftPhoto").classList.toggle("hidden", hideObj || ftNameText()); $("ftQ").classList.toggle("hidden", !hideObj);   // 特徵命名「文字」：只出現名稱、不出現圖片
-  $("ftName").classList.toggle("big", ftNameText());
+  // 特徵命名「文字」：圖片先用「？」代替，按一下「？」才出現圖片（ft.picShown），名稱文字顯示在下面
+  const qPic = ftNameText() && !ft.picShown;
+  $("ftPhoto").classList.toggle("hidden", hideObj || qPic); $("ftQ").classList.toggle("hidden", !(hideObj || qPic));
+  $("ftQ").classList.toggle("tap", qPic);
   $("ftName").innerHTML = ftNameText() ? name : (ft.mode === "name" && !ft.nameShown) ? "" : !hideObj ? name : ft.nameStep === 0 ? "" : `<span class="blank">${ft.nameStep === 1 ? name[0] + "＿".repeat(name.length - 1) : name}</span>`;
   $("ftFeats").innerHTML = feats.map((f, i) => {
     const vis = ftNameText() ? (!ft.veil.has(i) || ft.got.has(i)) : (!ftHideFeats() || ft.got.has(i) || ft.shown.has(i));
@@ -3305,7 +3308,7 @@ function ftRender(){
 function ftSay(cls, html){ $("ftFeedback").className = "feedback " + cls; $("ftFeedback").innerHTML = html; }
 function ftShowQ(){
   ftStopListening(); speechSynthesis.cancel(); ft.seq = (ft.seq || 0) + 1;
-  ft.got = new Set(); ft.shown = new Set(); ft.veil = new Set(); ft.voiceIdx = 0; ft.nameStep = 0; ft.solved = false; ft.nameShown = false;
+  ft.got = new Set(); ft.shown = new Set(); ft.veil = new Set(); ft.voiceIdx = 0; ft.nameStep = 0; ft.solved = false; ft.nameShown = false; ft.picShown = false;
   $("ftDone").classList.add("hidden");
   const it = ftCur();
   $("ftPhoto").src = it.img;
@@ -3359,6 +3362,8 @@ async function ftOpen(mode, cat, btn){
 $("ftStart").onclick = () => ftMenu("name");
 $("fgStart").onclick = () => ftMenu("guess");
 $("flStartF").onclick = () => ftMenu("listen");
+$("ftQ").onclick = () => { if(ftNameText()){ ft.picShown = true; ftRender(); } };
+$("ftPhoto").onclick = () => { if(ftNameText()){ ft.picShown = false; ftRender(); } };   // 再按一下圖片又變回「？」
 $("ftShow").onclick = () => { ft.nmode = ft.nmode === "pic" ? "text" : "pic"; store.set("ftNmode", ft.nmode); ftShowQ(); };
 $("ftPrev").onclick = () => { if(ft.pos > 0){ ft.pos--; ftShowQ(); } };
 $("ftNext").onclick = () => {
