@@ -372,6 +372,8 @@
   .cvMic.listening{background:#C2553F}
   .cvRole span[data-r="ask"].on{background:var(--ask)} .cvRole span[data-r="answer"].on{background:var(--ans)}
   .cvRole span{font-size:20px;padding:6px 22px}
+  #grpBtns{grid-template-columns:repeat(3,1fr)} #grpBtns .catBtn{color:var(--accent);font-size:30px;font-weight:700;height:110px;white-space:nowrap}
+  @media (max-width:700px){ #grpBtns{grid-template-columns:1fr} #grpBtns .catBtn{font-size:26px;height:84px} }
   #convBtns,#classBtns,#matchBtns,#featBtns,#timeBtns{grid-template-columns:repeat(3,1fr)}   /* 練習選單：一排三個 */
   #convBtns .catBtn,#classBtns .catBtn,#matchBtns .catBtn,#featBtns .catBtn,#timeBtns .catBtn{color:var(--accent);font-size:30px;font-weight:700;height:110px;white-space:nowrap}
   @media (max-width:520px){ #convBtns,#classBtns,#matchBtns,#featBtns,#timeBtns{grid-template-columns:1fr} #convBtns .catBtn,#classBtns .catBtn,#matchBtns .catBtn,#featBtns .catBtn,#timeBtns .catBtn{font-size:26px;height:84px} }
@@ -496,6 +498,14 @@
 </div>
 
 <!-- 主題內：選類別 -->
+<!-- 詞彙練習／多項詞彙練習／功能性詞彙練習：選一個練習 -->
+<div id="grpView" class="menuPage hidden">
+  <div class="homeTop"><div class="catHead">
+    <button class="back" id="grpBack"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>主題</button>
+    <h1 id="grpTitle"></h1></div></div>
+  <div class="secTitle">選一個練習</div>
+  <div class="catBtns" id="grpBtns"></div>
+</div>
 <div id="homeView" class="page hidden">
   <div class="homeTop">
     <div class="catHead">
@@ -1060,16 +1070,20 @@ $("orderBtn").onclick = () => { shuffleOn = !shuffleOn; store.set("shuffle", shu
 renderOrder();
 
 // 主題清單：之後新增主題，只要在這裡加一筆
+// 主頁：詞彙類三組各自再分三個練習（group）
 const THEMES = [
-  { id: "naming", name: "詞彙命名", cats: DATA },
-  { id: "listen", name: "詞彙聽理解", page: "listenSetupView" },
-  { id: "read", name: "詞彙讀理解", page: "readSetupView" },
-  { id: "mname", name: "多項詞彙命名", page: "mnSetupView" },
-  { id: "mlisten", name: "多項詞彙聽理解", page: "mlSetupView" },
-  { id: "mread", name: "多項詞彙讀理解", page: "mrSetupView" },
-  { id: "func", name: "功能性詞彙命名", cats: (typeof FUNC_DATA !== "undefined" ? FUNC_DATA : []) },
-  { id: "flisten", name: "功能性詞彙聽理解", page: "flSetupView" },
-  { id: "fread", name: "功能性詞彙讀理解", page: "frSetupView" },
+  { id: "vocab", name: "詞彙練習", group: [
+    { id: "naming", name: "詞彙命名", cats: DATA },
+    { id: "listen", name: "詞彙聽理解", page: "listenSetupView" },
+    { id: "read", name: "詞彙讀理解", page: "readSetupView" } ] },
+  { id: "multi", name: "多項詞彙練習", group: [
+    { id: "mname", name: "多項詞彙命名", page: "mnSetupView" },
+    { id: "mlisten", name: "多項詞彙聽理解", page: "mlSetupView" },
+    { id: "mread", name: "多項詞彙讀理解", page: "mrSetupView" } ] },
+  { id: "funcG", name: "功能性詞彙練習", group: [
+    { id: "func", name: "功能性詞彙命名", cats: (typeof FUNC_DATA !== "undefined" ? FUNC_DATA : []) },
+    { id: "flisten", name: "功能性詞彙聽理解", page: "flSetupView" },
+    { id: "fread", name: "功能性詞彙讀理解", page: "frSetupView" } ] },
   { id: "feat", name: "特徵練習", page: "featView" },
   { id: "class", name: "分類練習", page: "classView" },
   { id: "match", name: "配對練習", page: "matchView" },
@@ -1078,14 +1092,32 @@ const THEMES = [
   { id: "voice", name: "聲音練習", page: "voiceView" },
 ];
 let theme = null;
-const PAGES = ["themeView","matchView","msSetupView","msView","asView","homeView","practiceView","classView","groupSetupView","oddView","groupView","listenSetupView","listenView","readSetupView","readView","flSetupView","frSetupView","voiceView","featView","ftCatView","ftView","timeView","tmView","sdView","auView","convView","cvView","mnSetupView","mlSetupView","mrSetupView","mptView","glView","crView","scView","mxView","rmView"];
+const PAGES = ["themeView","grpView","matchView","msSetupView","msView","asView","homeView","practiceView","classView","groupSetupView","oddView","groupView","listenSetupView","listenView","readSetupView","readView","flSetupView","frSetupView","voiceView","featView","ftCatView","ftView","timeView","tmView","sdView","auView","convView","cvView","mnSetupView","mlSetupView","mrSetupView","mptView","glView","crView","scView","mxView","rmView"];
 function showPage(id){ PAGES.forEach(p => $(p).classList.toggle("hidden", p !== id)); }
 THEMES.forEach(t => {
   const b = document.createElement("button");
   b.className = "theme"; b.textContent = t.name;
-  b.onclick = () => t.page ? showPage(t.page) : openTheme(t);
+  b.onclick = () => { curGroup = null; setBackLabels("主題"); t.group ? openGroup(t) : t.page ? showPage(t.page) : openTheme(t); };
   $("themes").appendChild(b);
 });
+// 詞彙練習／多項詞彙練習／功能性詞彙練習：中間選單（一排三個）
+let curGroup = null;
+const GROUP_BACKS = ["homeView","listenSetupView","readSetupView","mnSetupView","mlSetupView","mrSetupView","flSetupView","frSetupView"];
+function setBackLabels(label){ GROUP_BACKS.forEach(id => { const b = document.querySelector(`#${id} .back`); if(b && b.lastChild) b.lastChild.textContent = label; }); }
+function openGroup(t){
+  curGroup = t; setBackLabels(t.name);
+  $("grpTitle").textContent = t.name;
+  $("grpBtns").innerHTML = "";
+  t.group.forEach(g => {
+    const b = document.createElement("button");
+    b.className = "catBtn"; b.textContent = g.name;
+    b.onclick = () => g.page ? showPage(g.page) : openTheme(g);
+    $("grpBtns").appendChild(b);
+  });
+  showPage("grpView");
+}
+function backHome(){ curGroup ? openGroup(curGroup) : showPage("themeView"); }
+$("grpBack").onclick = () => { curGroup = null; setBackLabels("主題"); showPage("themeView"); };
 function openTheme(t){
   theme = t;
   $("themeName").textContent = t.name;
@@ -1100,7 +1132,7 @@ function openTheme(t){
   showPage("homeView");
   $("homeView").scrollTop = 0;
 }
-$("backBtn").onclick = () => showPage("themeView");
+$("backBtn").onclick = () => backHome();
 
 // ===== 練習 =====
 let cat, order, pos, voiceStep, textStep;
@@ -1597,7 +1629,7 @@ if("serviceWorker" in navigator && (location.protocol === "https:" || location.h
 // 系統唸出一個詞（簡單）或「＿＿在哪裡？」（困難），病人點對應的圖片
 let lCount = store.get("lCount", 2), lLevel = store.get("lLevel", "easy");
 let lCat, lRounds, lPos, lTextStep, lDoneRound, lFunc = false;   // lFunc＝功能性詞彙聽理解
-$("listenBack").onclick = () => showPage("themeView");
+$("listenBack").onclick = () => backHome();
 
 ["兩個","三個","四個","五個"].forEach((t, i) => {
   const b = document.createElement("button");
@@ -1726,7 +1758,7 @@ $("lText").onclick = () => { lTextStep = (lFunc || lIsMulti()) ? 2 : Math.min(lT
 // 中間一張圖，右邊幾個文字按鈕，病人按出圖片的名稱
 let rCount = store.get("rCount", 2);
 let rCat, rRounds, rPos, rTextStep, rDoneRound, rFunc = false;   // rFunc＝功能性詞彙讀理解
-$("readBack").onclick = () => showPage("themeView");
+$("readBack").onclick = () => backHome();
 ["兩個","三個","四個","五個"].forEach((t, i) => {
   const b = document.createElement("button");
   b.className = "countBtn"; b.textContent = t; b.dataset.n = i + 2;
@@ -1846,7 +1878,7 @@ $("rText").onclick = () => { rTextStep = Math.min(rTextStep + 1, 2); rRenderHint
 <script>
 // ===================== 功能性詞彙聽理解／讀理解 =====================
 // 共用「詞彙聽理解」「詞彙讀理解」的練習畫面，只是題目改成用途（可以＿＿）
-document.querySelectorAll("[data-back]").forEach(b => b.onclick = () => showPage("themeView"));
+document.querySelectorAll("[data-back]").forEach(b => b.onclick = () => backHome());
 let flCount = store.get("flCount", 2), frCount = store.get("frCount", 2);
 function buildFuncMenu(kind){
   const row = $(kind + "CountRow"), cats = $(kind + "Cats");
