@@ -29,6 +29,7 @@
 <script src="data/index.js"></script>
 <script src="data/func_index.js"></script>
 <script src="data/credits.js"></script>
+<script src="data/adj_index.js"></script>
 <script>
 const list = document.getElementById("list"), nav = document.getElementById("nav");
 const ALL = [{title:"詞彙命名", cats:DATA}, {title:"功能性詞彙", cats:(typeof FUNC_DATA!=="undefined"?FUNC_DATA:[])}];
@@ -43,6 +44,23 @@ ALL.forEach(t => { list.insertAdjacentHTML("beforeend", `<h1 style="margin-top:3
   };
   document.body.appendChild(s);
 }); });
+// 形容詞命名：每個形容詞一組（照片每 10 個形容詞一個檔 data/adj/c<組>.js）
+if(window.ADJ_LIST){
+  list.insertAdjacentHTML("beforeend", `<h1 style="margin-top:36px">形容詞命名</h1>`);
+  nav.insertAdjacentHTML("beforeend", `<b style="align-self:center;margin-left:8px">形容詞命名：</b>`);
+  ADJ_LIST.forEach((o, i) => {
+    nav.insertAdjacentHTML("beforeend", `<a href="#adj${i}">${o.a}</a>`);
+    list.insertAdjacentHTML("beforeend", `<h2 id="adj${i}">${i+1}. ${o.a}（${o.p.length} 張）</h2><div class="grid" id="g-adj${i}"></div>`);
+  });
+  for(let c = 0; c * 10 < ADJ_LIST.length; c++){
+    const s = document.createElement("script");
+    s.src = `data/adj/c${c}.js`;
+    s.onload = () => { for(let i = c * 10; i < Math.min(c * 10 + 10, ADJ_LIST.length); i++)
+      document.getElementById("g-adj" + i).innerHTML = window.ADJ_IMG[i].map((it, k) =>
+        `<figure>${it.img ? `<img src="${it.img}" loading="lazy" alt="">` : `<div style="aspect-ratio:1;display:flex;align-items:center;justify-content:center;color:#C2553F;border:2px dashed #E5B9AE;border-radius:10px">沒有圖片</div>`}<figcaption>${k+1}. ${it.p}</figcaption></figure>`).join(""); };
+    document.body.appendChild(s);
+  }
+}
 document.getElementById("credits").innerHTML = CREDITS.map(c =>
   `<li>${c.name}：${c.artist || "未具名"}，${c.license}，<a href="${c.page}" target="_blank" rel="noopener">原始頁面</a></li>`).join("");
 </script>
