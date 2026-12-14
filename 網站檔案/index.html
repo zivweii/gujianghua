@@ -52,7 +52,7 @@
   @media (max-width:520px){ .grid{grid-template-columns:1fr 1fr;gap:12px} .cat span{font-size:20px} .brand{font-size:26px} }
 
   /* ===== 練習畫面 ===== */
-  #practiceView,#groupView,#listenView,#tmView,#sdView,#msView,#asView{height:100dvh;display:grid;gap:16px;
+  #practiceView,#groupView,#listenView,#tmView,#sdView,#msView,#asView,#adjView{height:100dvh;display:grid;gap:16px;
     padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
     grid-template-columns:1fr auto;grid-template-rows:auto 1fr auto;grid-template-areas:"top top" "pic nav" "tools nav"}
   .top{grid-area:top;display:flex;justify-content:space-between;align-items:center;color:var(--soft);font-size:18px}
@@ -77,7 +77,7 @@
   .mic.listening{background:#C2553F;animation:pulse 1.2s infinite}
   @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(194,85,63,.35)}50%{box-shadow:0 0 0 16px rgba(194,85,63,0)}}
   @media (max-width:700px) and (orientation:portrait){
-    #practiceView,#groupView,#listenView,#tmView,#sdView,#msView,#asView{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto 1fr auto;grid-template-areas:"top" "nav" "pic" "tools";gap:12px}
+    #practiceView,#groupView,#listenView,#tmView,#sdView,#msView,#asView,#adjView{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto 1fr auto;grid-template-areas:"top" "nav" "pic" "tools";gap:12px}
     .nav{flex-direction:row}
     .nav button{flex:1;width:auto;height:56px;flex-direction:row;font-size:16px}
     .nav button svg{width:22px;height:22px}
@@ -524,6 +524,13 @@
     #twSide{width:auto;grid-template-columns:repeat(4,1fr);max-height:32vh;align-content:start} .twChip{height:44px;font-size:18px}
     #twSvg text{font-size:24px}
   }
+  /* ===== 形容詞練習・形容詞命名 ===== */
+  #adjView .pic img{flex:1;min-height:0;width:100%;object-fit:contain}
+  #adjNoImg{flex:1;display:flex;align-items:center;justify-content:center;font-size:32px;color:var(--soft)}
+  #adjHint{cursor:pointer}
+  #adjBtns{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+  #adjBtns .catBtn{font-size:24px}
+  #adjView .top b{color:var(--accent);font-weight:700}
 </style>
 </head>
 <body>
@@ -662,6 +669,35 @@
   <div class="nav">
     <button id="twReset"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 4v5h5"/></svg>重新開始</button>
     <button id="twHome"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>回到選單</button>
+  </div>
+</div>
+
+<!-- 形容詞練習：形容詞命名（選一個形容詞開始，依序練下去） -->
+<div id="adjMenuView" class="menuPage hidden">
+  <div class="homeTop"><div class="catHead">
+    <button class="back" id="adjMenuBack"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>形容詞練習</button>
+    <h1>形容詞命名</h1></div></div>
+  <div class="secTitle">選一個形容詞開始，練完五張會自動換下一個形容詞</div>
+  <div class="catBtns" id="adjBtns"></div>
+</div>
+<div id="adjView" class="hidden">
+  <div class="top"><span id="adjTitle"></span><span id="adjProgress"></span></div>
+  <div class="pic">
+    <img id="adjPhoto" alt=""><div id="adjNoImg" class="hidden">圖片準備中</div>
+    <div class="hint sentence" id="adjHint"></div>
+    <div class="feedback" id="adjFeedback"></div>
+    <div id="adjDone" class="hidden" style="position:absolute;inset:0;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;border-radius:24px">
+      <h2 style="font-size:48px;margin:0;color:var(--accent)">恭喜完成！</h2><p style="font-size:22px;color:var(--soft);margin:0">所有形容詞都練習完了</p>
+      <button id="adjAgain" style="padding:18px 28px;font-size:22px;border:3px solid var(--line);border-radius:18px">從頭再練一次</button></div>
+  </div>
+  <div class="nav">
+    <button id="adjPrev"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>上一張</button>
+    <button id="adjNext"><svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>下一張</button>
+    <button id="adjHome"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>回到選單</button>
+  </div>
+  <div class="tools">
+    <button class="tool" id="adjVoice"><svg viewBox="0 0 24 24"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 010 7"/><path d="M18.5 5.5a9 9 0 010 13"/></svg>語音提示</button>
+    <button class="mic" id="adjMic"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0"/><path d="M12 18v3"/></svg><span id="adjMicLabel">按我說</span></button>
   </div>
 </div>
 
@@ -1110,9 +1146,9 @@
   </div>
 </div>
 
-<script>const DATA_V = "e6b287bb";</script>
-<script src="data/index.js?v=e6b287bb"></script>
-<script src="data/func_index.js?v=e6b287bb"></script>
+<script>const DATA_V = "3e111b57";</script>
+<script src="data/index.js?v=3e111b57"></script>
+<script src="data/func_index.js?v=3e111b57"></script>
 <script>
 const $ = id => document.getElementById(id);
 const store = {
@@ -1144,7 +1180,8 @@ const THEMES = [
     { id: "fread", name: "功能性詞彙讀理解", page: "frSetupView" } ] },
   { id: "feat", name: "特徵練習", page: "featView" },
   { id: "match", name: "配對練習", page: "matchView" },
-  { id: "adj", name: "形容詞練習", group: [] },   // 內容準備中
+  { id: "adj", name: "形容詞練習", group: [
+    { id: "adjname", name: "形容詞命名", start: b => adjMenu(b) } ] },
   { id: "time", name: "時間練習", page: "timeView" },
   { id: "conv", name: "對話練習", page: "convView" },
   { id: "voice", name: "聲音練習", page: "voiceView" },
@@ -1152,7 +1189,7 @@ const THEMES = [
     { id: "twmap", name: "台灣縣市練習", start: b => twStart(b) } ] },
 ];
 let theme = null;
-const PAGES = ["themeView","grpView","twView","matchView","msSetupView","msView","asView","homeView","practiceView","classView","groupSetupView","oddView","groupView","listenSetupView","listenView","readSetupView","readView","flSetupView","frSetupView","voiceView","featView","ftCatView","ftView","timeView","tmView","sdView","auView","convView","cvView","mnSetupView","mlSetupView","mrSetupView","mptView","glView","crView","scView","mxView","rmView"];
+const PAGES = ["themeView","grpView","adjMenuView","adjView","twView","matchView","msSetupView","msView","asView","homeView","practiceView","classView","groupSetupView","oddView","groupView","listenSetupView","listenView","readSetupView","readView","flSetupView","frSetupView","voiceView","featView","ftCatView","ftView","timeView","tmView","sdView","auView","convView","cvView","mnSetupView","mlSetupView","mrSetupView","mptView","glView","crView","scView","mxView","rmView"];
 function showPage(id){ PAGES.forEach(p => $(p).classList.toggle("hidden", p !== id)); }
 THEMES.forEach(t => {
   const b = document.createElement("button");
@@ -3777,6 +3814,93 @@ $("twMode").onclick = () => { tw.mode = tw.mode === "learn" ? "fill" : "learn"; 
 $("twReset").onclick = () => { twNewRound(); twSay("", ""); twRender(); };
 $("twAgain").onclick = () => { twNewRound(); twSay("", ""); twRender(); };
 $("twHome").onclick = () => { speechSynthesis.cancel(); backHome(); };
+</script>
+<script>
+// ===================== 形容詞練習・形容詞命名 =====================
+// 題目：data/adj_index.js（window.ADJ_LIST=[{a 形容詞, p [片語…]}]），照片：data/adj/<編號>.js（window.ADJ_IMG[編號]）
+// 來源：顧講話/形容詞清單.txt → 製作工具/build_adj.py
+let adj = { i: 0, j: 0, rec: null, listening: false };
+const adjLoadScript = src => new Promise((ok, fail) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = fail; document.head.appendChild(s); });
+async function adjLoad(i){
+  if(window.ADJ_IMG && window.ADJ_IMG[i]) return;
+  await adjLoadScript(`data/adj/c${Math.floor(i / 10)}.js?v=${DATA_V}`);   // 每 10 個形容詞一個檔案
+}
+async function adjMenu(btn){
+  if(!window.ADJ_LIST){
+    if(btn){ btn.dataset.name = btn.dataset.name || btn.textContent; btn.textContent = "載入中…"; btn.disabled = true; }
+    try{ await adjLoadScript(`data/adj_index.js?v=${DATA_V}`); }catch(e){ alert("載入失敗，請檢查網路後再試一次"); return; }
+    finally{ if(btn){ btn.textContent = btn.dataset.name; btn.disabled = false; } }
+  }
+  $("adjBtns").innerHTML = window.ADJ_LIST.map((o, i) => `<button class="catBtn" data-i="${i}">${o.a}</button>`).join("");
+  [...$("adjBtns").children].forEach(b => b.onclick = () => adjStart(+b.dataset.i, b));
+  showPage("adjMenuView");
+}
+$("adjMenuBack").onclick = () => backHome();
+async function adjStart(i, btn){
+  unlockSpeech();
+  if(btn){ btn.textContent = "載入中…"; btn.disabled = true; }
+  try{ await adjLoad(i); }catch(e){ alert("載入失敗，請檢查網路後再試一次"); return; }
+  finally{ if(btn){ btn.textContent = window.ADJ_LIST[i].a; btn.disabled = false; } }
+  adj.i = i; adj.j = 0; showPage("adjView"); adjShow();
+}
+const adjCur = () => window.ADJ_IMG[adj.i][adj.j];
+function adjSay(cls, html){ $("adjFeedback").className = "feedback " + cls; $("adjFeedback").innerHTML = html; }
+function adjShow(){
+  adjStopListening(); speechSynthesis.cancel();
+  const L = window.ADJ_LIST, o = L[adj.i], it = adjCur();
+  $("adjDone").classList.add("hidden");
+  $("adjPhoto").classList.toggle("hidden", !it.img); $("adjNoImg").classList.toggle("hidden", !!it.img);
+  if(it.img) $("adjPhoto").src = it.img;
+  $("adjHint").classList.remove("veil");
+  $("adjHint").textContent = it.p;
+  adjSay("", "");
+  $("adjTitle").innerHTML = `形容詞命名・<b>${o.a}</b>`;
+  $("adjProgress").textContent = `${adj.j + 1} / ${o.p.length}　（第 ${adj.i + 1} / ${L.length} 個形容詞）`;
+  $("adjPrev").disabled = adj.i === 0 && adj.j === 0;
+  $("adjNext").disabled = false;
+  if(adj.i + 1 < L.length) adjLoad(adj.i + 1).catch(() => {});   // 先下載下一個形容詞的照片
+}
+// 按一下片語：藏起來，讓病人自己說；再按一下出現
+$("adjHint").onclick = () => $("adjHint").classList.toggle("veil");
+$("adjPrev").onclick = async () => {
+  if(adj.j > 0){ adj.j--; adjShow(); return; }
+  if(adj.i === 0) return;
+  try{ await adjLoad(adj.i - 1); }catch(e){ return; }
+  adj.i--; adj.j = window.ADJ_IMG[adj.i].length - 1; adjShow();
+};
+$("adjNext").onclick = async () => {
+  const L = window.ADJ_LIST;
+  if(adj.j < window.ADJ_IMG[adj.i].length - 1){ adj.j++; adjShow(); return; }
+  if(adj.i + 1 >= L.length){ adjStopListening(); speechSynthesis.cancel(); $("adjDone").classList.remove("hidden"); $("adjNext").disabled = true; chime(); return; }
+  $("adjNext").disabled = true;
+  try{ await adjLoad(adj.i + 1); }catch(e){ alert("載入失敗，請檢查網路後再試一次"); $("adjNext").disabled = false; return; }
+  adj.i++; adj.j = 0; adjShow();   // 五張練完，自動換下一個形容詞
+};
+$("adjAgain").onclick = () => adjStart(0);
+$("adjHome").onclick = () => { adjStopListening(); speechSynthesis.cancel(); showPage("adjMenuView"); };
+$("adjVoice").onclick = () => speak(adjCur().p);
+// 麥克風：說出的話裡有形容詞（去掉「的」）和名詞就算答對
+function adjSetListening(on){ adj.listening = on; $("adjMic").classList.toggle("listening", on); $("adjMicLabel").textContent = on ? "聽你說…" : "按我說"; }
+function adjStopListening(){ if(adj.rec){ adj.rec.onresult = adj.rec.onerror = adj.rec.onend = null; try{ adj.rec.abort(); }catch(e){} adj.rec = null; } adjSetListening(false); }
+$("adjMic").onclick = () => {
+  if(!SR){ adjSay("retry", "這台裝置不支援語音辨識"); return; }
+  if(STANDALONE){ adjSay("retry", "主畫面模式無法使用麥克風<span class=\"heard\">請改用 Safari 打開</span>"); return; }
+  if(adj.listening){ adj.rec && adj.rec.stop(); return; }
+  adjSay("", ""); speechSynthesis.cancel();
+  const p = adjCur().p, k = p.lastIndexOf("的"), a = clean(p.slice(0, k)), n = clean(p.slice(k + 1));
+  const rec = adj.rec = new SR(); rec.lang = "zh-TW"; rec.interimResults = false; rec.maxAlternatives = 5; rec.continuous = false;
+  let got = false;
+  rec.onresult = e => {
+    got = true;
+    const alts = [...e.results[0]].map(x => clean(x.transcript)), heard = `<span class="heard">聽到：${alts[0] || ""}</span>`;
+    if(alts.some(t => t.includes(a) && t.includes(n))){ adjSay("ok", "答對了！" + heard); chime(); }
+    else if(alts.some(t => t.includes(a))) adjSay("retry", "形容詞對了，再說完整一點" + heard);
+    else adjSay("retry", "再試一次" + heard);
+  };
+  rec.onerror = e => { got = true; adjSay("retry", {"not-allowed":"請允許使用麥克風","no-speech":"沒有聽到聲音，請再按一次"}[e.error] || "發生問題，請再按一次"); };
+  rec.onend = () => { adjSetListening(false); if(!got) adjSay("retry", "沒有聽到聲音，請再按一次"); };
+  try{ rec.start(); adjSetListening(true); }catch(e){ adjSay("retry", "無法啟動麥克風"); }
+};
 </script>
 </body>
 </html>
