@@ -487,6 +487,36 @@
   .msLabel.name{font-size:48px;font-weight:700;color:inherit;letter-spacing:4px}
   #msPics.n3{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr} #msPics.n3 .cell:nth-child(1){grid-column:1/span 2} #msPics.n3 .cell:nth-child(3){grid-column:auto}   /* 三張：上面一張、下面兩張 */
   @media (max-width:700px) and (orientation:portrait){ .msMain{flex-direction:column;gap:10px} .msTarget{flex:0 0 30%} }
+  /* ===== 其他練習：台灣縣市練習 ===== */
+  #twView{height:100dvh;display:grid;gap:16px;
+    padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
+    grid-template-columns:minmax(0,1fr) auto auto;grid-template-rows:auto minmax(0,1fr);grid-template-areas:"top top top" "map side nav"}
+  .twMap{grid-area:map;background:var(--card);border-radius:24px;min-height:0;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:8px}
+  #twSvg{width:100%;height:100%;touch-action:none}
+  #twSvg .tw{stroke:#fff;stroke-width:2.5;stroke-linejoin:round;cursor:pointer;transition:filter .15s}
+  #twSvg .r-n{fill:#7CC8F2} #twSvg .r-c{fill:#EE7EA2} #twSvg .r-s{fill:#F4A06E} #twSvg .r-e{fill:#6CC4BD} #twSvg .r-i{fill:#B58FE6}
+  #twSvg .tw.hl{filter:brightness(.78)}
+  #twSvg .tw.okf{filter:brightness(.78) saturate(1.3)}
+  #twSvg .hit{fill:transparent;cursor:pointer}
+  #twSvg text{font-size:21px;font-weight:700;fill:#2A2A2A;text-anchor:middle;dominant-baseline:middle;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;pointer-events:none}
+  #twSvg text.new{fill:var(--ok)}
+  #twSide{grid-area:side;width:330px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;align-content:center;overflow-y:auto;min-height:0}
+  #twSide.hidden{display:none}
+  .twChip{height:56px;font-size:23px;font-weight:700;border:3px solid var(--line);border-radius:16px;touch-action:none;user-select:none;-webkit-user-select:none;padding:0}
+  .twChip.sel{border-color:var(--accent);background:#EEF6F2;color:var(--accent)}
+  .twChip.shake{animation:shake .35s}
+  .twGhost{position:fixed;z-index:60;pointer-events:none;transform:translate(-50%,-50%);height:56px;min-width:90px;padding:0 14px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;background:#fff;border:3px solid var(--accent);border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+  #twView .nav{grid-area:nav}
+  #twDone{position:absolute;inset:0;z-index:5;background:rgba(255,255,255,.93);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;border-radius:24px}
+  #twDone.hidden{display:none}
+  #twDone h2{font-size:48px;margin:0;color:var(--accent)} #twDone p{font-size:22px;color:var(--soft);margin:0}
+  #twDone button{padding:18px 28px;font-size:22px;border:3px solid var(--line);border-radius:18px}
+  @media (max-width:700px) and (orientation:portrait){
+    #twView{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;grid-template-areas:"top" "nav" "map" "side";gap:10px}
+    #twView .nav{flex-direction:row} #twView .nav button{flex:1;width:auto;height:52px;flex-direction:row;font-size:16px}
+    #twSide{width:auto;grid-template-columns:repeat(4,1fr);max-height:32vh;align-content:start} .twChip{height:44px;font-size:18px}
+    #twSvg text{font-size:24px}
+  }
 </style>
 </head>
 <body>
@@ -608,6 +638,22 @@
     <button class="tool" id="asVoice"><svg viewBox="0 0 24 24"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 010 7"/><path d="M18.5 5.5a9 9 0 010 13"/></svg>語音提示</button>
     <button class="mic" id="asMic"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0"/><path d="M12 18v3"/></svg><span id="asMicLabel">按我說</span></button>
     <button class="tool" id="asText"><svg viewBox="0 0 24 24"><path d="M4 6h16"/><path d="M12 6v13"/><path d="M8 19h8"/></svg>文字提示</button>
+  </div>
+</div>
+
+<!-- 其他練習：台灣縣市練習（練習＝地圖有名稱、按一下唸出來；填空＝把右邊的名稱拖到地圖上） -->
+<div id="twView" class="hidden">
+  <div class="top"><span>其他練習・台灣縣市練習</span>
+    <div class="gTopR"><button class="levelBtn" id="twMode"><span data-l="learn">練習</span><span data-l="fill">填空</span></button><span id="twProgress"></span></div></div>
+  <div class="twMap">
+    <svg id="twSvg" viewBox="0 0 620 820" preserveAspectRatio="xMidYMid meet"></svg>
+    <div class="feedback" id="twFeedback"></div>
+    <div id="twDone" class="hidden"><h2>恭喜完成！</h2><p>全部的縣市都放對了</p><button id="twAgain">再練一次</button></div>
+  </div>
+  <div id="twSide" class="hidden"></div>
+  <div class="nav">
+    <button id="twReset"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 4v5h5"/></svg>重新開始</button>
+    <button id="twHome"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>回到選單</button>
   </div>
 </div>
 
@@ -1056,9 +1102,9 @@
   </div>
 </div>
 
-<script>const DATA_V = "e9deb70a";</script>
-<script src="data/index.js?v=e9deb70a"></script>
-<script src="data/func_index.js?v=e9deb70a"></script>
+<script>const DATA_V = "9c66b723";</script>
+<script src="data/index.js?v=9c66b723"></script>
+<script src="data/func_index.js?v=9c66b723"></script>
 <script>
 const $ = id => document.getElementById(id);
 const store = {
@@ -1093,9 +1139,11 @@ const THEMES = [
   { id: "time", name: "時間練習", page: "timeView" },
   { id: "conv", name: "對話練習", page: "convView" },
   { id: "voice", name: "聲音練習", page: "voiceView" },
+  { id: "other", name: "其他練習", group: [
+    { id: "twmap", name: "台灣縣市練習", start: b => twStart(b) } ] },
 ];
 let theme = null;
-const PAGES = ["themeView","grpView","matchView","msSetupView","msView","asView","homeView","practiceView","classView","groupSetupView","oddView","groupView","listenSetupView","listenView","readSetupView","readView","flSetupView","frSetupView","voiceView","featView","ftCatView","ftView","timeView","tmView","sdView","auView","convView","cvView","mnSetupView","mlSetupView","mrSetupView","mptView","glView","crView","scView","mxView","rmView"];
+const PAGES = ["themeView","grpView","twView","matchView","msSetupView","msView","asView","homeView","practiceView","classView","groupSetupView","oddView","groupView","listenSetupView","listenView","readSetupView","readView","flSetupView","frSetupView","voiceView","featView","ftCatView","ftView","timeView","tmView","sdView","auView","convView","cvView","mnSetupView","mlSetupView","mrSetupView","mptView","glView","crView","scView","mxView","rmView"];
 function showPage(id){ PAGES.forEach(p => $(p).classList.toggle("hidden", p !== id)); }
 THEMES.forEach(t => {
   const b = document.createElement("button");
@@ -1114,7 +1162,7 @@ function openGroup(t){
   t.group.forEach(g => {
     const b = document.createElement("button");
     b.className = "catBtn"; b.textContent = g.name;
-    b.onclick = () => g.page ? showPage(g.page) : openTheme(g);
+    b.onclick = () => g.start ? g.start(b) : g.page ? showPage(g.page) : openTheme(g);
     $("grpBtns").appendChild(b);
   });
   showPage("grpView");
@@ -1621,7 +1669,7 @@ if("serviceWorker" in navigator && (location.protocol === "https:" || location.h
   navigator.serviceWorker.register("sw.js").then(() => {
     // 開啟 8 秒後，在背景一個一個把所有照片檔先存起來（不影響練習）
     setTimeout(async () => {
-      const ids = [...DATA.map(c => c.id), ...(typeof FUNC_DATA !== "undefined" ? FUNC_DATA.map(c => c.id) : []), "odd_pool", "func_pool", "tm_sky", "feat", "assoc"];
+      const ids = [...DATA.map(c => c.id), ...(typeof FUNC_DATA !== "undefined" ? FUNC_DATA.map(c => c.id) : []), "odd_pool", "func_pool", "tm_sky", "feat", "assoc", "twmap"];
       for(const id of ids){ try{ await fetch(`data/${id}.js?v=${DATA_V}`); }catch(e){} }
     }, 8000);
   }).catch(() => {});
@@ -3629,6 +3677,89 @@ $("asMic").onclick = () => {
   asRec.onend = () => { asSetListening(false); if(!got) asSay("retry","沒有聽到聲音，請再按一次"); };
   try{ asRec.start(); asSetListening(true); }catch(e){ asSay("retry","無法啟動麥克風"); }
 };
+</script>
+<script>
+// ===================== 其他練習：台灣縣市練習 =====================
+// 地圖資料 data/twmap.js（window.TWMAP = {名稱: {d 路徑, r 區域 n北/c中/s南/e東/i離島, l 名稱位置, h 小島的點擊範圍}}）
+let tw = { mode: store.get("twMode", "learn"), placed: new Set(), order: [], sel: null };
+function twLoad(){
+  return new Promise((ok, fail) => {
+    if(window.TWMAP) return ok();
+    const s = document.createElement("script"); s.src = `data/twmap.js?v=${DATA_V}`; s.onload = ok; s.onerror = fail;
+    document.head.appendChild(s);
+  });
+}
+async function twStart(btn){
+  unlockSpeech();
+  if(btn){ btn.dataset.name = btn.dataset.name || btn.textContent; btn.textContent = "載入中…"; btn.disabled = true; }
+  try{ await twLoad(); }catch(e){ alert("載入失敗，請檢查網路後再試一次"); return; }
+  finally{ if(btn){ btn.textContent = btn.dataset.name; btn.disabled = false; } }
+  twNewRound(); showPage("twView"); twRender();
+}
+function twNewRound(){ tw.placed = new Set(); tw.sel = null; tw.order = shuffled(Object.keys(window.TWMAP)); }
+function twSay(cls, html){ $("twFeedback").className = "feedback " + cls; $("twFeedback").innerHTML = html; }
+function twRender(justPlaced){
+  const M = window.TWMAP, fill = tw.mode === "fill";
+  $("twMode").querySelectorAll("span").forEach(sp => sp.classList.toggle("on", sp.dataset.l === tw.mode));
+  let s = "";
+  for(const [n, v] of Object.entries(M)) s += `<path class="tw r-${v.r}${fill && tw.placed.has(n) ? " okf" : ""}" data-n="${n}" d="${v.d}"/>`;
+  for(const [n, v] of Object.entries(M)) if(v.h) s += `<circle class="hit" data-n="${n}" cx="${v.h[0]}" cy="${v.h[1]}" r="${v.h[2]}"/>`;   // 小島：點擊範圍大一點
+  for(const [n, v] of Object.entries(M)) if(!fill || tw.placed.has(n)) s += `<text class="${n === justPlaced ? "new" : ""}" x="${v.l[0]}" y="${v.l[1]}">${n}</text>`;
+  $("twSvg").innerHTML = s;
+  $("twSide").classList.toggle("hidden", !fill);
+  $("twReset").classList.toggle("hidden", !fill);
+  $("twDone").classList.add("hidden");
+  $("twProgress").textContent = fill ? `${tw.placed.size} / ${Object.keys(M).length}` : "";
+  if(fill){
+    $("twSide").innerHTML = tw.order.filter(n => !tw.placed.has(n)).map(n => `<button class="twChip${tw.sel === n ? " sel" : ""}" data-n="${n}">${n}</button>`).join("");
+    [...$("twSide").children].forEach(twBindChip);
+  }
+}
+const twRegionAt = (x, y) => { const el = document.elementFromPoint(x, y); const t = el && el.closest && el.closest("#twSvg [data-n]"); return t ? t.dataset.n : null; };
+function twFlash(n){ document.querySelectorAll(`#twSvg .tw[data-n="${n}"]`).forEach(p => { p.classList.add("hl"); setTimeout(() => p.classList.remove("hl"), 600); }); }
+// 按地圖：練習＝唸出名稱；填空＝如果有選好的名稱，就放到這裡
+$("twSvg").addEventListener("click", e => {
+  const t = e.target.closest("[data-n]"); if(!t) return;
+  const n = t.dataset.n;
+  if(tw.mode === "learn"){ twFlash(n); speak(n); twSay("", ""); return; }
+  if(tw.sel) twTry(tw.sel, n);
+  else if(!tw.placed.has(n)) twSay("retry", "先選右邊的名稱，<br>或把名稱拖到這裡");
+  else speak(n);
+});
+function twTry(name, region){
+  if(!region) return;
+  if(name === region){
+    tw.placed.add(name); tw.sel = null; speak(name);
+    twRender(name); twFlash(name);
+    if(tw.placed.size === Object.keys(window.TWMAP).length){ twSay("", ""); setTimeout(() => { $("twDone").classList.remove("hidden"); chime(); }, 900); }
+    else { twSay("ok", "答對了！"); }
+  }else{
+    twSay("retry", "再試一次");
+    const c = $("twSide").querySelector(`[data-n="${name}"]`); if(c){ c.classList.remove("shake"); void c.offsetWidth; c.classList.add("shake"); }
+  }
+}
+// 名稱按鈕：拖曳到地圖上；或按一下選起來，再按地圖
+function twBindChip(chip){
+  chip.onpointerdown = e => {
+    e.preventDefault();
+    const n = chip.dataset.n, x0 = e.clientX, y0 = e.clientY; let ghost = null;
+    try{ chip.setPointerCapture(e.pointerId); }catch(err){}
+    chip.onpointermove = ev => {
+      if(!ghost && Math.hypot(ev.clientX - x0, ev.clientY - y0) > 8){ ghost = document.createElement("div"); ghost.className = "twGhost"; ghost.textContent = n; document.body.appendChild(ghost); }
+      if(ghost){ ghost.style.left = ev.clientX + "px"; ghost.style.top = ev.clientY + "px"; }
+    };
+    const end = ev => {
+      chip.onpointermove = chip.onpointerup = chip.onpointercancel = null;
+      if(ghost){ ghost.remove(); if(ev.type === "pointerup") twTry(n, twRegionAt(ev.clientX, ev.clientY)); }
+      else if(ev.type === "pointerup"){ tw.sel = tw.sel === n ? null : n; twSay("", ""); if(tw.sel) speak(n); [...$("twSide").children].forEach(c => c.classList.toggle("sel", c.dataset.n === tw.sel)); }
+    };
+    chip.onpointerup = end; chip.onpointercancel = end;
+  };
+}
+$("twMode").onclick = () => { tw.mode = tw.mode === "learn" ? "fill" : "learn"; store.set("twMode", tw.mode); speechSynthesis.cancel(); twNewRound(); twSay("", ""); twRender(); };
+$("twReset").onclick = () => { twNewRound(); twSay("", ""); twRender(); };
+$("twAgain").onclick = () => { twNewRound(); twSay("", ""); twRender(); };
+$("twHome").onclick = () => { speechSynthesis.cancel(); backHome(); };
 </script>
 </body>
 </html>
