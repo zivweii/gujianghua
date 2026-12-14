@@ -872,7 +872,7 @@
     <button class="back" data-back><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>主題</button>
     <h1>特徵練習</h1></div></div>
   <div class="secTitle">選一個練習</div>
-  <div class="catBtns" id="featBtns"><button class="catBtn" id="ftStart">特徵命名</button><button class="catBtn" id="fgStart">特徵猜答</button></div>
+  <div class="catBtns" id="featBtns"><button class="catBtn" id="ftStart">特徵命名</button><button class="catBtn" id="flStartF">特徵聽答</button><button class="catBtn" id="fgStart">特徵讀答</button></div>
 </div>
 <div id="ftCatView" class="menuPage hidden">
   <div class="homeTop"><div class="catHead">
@@ -897,7 +897,7 @@
     <button id="ftHome"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>回到選單</button>
   </div>
   <div class="tools">
-    <button class="tool hidden" id="ftReadAll"><svg viewBox="0 0 24 24"><path d="M4 6h10M4 10h10M4 14h6"/><path d="M15 13l3-2v8l-3-2h-2v-4z"/><path d="M20.5 12.5a3 3 0 010 3"/></svg>整句朗讀</button>
+    <button class="tool hidden" id="ftReadAll"><svg viewBox="0 0 24 24"><path d="M4 6h10M4 10h10M4 14h6"/><path d="M15 13l3-2v8l-3-2h-2v-4z"/><path d="M20.5 12.5a3 3 0 010 3"/></svg>再聽一次</button>
     <button class="tool" id="ftVoice"><svg viewBox="0 0 24 24"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 010 7"/><path d="M18.5 5.5a9 9 0 010 13"/></svg>語音提示</button>
     <button class="mic" id="ftMic"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0"/><path d="M12 18v3"/></svg><span id="ftMicLabel">按我說</span></button>
     <button class="tool" id="ftText"><svg viewBox="0 0 24 24"><path d="M4 6h16"/><path d="M12 6v13"/><path d="M8 19h8"/></svg>文字提示</button>
@@ -3269,12 +3269,15 @@ const ftHtml = f => f.replace(/\[([^\]|]+)[^\]]*\]/g, (_, w) => `<mark class="kw
 const ftKeys = f => (f.match(/\[([^\]]+)\]/) || [, ""])[1].split("|").map(clean);   // 麥克風要聽到的詞
 // mode："name"＝特徵命名（圖片＋文字都顯示）；"guess"＝特徵猜答，gmode "pic"＝看圖說特徵（文字藏起來）、"text"＝看特徵猜物品（圖片藏起來）
 let ft = { mode: "name", cat: null, gmode: store.get("fgMode", "pic"), pos: 0, got: new Set(), shown: new Set(), veil: new Set(), voiceIdx: 0, nameStep: 0, solved: false, rec: null, listening: false, items: [] };
-const ftHideFeats = () => ft.mode === "guess" && ft.gmode === "pic";
-const ftGuessName = () => ft.mode === "guess" && ft.gmode === "text";
+// mode "listen"＝特徵聽答：圖片和特徵文字都藏起來，系統自動一段一段唸（間隔約 1 秒），按一下格子才顯示文字，病人聽完說出物品名稱
+const FT_TITLE = { name: "特徵命名", listen: "特徵聽答", guess: "特徵讀答" };
+const ftHideFeats = () => (ft.mode === "guess" && ft.gmode === "pic") || ft.mode === "listen";
+const ftGuessName = () => (ft.mode === "guess" && ft.gmode === "text") || ft.mode === "listen";
 const ftCur = () => ft.items[ft.pos];
 function ftRender(){
   const [name, feats] = ftCur().f;
   $("ftShow").classList.toggle("hidden", ft.mode !== "guess");
+  $("ftReadAll").classList.toggle("hidden", ft.mode !== "listen");
   $("ftShow").querySelectorAll("span").forEach(sp => sp.classList.toggle("on", sp.dataset.l === ft.gmode));
   // 圖片／名稱：猜物品時先藏起來，答對才出現
   const hideObj = ftGuessName() && !ft.solved;
@@ -3288,13 +3291,14 @@ function ftRender(){
   [...$("ftFeats").children].forEach(b => b.onclick = () => {
     const i = +b.dataset.i;
     if(ft.mode === "name"){ if(ft.veil.has(i)) ft.veil.delete(i); else ft.veil.add(i); ftRender(); return; }   // 特徵命名：按一下藏起來，讓病人記住後自己說；再按一下出現
+    if(ft.mode === "listen"){ ft.shown.add(i); ftRender(); return; }   // 聽答：按一下只顯示文字
     ft.shown.add(i); ftRender(); speak(ftPlain(feats[i]));
   });
   if(ftGuessName() && ft.solved) [...$("ftFeats").children].forEach(b => b.classList.add("ok"));
 }
 function ftSay(cls, html){ $("ftFeedback").className = "feedback " + cls; $("ftFeedback").innerHTML = html; }
 function ftShowQ(){
-  ftStopListening(); speechSynthesis.cancel();
+  ftStopListening(); speechSynthesis.cancel(); ft.seq = (ft.seq || 0) + 1;
   ft.got = new Set(); ft.shown = new Set(); ft.veil = new Set(); ft.voiceIdx = 0; ft.nameStep = 0; ft.solved = false; ft.nameShown = false;
   $("ftDone").classList.add("hidden");
   const it = ftCur();
@@ -3302,6 +3306,20 @@ function ftShowQ(){
   ftSay("", ""); ftRender();
   $("ftProgress").textContent = `${ft.pos + 1} / ${ft.items.length}`;
   $("ftPrev").disabled = ft.pos === 0; $("ftNext").disabled = false;
+  if(ft.mode === "listen") setTimeout(ftReadSeq, 400);
+}
+// 聽答：一段一段唸出特徵，每段之間停約 1 秒
+function ftReadSeq(){
+  const id = ++ft.seq, feats = ftCur().f[1];
+  speechSynthesis.cancel();
+  const go = i => {
+    if(id !== ft.seq || i >= feats.length) return;
+    const u = new SpeechSynthesisUtterance(ttsFix(ftPlain(feats[i])));
+    u.lang = "zh-TW"; u.rate = 0.8; const v = zhVoice(); if(v) u.voice = v;
+    u.onend = () => setTimeout(() => go(i + 1), 1000);
+    speechSynthesis.speak(u);
+  };
+  go(0);
 }
 // 類別：和詞彙命名一樣（日常用品、衣物配件、交通工具、傢俱、家電）
 const FT_CATS = ["daily","clothes","vehicle","furniture","appliance"];
@@ -3318,7 +3336,7 @@ FT_CATS.forEach(id => {
   b.onclick = () => ftOpen(ft.mode, id, b);
   $("ftCats").appendChild(b);
 });
-function ftMenu(mode){ ft.mode = mode; $("ftCatTitle").textContent = mode === "guess" ? "特徵猜答" : "特徵命名"; showPage("ftCatView"); }
+function ftMenu(mode){ ft.mode = mode; $("ftCatTitle").textContent = FT_TITLE[mode]; showPage("ftCatView"); }
 $("ftCatBack").onclick = () => showPage("featView");
 async function ftOpen(mode, cat, btn){
   unlockSpeech();
@@ -3328,25 +3346,28 @@ async function ftOpen(mode, cat, btn){
   const list = window.CAT[cat];
   ft.mode = mode; ft.cat = cat;
   ft.items = window.FEAT_DATA[cat].map(f => { const it = list.find(x => x.name === f[0]) || {}; return { f, img: it.img, accept: [f[0], ...(it.accept || [])] }; }).filter(x => x.img);
-  if(mode === "guess") ft.items = shuffled(ft.items);   // 猜答：每次順序不一樣
-  $("ftTitle").textContent = "特徵練習・" + (mode === "guess" ? "特徵猜答" : "特徵命名") + "・" + DATA.find(x => x.id === cat).name;
+  if(mode !== "name") ft.items = shuffled(ft.items);   // 聽答、讀答：每次順序不一樣
+  $("ftTitle").textContent = "特徵練習・" + FT_TITLE[mode] + "・" + DATA.find(x => x.id === cat).name;
   ft.pos = 0; showPage("ftView"); ftShowQ();
 }
 $("ftStart").onclick = () => ftMenu("name");
 $("fgStart").onclick = () => ftMenu("guess");
+$("flStartF").onclick = () => ftMenu("listen");
 $("ftShow").onclick = () => { ft.gmode = ft.gmode === "pic" ? "text" : "pic"; store.set("fgMode", ft.gmode); ftShowQ(); };
 $("ftPrev").onclick = () => { if(ft.pos > 0){ ft.pos--; ftShowQ(); } };
 $("ftNext").onclick = () => {
   if(ft.pos < ft.items.length - 1){ ft.pos++; ftShowQ(); return; }
   ftStopListening(); speechSynthesis.cancel();
-  $("ftDoneText").textContent = `${ft.mode === "guess" ? "特徵猜答" : "特徵命名"}・${ft.items.length} 題都練習完了`; $("ftDone").classList.remove("hidden"); $("ftNext").disabled = true; chime();
+  $("ftDoneText").textContent = `${FT_TITLE[ft.mode]}・${ft.items.length} 題都練習完了`; $("ftDone").classList.remove("hidden"); $("ftNext").disabled = true; chime();
 };
-$("ftAgain").onclick = () => { ft.pos = 0; if(ft.mode === "guess") ft.items = shuffled(ft.items); ftShowQ(); };
-$("ftHome").onclick = () => { ftStopListening(); speechSynthesis.cancel(); showPage("ftCatView"); };
+$("ftAgain").onclick = () => { ft.pos = 0; if(ft.mode !== "name") ft.items = shuffled(ft.items); ftShowQ(); };
+$("ftHome").onclick = () => { ftStopListening(); speechSynthesis.cancel(); ft.seq = (ft.seq || 0) + 1; showPage("ftCatView"); };
 // 整句朗讀：「牙刷，可以刷牙的、放在浴室的……」（猜物品時不唸出名稱）
-$("ftReadAll").onclick = () => { const [name, feats] = ftCur().f; speak((ftGuessName() && !ft.solved ? "" : name + "，") + feats.map(ftPlain).join("、")); };
+$("ftReadAll").onclick = () => { if(ft.mode === "listen"){ ftReadSeq(); return; }   // 聽答：「再聽一次」
+  const [name, feats] = ftCur().f; speak((ftGuessName() && !ft.solved ? "" : name + "，") + feats.map(ftPlain).join("、")); };
 // 語音提示：猜物品時＝第一個字 → 整個名稱；其他＝依序唸下一個還沒說到的特徵
 $("ftVoice").onclick = () => {
+  ft.seq = (ft.seq || 0) + 1;   // 停掉聽答的自動朗讀
   if(ftGuessName()){ const name = ftCur().f[0]; ft.nameStep = Math.min(ft.nameStep + 1, 2); speak(ft.nameStep === 1 ? name[0] : name); ftRender(); return; }
   const feats = ftCur().f[1], left = feats.map((f, i) => i).filter(i => !ft.got.has(i));
   if(!left.length) return;
@@ -3365,6 +3386,7 @@ $("ftText").onclick = () => {
 function ftSetListening(on){ ft.listening = on; $("ftMic").classList.toggle("listening", on); $("ftMicLabel").textContent = on ? "聽你說…" : "按我說"; }
 function ftStopListening(){ if(ft.rec){ ft.rec.onresult = ft.rec.onerror = ft.rec.onend = null; try{ ft.rec.abort(); }catch(e){} ft.rec = null; } ftSetListening(false); }
 $("ftMic").onclick = () => {
+  ft.seq = (ft.seq || 0) + 1;
   if(!SR){ ftSay("retry", "這台裝置不支援語音辨識"); return; }
   if(STANDALONE){ ftSay("retry", "主畫面模式無法使用麥克風<span class=\"heard\">請改用 Safari 打開</span>"); return; }
   if(ft.listening){ ft.rec && ft.rec.stop(); return; }
