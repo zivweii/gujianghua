@@ -413,6 +413,7 @@
   .gPics.n5 .cell{grid-column:span 2} .gPics.n5 .cell:nth-child(4){grid-column:2/span 2}
   .gPics.n6{grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr}
   #gHint{flex:none;position:relative;z-index:1;background:#F3F0EA;border-radius:16px;padding:6px 18px;margin-top:10px}
+  #gHint:empty{visibility:hidden}   /* 找不同類還沒找到圖片時：不顯示空的方塊（位置保留） */
   #gDone{position:absolute;inset:0;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;border-radius:24px}
   #gDone h2{font-size:48px;margin:0;color:var(--accent)}
   #gDone p{font-size:22px;color:var(--soft);margin:0}
@@ -1136,13 +1137,14 @@ const THEMES = [
     { id: "mname", name: "多項詞彙命名", page: "mnSetupView" },
     { id: "mlisten", name: "多項詞彙聽理解", page: "mlSetupView" },
     { id: "mread", name: "多項詞彙讀理解", page: "mrSetupView" } ] },
+  { id: "class", name: "分類練習", page: "classView" },
   { id: "funcG", name: "功能性詞彙練習", group: [
     { id: "func", name: "功能性詞彙命名", cats: (typeof FUNC_DATA !== "undefined" ? FUNC_DATA : []) },
     { id: "flisten", name: "功能性詞彙聽理解", page: "flSetupView" },
     { id: "fread", name: "功能性詞彙讀理解", page: "frSetupView" } ] },
   { id: "feat", name: "特徵練習", page: "featView" },
-  { id: "class", name: "分類練習", page: "classView" },
   { id: "match", name: "配對練習", page: "matchView" },
+  { id: "adj", name: "形容詞練習", group: [] },   // 內容準備中
   { id: "time", name: "時間練習", page: "timeView" },
   { id: "conv", name: "對話練習", page: "convView" },
   { id: "voice", name: "聲音練習", page: "voiceView" },
@@ -1166,6 +1168,7 @@ function openGroup(t){
   curGroup = t; setBackLabels(t.name);
   $("grpTitle").textContent = t.name;
   $("grpBtns").innerHTML = "";
+  if(!t.group.length) $("grpBtns").innerHTML = `<div class="soon" style="grid-column:1/-1">內容準備中</div>`;
   t.group.forEach(g => {
     const b = document.createElement("button");
     b.className = "catBtn"; b.textContent = g.name;
