@@ -559,7 +559,13 @@
     .wkDay .d{font-size:26px} .wkDay .m,.wkDay .w{font-size:12px} .wkLab,.wkSpan{font-size:16px} #wkSent{font-size:26px}
   }
   /* 月曆問答：問在上（大）、答在下 */
-  #cvView.vert .cvBoxes{grid-template-columns:1fr;grid-template-rows:2.1fr 1fr}
+  #cvView.vert{grid-template-rows:auto 1fr;grid-template-areas:"top top" "boxes nav"}   /* 月曆問答：沒有下方工具列，「再問一次」放在右邊「回到選單」下面 */
+  #cvView.vert .tools{display:none}
+  #cvView.vert .cvBoxes{grid-template-columns:1fr;grid-template-rows:3.2fr 1fr;gap:14px}
+  #cvView.vert .cvBox.ask{padding:16px 20px 16px 20px}
+  #cvView.vert .cvBox.ask .cvText{font-size:40px}
+  #cvView.vert .cvBox.answer{border-width:10px;padding:10px 20px}
+  #cvView.vert .cvMic{width:96px;height:96px}
   #cvView.vert .cvBox.ask{flex-direction:row;gap:30px}
   #cvView.vert .cvBox.ask .cvVis{max-height:100%;height:100%;width:auto;flex:0 1 auto}
   #cvView.vert .cvBox.ask .cvText{flex:1}
@@ -759,6 +765,8 @@
   </div>
   <div class="tools">
     <button class="tool" id="wkVoice"><svg viewBox="0 0 24 24"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 010 7"/><path d="M18.5 5.5a9 9 0 010 13"/></svg>語音提示</button>
+    <button class="mic" id="wkMic"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0"/><path d="M12 18v3"/></svg><span id="wkMicLabel">按我說</span></button>
+    <button class="tool" id="wkText"><svg viewBox="0 0 24 24"><path d="M4 6h16"/><path d="M12 6v13"/><path d="M8 19h8"/></svg>文字提示</button>
   </div>
 </div>
 
@@ -3051,6 +3059,7 @@ async function cvStart(topic, from){
   if(topic === "seasonqa"){ try{ await loadCategory("nature"); }catch(e){} }
   if(topic === "calqa") calMake();   // 月曆問答：依照今天重新出題（隨機題每次不同）
   $("cvView").classList.toggle("vert", !!CONV[topic].vert);   // 月曆問答：問在上、答在下
+  if(CONV[topic].vert) $("cvHome").after($("cvReplay")); else document.querySelector("#cvView .tools").appendChild($("cvReplay"));   // 月曆問答：「再問一次」放到「回到選單」下面
   cv.topic = topic; cv.pos = 0; $("cvName").textContent = `${from && from !== "convView" ? "時間練習" : "對話練習"}・${CONV[topic].name}`; showPage("cvView"); cvShow();
 }
 document.querySelectorAll("#convBtns [data-topic]").forEach(b => b.onclick = () => cvStart(b.dataset.topic));
@@ -3979,54 +3988,100 @@ $("dateStart").onclick = () => showPage("dateMenuView");
 $("dateBack").onclick = () => showPage("timeView");
 $("cqStart").onclick = () => cvStart("calqa", "dateMenuView");
 
-// ----- 週曆練習：一週（星期一～星期日），今天框起來；依序 今天、昨天、明天、前天、後天、綜合；再練星期幾、工作日、休息日、綜合 -----
-let wk = { pos: 0, slides: [], days: [], today: null };
+// ----- 週曆練習：七天；一般是今天在正中間，工作日／休息日那兩張固定星期一～星期日 -----
+// 句子「今天是＿＿月＿＿號」：病人按麥克風自己說；語音提示 第一下「今天是」→ 第二下整句；文字提示 一下就顯示整句
+let wk = { pos: 0, slides: [], days: [], today: null, vstep: 0, shown: false, rec: null, listening: false };
 function wkBuild(){
-  const t = new Date(); wk.today = dAdd(t, 0);
-  const mon = dMonday(wk.today), sun = dAdd(mon, 6);
-  const start = dAdd(wk.today, -2) < mon ? dAdd(wk.today, -2) : mon, end = dAdd(wk.today, 2) > sun ? dAdd(wk.today, 2) : sun;   // 前天／後天不在這週時，旁邊多顯示一兩天（淡一點）
-  wk.days = []; for(let d = start; d <= end; d = dAdd(d, 1)) wk.days.push(d);
-  wk.mon = mon; wk.sun = sun;
+  wk.today = dAdd(new Date(), 0); wk.mon = dMonday(wk.today);
   const S = [];
-  REL.forEach(r => S.push({ hl: [r.n], labs: [r.n], sent: `${r.k}是${dMD(dAdd(wk.today, r.n))}` }));
-  S.push({ hl: [], labs: REL.map(r => r.n), sent: "點一下下面的字，聽聽看", all: "date" });
-  REL.forEach(r => S.push({ hl: [r.n], labs: [r.n], sent: `${r.k}是${dWk(dAdd(wk.today, r.n))}` }));
-  S.push({ hlRange: [0, 4], span: "work", sent: "工作日是星期一到星期五" });
-  S.push({ hlRange: [5, 6], span: "rest", sent: "休息日是星期六和星期日" });
-  S.push({ hl: [], labs: REL.map(r => r.n), spans: true, sent: "點一下下面的字，聽聽看", all: "week" });
+  REL.forEach(r => S.push({ rel: r, kind: "date" }));
+  S.push({ all: "date" });
+  REL.forEach(r => S.push({ rel: r, kind: "week" }));
+  S.push({ span: "work", view: "week" });
+  S.push({ span: "rest", view: "week" });
+  S.push({ all: "week", spans: true });
   wk.slides = S;
 }
+// 句子的前半（提示用）、答案、空格
+function wkParts(s){
+  if(s.rel){ const d = dAdd(wk.today, s.rel.n); return s.kind === "date" ? { pre: `${s.rel.k}是`, ans: dMD(d), blank: "＿＿月＿＿號" } : { pre: `${s.rel.k}是`, ans: dWk(d), blank: "星期＿＿" }; }
+  if(s.span === "work") return { pre: "工作日是", ans: "星期一到星期五", blank: "星期＿＿到星期＿＿" };
+  if(s.span === "rest") return { pre: "休息日是", ans: "星期六和星期日", blank: "星期＿＿和星期＿＿" };
+  return null;
+}
+const wkIsWork = d => d.getDay() >= 1 && d.getDay() <= 5;
 const wkCol = d => wk.days.findIndex(x => dSame(x, d)) + 1;
 function wkSpeakRel(n, mode){ const r = REL.find(x => x.n === n), d = dAdd(wk.today, n); speak(`${r.k}是${mode === "week" ? dWk(d) : dMD(d)}`); }
+function wkSay(cls, html){ $("wkFeedback").className = "feedback " + cls; $("wkFeedback").innerHTML = html; }
+function wkRenderSent(){
+  const s = wk.slides[wk.pos], p = wkParts(s);
+  if(!p){ $("wkSent").innerHTML = `<span style="font-size:30px;color:var(--soft);font-weight:600">點一下字，聽聽看</span>`; return; }
+  $("wkSent").innerHTML = p.pre + `<span class="blank">${wk.shown ? p.ans : p.blank}</span>`;
+}
 function wkShow(){
-  speechSynthesis.cancel();
-  const s = wk.slides[wk.pos], n = wk.days.length;
+  wkStopListening(); speechSynthesis.cancel();
+  const s = wk.slides[wk.pos];
+  wk.vstep = 0; wk.shown = false;
+  wk.days = []; const start = s.view === "week" ? wk.mon : dAdd(wk.today, -3);   // 今天在正中間（第 4 格）
+  for(let i = 0; i < 7; i++) wk.days.push(dAdd(start, i));
   $("wkDone").classList.add("hidden");
-  $("wkGrid").style.gridTemplateColumns = `repeat(${n},1fr)`;
-  const hlDays = new Set((s.hl || []).map(k => wkCol(dAdd(wk.today, k))));
-  if(s.hlRange) for(let i = s.hlRange[0]; i <= s.hlRange[1]; i++) hlDays.add(wkCol(dAdd(wk.mon, i)));
-  let h = wk.days.map((d, i) => `<div class="wkDay${d < wk.mon || d > wk.sun ? " out" : ""}${d.getDay() % 6 === 0 ? " we" : ""}${hlDays.has(i + 1) ? " hl" : ""}" data-i="${i}" style="grid-row:1;grid-column:${i + 1}"><div class="m">${d.getMonth() + 1}月</div><div class="d">${d.getDate()}</div><div class="w">${dWk(d)}</div></div>`).join("");
-  (s.labs || []).forEach(k => { const r = REL.find(x => x.n === k); h += `<div class="wkLab" data-n="${k}" style="grid-row:2;grid-column:${wkCol(dAdd(wk.today, k))}">${r.k}</div>`; });
-  const spanHtml = (kind, row) => { const [a, b] = kind === "work" ? [0, 4] : [5, 6]; return `<div class="wkSpan${kind === "rest" ? " rest" : ""}" data-span="${kind}" style="grid-row:${row};grid-column:${wkCol(dAdd(wk.mon, a))} / ${wkCol(dAdd(wk.mon, b)) + 1}">${kind === "work" ? "工作日" : "休息日"}</div>`; };
-  if(s.span) h += spanHtml(s.span, 2);
-  if(s.spans) h += spanHtml("work", 3) + spanHtml("rest", 3);
+  $("wkGrid").style.gridTemplateColumns = "repeat(7,1fr)";
+  const hl = new Set();
+  if(s.rel) hl.add(wkCol(dAdd(wk.today, s.rel.n)));
+  if(s.span) wk.days.forEach((d, i) => { if(wkIsWork(d) === (s.span === "work")) hl.add(i + 1); });
+  let h = wk.days.map((d, i) => `<div class="wkDay${d.getDay() % 6 === 0 ? " we" : ""}${hl.has(i + 1) ? " hl" : ""}" data-i="${i}" style="grid-row:1;grid-column:${i + 1}"><div class="m">${d.getMonth() + 1}月</div><div class="d">${d.getDate()}</div><div class="w">${dWk(d)}</div></div>`).join("");
+  const labs = s.rel ? [s.rel.n] : s.all ? REL.map(r => r.n) : [];
+  labs.forEach(k => { const c = wkCol(dAdd(wk.today, k)); if(c) h += `<div class="wkLab" data-n="${k}" style="grid-row:2;grid-column:${c}">${REL.find(x => x.n === k).k}</div>`; });
+  // 工作日／休息日長條：把連續的同一種日子合成一條
+  const runs = []; wk.days.forEach((d, i) => { const t = wkIsWork(d) ? "work" : "rest", last = runs[runs.length - 1]; if(last && last.t === t) last.b = i; else runs.push({ t, a: i, b: i }); });
+  runs.filter(r => (s.span && r.t === s.span) || s.spans).forEach(r => h += `<div class="wkSpan${r.t === "rest" ? " rest" : ""}" data-span="${r.t}" style="grid-row:${s.spans ? 3 : 2};grid-column:${r.a + 1} / ${r.b + 2}">${r.t === "work" ? "工作日" : "休息日"}</div>`);
   $("wkGrid").innerHTML = h;
   [...$("wkGrid").querySelectorAll(".wkDay")].forEach(el => el.onclick = () => { const d = wk.days[+el.dataset.i]; speak(`${dMD(d)}，${dWk(d)}`); });
-  [...$("wkGrid").querySelectorAll(".wkLab")].forEach(el => el.onclick = () => wkSpeakRel(+el.dataset.n, s.all || (wk.pos < 6 ? "date" : "week")));
+  [...$("wkGrid").querySelectorAll(".wkLab")].forEach(el => el.onclick = () => wkSpeakRel(+el.dataset.n, s.all || s.kind));
   [...$("wkGrid").querySelectorAll(".wkSpan")].forEach(el => el.onclick = () => speak(el.dataset.span === "work" ? "工作日是星期一到星期五" : "休息日是星期六和星期日"));
   $("wkSent").classList.remove("veil");
-  $("wkSent").innerHTML = s.all ? `<span style="font-size:30px;color:var(--soft);font-weight:600">${s.sent}</span>` : s.sent;
+  wkRenderSent(); wkSay("", "");
+  ["wkVoice","wkMic","wkText"].forEach(id => $(id).disabled = !!s.all);
   $("wkProgress").textContent = `${wk.pos + 1} / ${wk.slides.length}`;
   $("wkPrev").disabled = wk.pos === 0; $("wkNext").disabled = false;
-  if(!s.all) setTimeout(() => speak(s.sent), 300);
 }
-$("wkSent").onclick = () => { if(!wk.slides[wk.pos].all) $("wkSent").classList.toggle("veil"); };   // 按一下句子藏起來，讓病人自己說
+$("wkSent").onclick = () => { if(wkParts(wk.slides[wk.pos]) && wk.shown) $("wkSent").classList.toggle("veil"); };   // 整句出現後，按一下藏起來
 $("wkStart").onclick = () => { unlockSpeech(); wkBuild(); wk.pos = 0; showPage("wkView"); wkShow(); };
 $("wkPrev").onclick = () => { if(wk.pos > 0){ wk.pos--; wkShow(); } };
-$("wkNext").onclick = () => { if(wk.pos < wk.slides.length - 1){ wk.pos++; wkShow(); } else { speechSynthesis.cancel(); $("wkDone").classList.remove("hidden"); $("wkNext").disabled = true; chime(); } };
+$("wkNext").onclick = () => { if(wk.pos < wk.slides.length - 1){ wk.pos++; wkShow(); } else { wkStopListening(); speechSynthesis.cancel(); $("wkDone").classList.remove("hidden"); $("wkNext").disabled = true; chime(); } };
 $("wkAgain").onclick = () => { wkBuild(); wk.pos = 0; wkShow(); };
-$("wkHome").onclick = () => { speechSynthesis.cancel(); showPage("dateMenuView"); };
-$("wkVoice").onclick = () => { const s = wk.slides[wk.pos]; if(!s.all) speak(s.sent); };
+$("wkHome").onclick = () => { wkStopListening(); speechSynthesis.cancel(); showPage("dateMenuView"); };
+$("wkVoice").onclick = () => { const p = wkParts(wk.slides[wk.pos]); if(!p) return; wk.vstep = Math.min(wk.vstep + 1, 2); speak(wk.vstep === 1 ? p.pre : p.pre + p.ans); };
+$("wkText").onclick = () => { if(!wkParts(wk.slides[wk.pos])) return; wk.shown = true; wkRenderSent(); };
+// 麥克風：日期要說對「幾月幾號」；星期要說對「星期幾」（也可以說禮拜幾、週幾，星期日也可以說星期天）
+function wkSetListening(on){ wk.listening = on; $("wkMic").classList.toggle("listening", on); $("wkMicLabel").textContent = on ? "聽你說…" : "按我說"; }
+function wkStopListening(){ if(wk.rec){ wk.rec.onresult = wk.rec.onerror = wk.rec.onend = null; try{ wk.rec.abort(); }catch(e){} wk.rec = null; } wkSetListening(false); }
+function wkOk(s, raw){
+  const num = tmDigits(raw), wd = w => ["星期","禮拜","週"].some(p => raw.includes(p + w) || (w === "日" && raw.includes(p + "天")));
+  if(s.rel && s.kind === "date"){ const d = dAdd(wk.today, s.rel.n); return num.includes(`${d.getMonth() + 1}月${d.getDate()}`); }
+  if(s.rel) return wd(WK_W[dAdd(wk.today, s.rel.n).getDay()]);
+  if(s.span === "work") return wd("一") && wd("五");
+  if(s.span === "rest") return wd("六") && wd("日");
+  return false;
+}
+$("wkMic").onclick = () => {
+  const s = wk.slides[wk.pos]; if(!wkParts(s)) return;
+  if(!SR){ wkSay("retry", "這台裝置不支援語音辨識"); return; }
+  if(STANDALONE){ wkSay("retry", "主畫面模式無法使用麥克風<span class=\"heard\">請改用 Safari 打開</span>"); return; }
+  if(wk.listening){ wk.rec && wk.rec.stop(); return; }
+  wkSay("", ""); speechSynthesis.cancel();
+  const rec = wk.rec = new SR(); rec.lang = "zh-TW"; rec.interimResults = false; rec.maxAlternatives = 5; rec.continuous = false;
+  let got = false;
+  rec.onresult = e => {
+    got = true;
+    const alts = [...e.results[0]].map(x => clean(x.transcript)), heard = `<span class="heard">聽到：${alts[0] || ""}</span>`;
+    if(alts.some(t => wkOk(s, t))){ wk.shown = true; wkRenderSent(); wkSay("ok", "答對了！" + heard); chime(); }
+    else wkSay("retry", "再試一次" + heard);
+  };
+  rec.onerror = e => { got = true; wkSay("retry", {"not-allowed":"請允許使用麥克風","no-speech":"沒有聽到聲音，請再按一次"}[e.error] || "發生問題，請再按一次"); };
+  rec.onend = () => { wkSetListening(false); if(!got) wkSay("retry", "沒有聽到聲音，請再按一次"); };
+  try{ rec.start(); wkSetListening(true); }catch(e){ wkSay("retry", "無法啟動麥克風"); }
+};
 
 // ----- 月曆問答（對話練習也有）：題目每次開始時依照今天重新產生 -----
 function cvCalSvg(){
