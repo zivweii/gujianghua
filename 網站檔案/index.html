@@ -531,6 +531,41 @@
   #adjBtns{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
   #adjBtns .catBtn{font-size:24px}
   #adjView .top b{color:var(--accent);font-weight:700}
+  /* ===== 時間練習・日期練習 ===== */
+  #dateBtns{grid-template-columns:repeat(3,1fr)}
+  #dateBtns .catBtn{color:var(--accent);font-size:30px;font-weight:700;height:110px;white-space:nowrap}
+  @media (max-width:520px){ #dateBtns{grid-template-columns:1fr} #dateBtns .catBtn{font-size:26px;height:84px} }
+  #wkView{height:100dvh;display:grid;gap:16px;
+    padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
+    grid-template-columns:1fr auto;grid-template-rows:auto 1fr auto;grid-template-areas:"top top" "pic nav" "tools nav"}
+  #wkView .pic{justify-content:center;gap:26px}
+  .wkGrid{display:grid;width:100%;column-gap:8px;row-gap:10px}
+  .wkDay{border:4px solid var(--line);border-radius:18px;padding:10px 2px;text-align:center;cursor:pointer;background:#fff;min-width:0}
+  .wkDay .m{font-size:20px;color:var(--soft)} .wkDay .d{font-size:52px;font-weight:700;line-height:1.1} .wkDay .w{font-size:22px;font-weight:600}
+  .wkDay.we .w,.wkDay.we .d{color:#C2553F}
+  .wkDay.out{opacity:.45}
+  .wkDay.hl{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent);opacity:1}
+  .wkLab{text-align:center;font-size:30px;font-weight:700;color:var(--accent);cursor:pointer;padding:4px 0;border-radius:12px;background:#EEF6F2}
+  .wkSpan{text-align:center;font-size:30px;font-weight:700;color:#fff;background:var(--accent);border-radius:14px;padding:6px 0;cursor:pointer}
+  .wkSpan.rest{background:#C2553F}
+  #wkSent{font-size:48px;font-weight:700;letter-spacing:2px;text-align:center;cursor:pointer;min-height:64px}
+  #wkSent .blank{color:var(--accent)}
+  #wkDone{position:absolute;inset:0;z-index:5;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;border-radius:24px}
+  #wkDone.hidden{display:none}
+  #wkDone h2{font-size:48px;margin:0;color:var(--accent)} #wkDone button{padding:18px 28px;font-size:22px;border:3px solid var(--line);border-radius:18px}
+  @media (max-width:700px) and (orientation:portrait){
+    #wkView{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto 1fr auto;grid-template-areas:"top" "nav" "pic" "tools";gap:12px}
+    #wkView .nav{flex-direction:row} #wkView .nav button{flex:1;width:auto;height:56px;flex-direction:row;font-size:16px}
+    .wkDay .d{font-size:26px} .wkDay .m,.wkDay .w{font-size:12px} .wkLab,.wkSpan{font-size:16px} #wkSent{font-size:26px}
+  }
+  /* 月曆問答：問在上（大）、答在下 */
+  #cvView.vert .cvBoxes{grid-template-columns:1fr;grid-template-rows:2.1fr 1fr}
+  #cvView.vert .cvBox.ask{flex-direction:row;gap:30px}
+  #cvView.vert .cvBox.ask .cvVis{max-height:100%;height:100%;width:auto;flex:0 1 auto}
+  #cvView.vert .cvBox.ask .cvText{flex:1}
+  #cvView.vert .cvBox.answer{flex-direction:row;gap:40px;padding-top:20px}   /* 答：文字和麥克風左右排，比較不擠 */
+  .cvCal{height:100%;width:auto;max-width:100%}
+  @media (max-width:700px) and (orientation:portrait){ #cvView.vert .cvBox.ask{flex-direction:column;gap:8px} #cvView.vert .cvBox.ask .cvVis{height:auto;width:100%} }
 </style>
 </head>
 <body>
@@ -698,6 +733,32 @@
   <div class="tools">
     <button class="tool" id="adjVoice"><svg viewBox="0 0 24 24"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 010 7"/><path d="M18.5 5.5a9 9 0 010 13"/></svg>語音提示</button>
     <button class="mic" id="adjMic"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0"/><path d="M12 18v3"/></svg><span id="adjMicLabel">按我說</span></button>
+  </div>
+</div>
+
+<!-- 時間練習・日期練習 -->
+<div id="dateMenuView" class="menuPage hidden">
+  <div class="homeTop"><div class="catHead">
+    <button class="back" id="dateBack"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>時間練習</button>
+    <h1>日期練習</h1></div></div>
+  <div class="secTitle">選一個練習</div>
+  <div class="catBtns" id="dateBtns"><button class="catBtn" id="wkStart">週曆練習</button><button class="catBtn" id="cqStart">月曆問答</button></div>
+</div>
+<div id="wkView" class="hidden">
+  <div class="top"><span>時間練習・週曆練習</span><span id="wkProgress"></span></div>
+  <div class="pic">
+    <div class="wkGrid" id="wkGrid"></div>
+    <div id="wkSent"></div>
+    <div class="feedback" id="wkFeedback"></div>
+    <div id="wkDone" class="hidden"><h2>恭喜完成！</h2><button id="wkAgain">再練一次</button></div>
+  </div>
+  <div class="nav">
+    <button id="wkPrev"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>上一張</button>
+    <button id="wkNext"><svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>下一張</button>
+    <button id="wkHome"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>回到選單</button>
+  </div>
+  <div class="tools">
+    <button class="tool" id="wkVoice"><svg viewBox="0 0 24 24"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 010 7"/><path d="M18.5 5.5a9 9 0 010 13"/></svg>語音提示</button>
   </div>
 </div>
 
@@ -1003,7 +1064,7 @@
     <button class="back" data-back><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>主題</button>
     <h1>時間練習</h1></div></div>
   <div class="secTitle">選一個練習</div>
-  <div class="catBtns" id="timeBtns"><button class="catBtn" id="tmStart">看時鐘</button><button class="catBtn" id="sdStart">作息排程</button><button class="catBtn" id="tqStart">時間問答</button></div>
+  <div class="catBtns" id="timeBtns"><button class="catBtn" id="tmStart">看時鐘</button><button class="catBtn" id="tqStart">時間問答</button><button class="catBtn" id="sdStart">作息排程</button><button class="catBtn" id="dateStart">日期練習</button></div>
 </div>
 <div id="sdView" class="hidden">
   <div class="top"><span>時間練習・作息排程</span><span id="sdProgress"></span></div>
@@ -1057,7 +1118,7 @@
     <button class="back" data-back><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>主題</button>
     <h1>對話練習</h1></div></div>
   <div class="secTitle">選一個主題</div>
-  <div class="catBtns" id="convBtns"><button class="catBtn" data-topic="basic">基本資料</button><button class="catBtn" data-topic="orient">定向感練習</button><button class="catBtn" data-topic="timeqa">時間問答</button><button class="catBtn" data-topic="seasonqa">季節問答</button></div>
+  <div class="catBtns" id="convBtns"><button class="catBtn" data-topic="basic">基本資料</button><button class="catBtn" data-topic="orient">定向感練習</button><button class="catBtn" data-topic="timeqa">時間問答</button><button class="catBtn" data-topic="seasonqa">季節問答</button><button class="catBtn" data-topic="calqa">月曆問答</button></div>
 </div>
 <div id="cvView" class="hidden">
   <div class="top"><span id="cvName">對話練習・基本資料</span>
@@ -1189,7 +1250,7 @@ const THEMES = [
     { id: "twmap", name: "台灣縣市練習", start: b => twStart(b) } ] },
 ];
 let theme = null;
-const PAGES = ["themeView","grpView","adjMenuView","adjView","twView","matchView","msSetupView","msView","asView","homeView","practiceView","classView","groupSetupView","oddView","groupView","listenSetupView","listenView","readSetupView","readView","flSetupView","frSetupView","voiceView","featView","ftCatView","ftView","timeView","tmView","sdView","auView","convView","cvView","mnSetupView","mlSetupView","mrSetupView","mptView","glView","crView","scView","mxView","rmView"];
+const PAGES = ["themeView","dateMenuView","wkView","grpView","adjMenuView","adjView","twView","matchView","msSetupView","msView","asView","homeView","practiceView","classView","groupSetupView","oddView","groupView","listenSetupView","listenView","readSetupView","readView","flSetupView","frSetupView","voiceView","featView","ftCatView","ftView","timeView","tmView","sdView","auView","convView","cvView","mnSetupView","mlSetupView","mrSetupView","mptView","glView","crView","scView","mxView","rmView"];
 function showPage(id){ PAGES.forEach(p => $(p).classList.toggle("hidden", p !== id)); }
 THEMES.forEach(t => {
   const b = document.createElement("button");
@@ -2952,7 +3013,7 @@ function cvRender(){
   $("cvAnsWho").textContent = patientAsks ? "答" : "答（你）";
   $("cvAskText").textContent = it.q; $("cvAskText").classList.remove("dim");
   $("cvVis").classList.toggle("hidden", !it.vis);
-  if(it.vis) $("cvVis").innerHTML = it.vis === "clock" ? cvClockSvg() : it.vis.startsWith("season") ? cvSeasonImg(it.vis) : (window.TM_SKY ? `<img src="${window.TM_SKY[it.vis]}" alt="">` : "");
+  if(it.vis) $("cvVis").innerHTML = it.vis === "clock" ? cvClockSvg() : it.vis === "cal" ? cvCalSvg() : it.vis.startsWith("season") ? cvSeasonImg(it.vis) : (window.TM_SKY ? `<img src="${window.TM_SKY[it.vis]}" alt="">` : "");
   $("cvAnsText").textContent = patientAsks ? (cv.asked ? cvSys(it) : it.a) : it.a;
   $("cvAnsText").classList.toggle("dim", patientAsks && !cv.asked);
   $("cvAskHeard").textContent = ""; $("cvAnsHeard").textContent = "";
@@ -2988,7 +3049,9 @@ async function cvStart(topic, from){
   unlockSpeech(); cv.back = from || "convView";
   if(topic === "timeqa"){ try{ await tmLoadSky(); }catch(e){} }
   if(topic === "seasonqa"){ try{ await loadCategory("nature"); }catch(e){} }
-  cv.topic = topic; cv.pos = 0; $("cvName").textContent = `${from === "timeView" ? "時間練習" : "對話練習"}・${CONV[topic].name}`; showPage("cvView"); cvShow();
+  if(topic === "calqa") calMake();   // 月曆問答：依照今天重新出題（隨機題每次不同）
+  $("cvView").classList.toggle("vert", !!CONV[topic].vert);   // 月曆問答：問在上、答在下
+  cv.topic = topic; cv.pos = 0; $("cvName").textContent = `${from && from !== "convView" ? "時間練習" : "對話練習"}・${CONV[topic].name}`; showPage("cvView"); cvShow();
 }
 document.querySelectorAll("#convBtns [data-topic]").forEach(b => b.onclick = () => cvStart(b.dataset.topic));
 $("cvRole").onclick = () => { cv.role = cv.role === "ask" ? "answer" : "ask"; store.set("cvRole", cv.role); cvShow(); };
@@ -3901,6 +3964,106 @@ $("adjMic").onclick = () => {
   rec.onend = () => { adjSetListening(false); if(!got) adjSay("retry", "沒有聽到聲音，請再按一次"); };
   try{ rec.start(); adjSetListening(true); }catch(e){ adjSay("retry", "無法啟動麥克風"); }
 };
+</script>
+<script>
+// ===================== 時間練習・日期練習 =====================
+const WK_W = ["日","一","二","三","四","五","六"];   // getDay() → 星期幾
+const dAdd = (d, n) => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() + n); return x; };
+const dSame = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+const dMD = d => `${d.getMonth() + 1}月${d.getDate()}號`;
+const dWk = d => "星期" + WK_W[d.getDay()];
+const dMonday = d => dAdd(d, -((d.getDay() + 6) % 7));   // 這週的星期一
+const REL = [{ k: "今天", n: 0 }, { k: "昨天", n: -1 }, { k: "明天", n: 1 }, { k: "前天", n: -2 }, { k: "後天", n: 2 }];
+
+$("dateStart").onclick = () => showPage("dateMenuView");
+$("dateBack").onclick = () => showPage("timeView");
+$("cqStart").onclick = () => cvStart("calqa", "dateMenuView");
+
+// ----- 週曆練習：一週（星期一～星期日），今天框起來；依序 今天、昨天、明天、前天、後天、綜合；再練星期幾、工作日、休息日、綜合 -----
+let wk = { pos: 0, slides: [], days: [], today: null };
+function wkBuild(){
+  const t = new Date(); wk.today = dAdd(t, 0);
+  const mon = dMonday(wk.today), sun = dAdd(mon, 6);
+  const start = dAdd(wk.today, -2) < mon ? dAdd(wk.today, -2) : mon, end = dAdd(wk.today, 2) > sun ? dAdd(wk.today, 2) : sun;   // 前天／後天不在這週時，旁邊多顯示一兩天（淡一點）
+  wk.days = []; for(let d = start; d <= end; d = dAdd(d, 1)) wk.days.push(d);
+  wk.mon = mon; wk.sun = sun;
+  const S = [];
+  REL.forEach(r => S.push({ hl: [r.n], labs: [r.n], sent: `${r.k}是${dMD(dAdd(wk.today, r.n))}` }));
+  S.push({ hl: [], labs: REL.map(r => r.n), sent: "點一下下面的字，聽聽看", all: "date" });
+  REL.forEach(r => S.push({ hl: [r.n], labs: [r.n], sent: `${r.k}是${dWk(dAdd(wk.today, r.n))}` }));
+  S.push({ hlRange: [0, 4], span: "work", sent: "工作日是星期一到星期五" });
+  S.push({ hlRange: [5, 6], span: "rest", sent: "休息日是星期六和星期日" });
+  S.push({ hl: [], labs: REL.map(r => r.n), spans: true, sent: "點一下下面的字，聽聽看", all: "week" });
+  wk.slides = S;
+}
+const wkCol = d => wk.days.findIndex(x => dSame(x, d)) + 1;
+function wkSpeakRel(n, mode){ const r = REL.find(x => x.n === n), d = dAdd(wk.today, n); speak(`${r.k}是${mode === "week" ? dWk(d) : dMD(d)}`); }
+function wkShow(){
+  speechSynthesis.cancel();
+  const s = wk.slides[wk.pos], n = wk.days.length;
+  $("wkDone").classList.add("hidden");
+  $("wkGrid").style.gridTemplateColumns = `repeat(${n},1fr)`;
+  const hlDays = new Set((s.hl || []).map(k => wkCol(dAdd(wk.today, k))));
+  if(s.hlRange) for(let i = s.hlRange[0]; i <= s.hlRange[1]; i++) hlDays.add(wkCol(dAdd(wk.mon, i)));
+  let h = wk.days.map((d, i) => `<div class="wkDay${d < wk.mon || d > wk.sun ? " out" : ""}${d.getDay() % 6 === 0 ? " we" : ""}${hlDays.has(i + 1) ? " hl" : ""}" data-i="${i}" style="grid-row:1;grid-column:${i + 1}"><div class="m">${d.getMonth() + 1}月</div><div class="d">${d.getDate()}</div><div class="w">${dWk(d)}</div></div>`).join("");
+  (s.labs || []).forEach(k => { const r = REL.find(x => x.n === k); h += `<div class="wkLab" data-n="${k}" style="grid-row:2;grid-column:${wkCol(dAdd(wk.today, k))}">${r.k}</div>`; });
+  const spanHtml = (kind, row) => { const [a, b] = kind === "work" ? [0, 4] : [5, 6]; return `<div class="wkSpan${kind === "rest" ? " rest" : ""}" data-span="${kind}" style="grid-row:${row};grid-column:${wkCol(dAdd(wk.mon, a))} / ${wkCol(dAdd(wk.mon, b)) + 1}">${kind === "work" ? "工作日" : "休息日"}</div>`; };
+  if(s.span) h += spanHtml(s.span, 2);
+  if(s.spans) h += spanHtml("work", 3) + spanHtml("rest", 3);
+  $("wkGrid").innerHTML = h;
+  [...$("wkGrid").querySelectorAll(".wkDay")].forEach(el => el.onclick = () => { const d = wk.days[+el.dataset.i]; speak(`${dMD(d)}，${dWk(d)}`); });
+  [...$("wkGrid").querySelectorAll(".wkLab")].forEach(el => el.onclick = () => wkSpeakRel(+el.dataset.n, s.all || (wk.pos < 6 ? "date" : "week")));
+  [...$("wkGrid").querySelectorAll(".wkSpan")].forEach(el => el.onclick = () => speak(el.dataset.span === "work" ? "工作日是星期一到星期五" : "休息日是星期六和星期日"));
+  $("wkSent").classList.remove("veil");
+  $("wkSent").innerHTML = s.all ? `<span style="font-size:30px;color:var(--soft);font-weight:600">${s.sent}</span>` : s.sent;
+  $("wkProgress").textContent = `${wk.pos + 1} / ${wk.slides.length}`;
+  $("wkPrev").disabled = wk.pos === 0; $("wkNext").disabled = false;
+  if(!s.all) setTimeout(() => speak(s.sent), 300);
+}
+$("wkSent").onclick = () => { if(!wk.slides[wk.pos].all) $("wkSent").classList.toggle("veil"); };   // 按一下句子藏起來，讓病人自己說
+$("wkStart").onclick = () => { unlockSpeech(); wkBuild(); wk.pos = 0; showPage("wkView"); wkShow(); };
+$("wkPrev").onclick = () => { if(wk.pos > 0){ wk.pos--; wkShow(); } };
+$("wkNext").onclick = () => { if(wk.pos < wk.slides.length - 1){ wk.pos++; wkShow(); } else { speechSynthesis.cancel(); $("wkDone").classList.remove("hidden"); $("wkNext").disabled = true; chime(); } };
+$("wkAgain").onclick = () => { wkBuild(); wk.pos = 0; wkShow(); };
+$("wkHome").onclick = () => { speechSynthesis.cancel(); showPage("dateMenuView"); };
+$("wkVoice").onclick = () => { const s = wk.slides[wk.pos]; if(!s.all) speak(s.sent); };
+
+// ----- 月曆問答（對話練習也有）：題目每次開始時依照今天重新產生 -----
+function cvCalSvg(){
+  const t = new Date(), y = t.getFullYear(), m = t.getMonth(), first = new Date(y, m, 1), days = new Date(y, m + 1, 0).getDate();
+  const off = (first.getDay() + 6) % 7, rows = Math.ceil((off + days) / 7), W = 100, H = 74, top = 120;
+  let s = `<svg class="cvCal" viewBox="0 0 ${W * 7} ${top + rows * H + 10}"><text x="${W * 3.5}" y="50" text-anchor="middle" font-size="44" font-weight="700" fill="#2B2B2B">${y}年${m + 1}月</text>`;
+  ["一","二","三","四","五","六","日"].forEach((w, i) => s += `<text x="${W * i + W / 2}" y="100" text-anchor="middle" font-size="30" font-weight="700" fill="${i >= 5 ? "#C2553F" : "#555"}">${w}</text>`);
+  for(let d = 1; d <= days; d++){
+    const k = off + d - 1, cx = W * (k % 7) + W / 2, cy = top + Math.floor(k / 7) * H + H / 2, isT = d === t.getDate();
+    if(isT) s += `<circle cx="${cx}" cy="${cy}" r="32" fill="none" stroke="#C2553F" stroke-width="6"/>`;
+    s += `<text x="${cx}" y="${cy + 12}" text-anchor="middle" font-size="34" font-weight="${isT ? 800 : 500}" fill="${k % 7 >= 5 ? "#C2553F" : "#2B2B2B"}">${d}</text>`;
+  }
+  return s + "</svg>";
+}
+CONV.calqa = { name: "月曆問答", vert: true, items: [] };
+function calMake(){
+  const t = dAdd(new Date(), 0), mon = dMonday(t), y = t.getFullYear(), m = t.getMonth(), days = new Date(y, m + 1, 0).getDate();
+  const W7 = ["一","二","三","四","五","六","日"], rnd = n => Math.floor(Math.random() * n);
+  const it = [];
+  REL.forEach(r => it.push({ q: `${r.k}幾月幾號？`, a: "＿＿月＿＿號", vis: "cal", sys: `${r.k}是${dMD(dAdd(t, r.n))}`, key: [r.k] }));
+  const lw = rnd(7), nw = rnd(7);
+  it.push({ q: `上週${W7[lw]}是幾月幾號？`, a: "＿＿月＿＿號", vis: "cal", sys: `上週${W7[lw]}是${dMD(dAdd(mon, lw - 7))}`, key: ["上週","上星期","上禮拜"] });
+  it.push({ q: `下週${W7[nw]}是幾月幾號？`, a: "＿＿月＿＿號", vis: "cal", sys: `下週${W7[nw]}是${dMD(dAdd(mon, nw + 7))}`, key: ["下週","下星期","下禮拜"] });
+  // 這個月第幾個週幾（隨機兩題，不重複）
+  const firstOff = (new Date(y, m, 1).getDay() + 6) % 7, used = new Set();
+  while(used.size < 2){
+    const n = 1 + rnd(4), w = rnd(7), key = n + "-" + w; if(used.has(key)) continue; used.add(key);
+    const day = 1 + ((w - firstOff + 7) % 7) + 7 * (n - 1);
+    it.push({ q: `第${zhNum(n)}個週${W7[w]}是幾月幾號？`, a: "＿＿月＿＿號", vis: "cal", sys: `第${zhNum(n)}個週${W7[w]}是${m + 1}月${day}號`, key: ["第","個週","個星期","個禮拜"] });
+  }
+  // 這個月某一天星期幾（隨機兩題，不重複、不是今天）
+  const ds = new Set();
+  while(ds.size < 2){ const d = 1 + rnd(days); if(d !== t.getDate()) ds.add(d); }
+  [...ds].forEach(d => { const dt = new Date(y, m, d), md = `${zhNum(m + 1)}月${zhNum(d)}號`;
+    it.push({ q: `${md}星期幾？`, a: "星期＿＿", vis: "cal", sys: `${md}是${dWk(dt)}`, key: ["星期幾","禮拜幾","週幾"] }); });
+  CONV.calqa.items = it;
+}
 </script>
 </body>
 </html>
