@@ -561,6 +561,7 @@
   /* 月曆問答：問在上（大）、答在下 */
   #cvView.vert{grid-template-rows:auto 1fr;grid-template-areas:"top top" "boxes nav"}   /* 月曆問答：沒有下方工具列，「再問一次」放在右邊「回到選單」下面 */
   #cvView.vert .tools{display:none}
+  .cvHl{background:#FCE3A6;color:inherit;border-radius:10px;padding:0 6px}   /* 月曆問答：「今天」等時間詞的底色 */
   #cvView.vert .cvBoxes{grid-template-columns:1fr;grid-template-rows:3fr 1.2fr;gap:14px}
   #cvView.vert .cvBox.ask{padding:8px 16px;gap:16px}
   #cvView.vert .cvBox.ask .cvText{flex:0 1 30%}
@@ -3022,6 +3023,7 @@ function cvRender(){
   $("cvAskWho").textContent = patientAsks ? "問（你）" : "問";
   $("cvAnsWho").textContent = patientAsks ? "答" : "答（你）";
   $("cvAskText").textContent = it.q; $("cvAskText").classList.remove("dim");
+  if(it.hl && it.q.includes(it.hl)){ const i = it.q.indexOf(it.hl), m = document.createElement("mark"); m.className = "cvHl"; m.textContent = it.hl; $("cvAskText").textContent = it.q.slice(0, i); $("cvAskText").append(m, it.q.slice(i + it.hl.length)); }   // 月曆問答：時間詞加底色
   $("cvVis").classList.toggle("hidden", !it.vis);
   if(it.vis) $("cvVis").innerHTML = it.vis === "clock" ? cvClockSvg() : it.vis === "cal" ? cvCalSvg() : it.vis.startsWith("season") ? cvSeasonImg(it.vis) : (window.TM_SKY ? `<img src="${window.TM_SKY[it.vis]}" alt="">` : "");
   $("cvAnsText").textContent = patientAsks ? (cv.asked ? cvSys(it) : it.a) : it.a;
@@ -4103,22 +4105,22 @@ function calMake(){
   const t = dAdd(new Date(), 0), mon = dMonday(t), y = t.getFullYear(), m = t.getMonth(), days = new Date(y, m + 1, 0).getDate();
   const W7 = ["一","二","三","四","五","六","日"], rnd = n => Math.floor(Math.random() * n);
   const it = [];
-  REL.forEach(r => it.push({ q: `${r.k}幾月幾號？`, a: "＿＿月＿＿號", vis: "cal", sys: `${r.k}是${dMD(dAdd(t, r.n))}`, key: [r.k] }));
+  REL.forEach(r => it.push({ q: `${r.k}幾月幾號？`, a: "＿＿月＿＿號", vis: "cal", hl: r.k, sys: `${r.k}是${dMD(dAdd(t, r.n))}`, key: [r.k] }));
   const lw = rnd(7), nw = rnd(7);
-  it.push({ q: `上週${W7[lw]}是幾月幾號？`, a: "＿＿月＿＿號", vis: "cal", sys: `上週${W7[lw]}是${dMD(dAdd(mon, lw - 7))}`, key: ["上週","上星期","上禮拜"] });
-  it.push({ q: `下週${W7[nw]}是幾月幾號？`, a: "＿＿月＿＿號", vis: "cal", sys: `下週${W7[nw]}是${dMD(dAdd(mon, nw + 7))}`, key: ["下週","下星期","下禮拜"] });
+  it.push({ q: `上週${W7[lw]}是幾月幾號？`, a: "＿＿月＿＿號", vis: "cal", hl: `上週${W7[lw]}`, sys: `上週${W7[lw]}是${dMD(dAdd(mon, lw - 7))}`, key: ["上週","上星期","上禮拜"] });
+  it.push({ q: `下週${W7[nw]}是幾月幾號？`, a: "＿＿月＿＿號", vis: "cal", hl: `下週${W7[nw]}`, sys: `下週${W7[nw]}是${dMD(dAdd(mon, nw + 7))}`, key: ["下週","下星期","下禮拜"] });
   // 這個月第幾個週幾（隨機兩題，不重複）
   const firstOff = (new Date(y, m, 1).getDay() + 6) % 7, used = new Set();
   while(used.size < 2){
     const n = 1 + rnd(4), w = rnd(7), key = n + "-" + w; if(used.has(key)) continue; used.add(key);
     const day = 1 + ((w - firstOff + 7) % 7) + 7 * (n - 1);
-    it.push({ q: `第${zhNum(n)}個週${W7[w]}是幾月幾號？`, a: "＿＿月＿＿號", vis: "cal", sys: `第${zhNum(n)}個週${W7[w]}是${m + 1}月${day}號`, key: ["第","個週","個星期","個禮拜"] });
+    it.push({ q: `第${zhNum(n)}個週${W7[w]}是幾月幾號？`, a: "＿＿月＿＿號", vis: "cal", hl: `第${zhNum(n)}個週${W7[w]}`, sys: `第${zhNum(n)}個週${W7[w]}是${m + 1}月${day}號`, key: ["第","個週","個星期","個禮拜"] });
   }
   // 這個月某一天星期幾（隨機兩題，不重複、不是今天）
   const ds = new Set();
   while(ds.size < 2){ const d = 1 + rnd(days); if(d !== t.getDate()) ds.add(d); }
   [...ds].forEach(d => { const dt = new Date(y, m, d), md = `${zhNum(m + 1)}月${zhNum(d)}號`;
-    it.push({ q: `${md}星期幾？`, a: "星期＿＿", vis: "cal", sys: `${md}是${dWk(dt)}`, key: ["星期幾","禮拜幾","週幾"] }); });
+    it.push({ q: `${md}星期幾？`, a: "星期＿＿", vis: "cal", hl: md, sys: `${md}是${dWk(dt)}`, key: ["星期幾","禮拜幾","週幾"] }); });
   CONV.calqa.items = it;
 }
 </script>
