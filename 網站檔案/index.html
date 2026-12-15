@@ -562,10 +562,11 @@
   #cvView.vert{grid-template-rows:auto 1fr;grid-template-areas:"top top" "boxes nav"}   /* 月曆問答：沒有下方工具列，「再問一次」放在右邊「回到選單」下面 */
   #cvView.vert .tools{display:none}
   #cvView.vert .cvBoxes{grid-template-columns:1fr;grid-template-rows:3.2fr 1fr;gap:14px}
-  #cvView.vert .cvBox.ask{padding:16px 20px 16px 20px}
+  #cvView.vert .cvBox.ask{padding:8px 16px;gap:16px}
+  #cvView.vert .cvBox.ask .cvText{flex:0 1 30%}
   #cvView.vert .cvBox.ask .cvText{font-size:40px}
   #cvView.vert .cvBox.answer{border-width:10px;padding:10px 20px}
-  #cvView.vert .cvMic{width:96px;height:96px}
+  #cvView.vert .cvMic{width:80px;height:80px;font-size:15px} #cvView.vert .cvMic svg{width:30px;height:30px}
   #cvView.vert .cvBox.ask{flex-direction:row;gap:30px}
   #cvView.vert .cvBox.ask .cvVis{max-height:100%;height:100%;width:auto;flex:0 1 auto}
   #cvView.vert .cvBox.ask .cvText{flex:1}
@@ -4086,13 +4087,13 @@ $("wkMic").onclick = () => {
 // ----- 月曆問答（對話練習也有）：題目每次開始時依照今天重新產生 -----
 function cvCalSvg(){
   const t = new Date(), y = t.getFullYear(), m = t.getMonth(), first = new Date(y, m, 1), days = new Date(y, m + 1, 0).getDate();
-  const off = (first.getDay() + 6) % 7, rows = Math.ceil((off + days) / 7), W = 100, H = 74, top = 120;
-  let s = `<svg class="cvCal" viewBox="0 0 ${W * 7} ${top + rows * H + 10}"><text x="${W * 3.5}" y="50" text-anchor="middle" font-size="44" font-weight="700" fill="#2B2B2B">${y}年${m + 1}月</text>`;
-  ["一","二","三","四","五","六","日"].forEach((w, i) => s += `<text x="${W * i + W / 2}" y="100" text-anchor="middle" font-size="30" font-weight="700" fill="${i >= 5 ? "#C2553F" : "#555"}">${w}</text>`);
+  const off = (first.getDay() + 6) % 7, rows = Math.ceil((off + days) / 7), W = 100, H = 70, top = 88;   // 字放大、上方空白縮小，月曆看起來更大
+  let s = `<svg class="cvCal" viewBox="0 0 ${W * 7} ${top + rows * H + 4}"><text x="${W * 3.5}" y="34" text-anchor="middle" font-size="38" font-weight="700" fill="#2B2B2B">${y}年${m + 1}月</text>`;
+  ["一","二","三","四","五","六","日"].forEach((w, i) => s += `<text x="${W * i + W / 2}" y="78" text-anchor="middle" font-size="34" font-weight="700" fill="${i >= 5 ? "#C2553F" : "#555"}">${w}</text>`);
   for(let d = 1; d <= days; d++){
     const k = off + d - 1, cx = W * (k % 7) + W / 2, cy = top + Math.floor(k / 7) * H + H / 2, isT = d === t.getDate();
-    if(isT) s += `<circle cx="${cx}" cy="${cy}" r="32" fill="none" stroke="#C2553F" stroke-width="6"/>`;
-    s += `<text x="${cx}" y="${cy + 12}" text-anchor="middle" font-size="34" font-weight="${isT ? 800 : 500}" fill="${k % 7 >= 5 ? "#C2553F" : "#2B2B2B"}">${d}</text>`;
+    if(isT) s += `<circle cx="${cx}" cy="${cy}" r="35" fill="none" stroke="#C2553F" stroke-width="6"/>`;
+    s += `<text x="${cx}" y="${cy + 16}" text-anchor="middle" font-size="46" font-weight="${isT ? 800 : 500}" fill="${k % 7 >= 5 ? "#C2553F" : "#2B2B2B"}">${d}</text>`;
   }
   return s + "</svg>";
 }
