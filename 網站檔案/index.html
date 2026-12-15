@@ -566,12 +566,12 @@
   #cvView.vert .cvBox.ask .cvText{flex:0 1 30%}
   #cvView.vert .cvBox.ask .cvText{font-size:40px}
   #cvView.vert .cvBox.answer{border-width:10px;padding:10px 20px}
-  #cvView.vert .cvMic{width:80px;height:80px;font-size:15px} #cvView.vert .cvMic svg{width:30px;height:30px}
+  #cvView.vert .nav>button:first-child{margin-top:auto} #cvView.vert #cvReplay{margin-top:auto}   /* 「再問一次」往下移，對齊「答」的格子 */
   #cvView.vert .cvBox.ask{flex-direction:row;gap:30px}
-  #cvView.vert .cvBox.ask .cvVis{max-height:100%;height:100%;width:auto;flex:0 1 auto}
-  #cvView.vert .cvBox.ask .cvText{flex:1}
+  #cvView.vert .cvBox.ask .cvVis{max-height:100%;height:100%;width:auto;flex:0 0 68%;min-width:0}   /* 月曆固定佔格子右邊約七成 */
+  #cvView.vert .cvBox.ask .cvText{flex:1 1 0;min-width:0}
   #cvView.vert .cvBox.answer{flex-direction:row;gap:40px;padding-top:20px}   /* 答：文字和麥克風左右排，比較不擠 */
-  .cvCal{height:100%;width:auto;max-width:100%}
+  .cvCal{height:100%;width:100%;max-width:100%;max-height:100%}
   @media (max-width:700px) and (orientation:portrait){ #cvView.vert .cvBox.ask{flex-direction:column;gap:8px} #cvView.vert .cvBox.ask .cvVis{height:auto;width:100%} }
 </style>
 </head>
