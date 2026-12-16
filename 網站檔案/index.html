@@ -539,6 +539,26 @@
     padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
     grid-template-columns:1fr auto;grid-template-rows:auto 1fr auto;grid-template-areas:"top top" "pic nav" "tools nav"}
   #wkView .pic{justify-content:center;gap:26px}
+  /* 數字練習 */
+  #numView{height:100dvh;display:grid;gap:14px;
+    padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
+    grid-template-columns:1fr auto;grid-template-rows:auto auto 1fr auto;grid-template-areas:"top top" "tabs tabs" "pic nav" "tools nav"}
+  .nmTabs{grid-area:tabs;display:flex;gap:10px;justify-content:center}
+  .nmTabs button{flex:1;max-width:170px;height:60px;font-size:24px;font-weight:700;border:3px solid var(--line);border-radius:16px;background:#fff;color:var(--soft)}
+  .nmTabs button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  .nmGrid{display:grid;grid-template-columns:repeat(5,1fr);gap:22px;width:100%;max-width:900px}
+  .nmCell{border:4px solid var(--line);border-radius:22px;background:#fff;text-align:center;font-size:84px;font-weight:700;line-height:1.5;cursor:pointer;transition:transform .25s,background .25s,color .25s,border-color .25s}
+  .nmCell.on{transform:scale(1.22);background:#FFF1D2;border-color:#E0A83A;color:#C2553F;position:relative;z-index:2}
+  .nmCell.ok{background:#EEF6F2;border-color:var(--ok);color:var(--ok)}
+  .nmGrid.one{grid-template-columns:1fr;max-width:420px}
+  .nmGrid.one .nmCell{font-size:220px;line-height:1.35}
+  #numView.rnd #nmReadAll{display:none}
+  #numView:not(.rnd) #nmNext{display:none}
+  @media (max-width:700px) and (orientation:portrait){
+    #numView{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto 1fr auto;grid-template-areas:"top" "tabs" "nav" "pic" "tools";gap:10px}
+    #numView .nav{flex-direction:row} #numView .nav button{flex:1;width:auto;height:56px;flex-direction:row;font-size:16px}
+    .nmTabs button{font-size:16px;height:48px} .nmGrid{gap:10px} .nmCell{font-size:40px} .nmGrid.one .nmCell{font-size:140px}
+  }
   .wkGrid{display:grid;width:100%;column-gap:8px;row-gap:10px}
   .wkDay{border:4px solid var(--line);border-radius:18px;padding:10px 2px;text-align:center;cursor:pointer;background:#fff;min-width:0}
   .wkDay .m{font-size:20px;color:var(--soft)} .wkDay .d{font-size:52px;font-weight:700;line-height:1.1} .wkDay .w{font-size:22px;font-weight:600}
@@ -770,6 +790,26 @@
     <button class="tool" id="wkVoice"><svg viewBox="0 0 24 24"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 010 7"/><path d="M18.5 5.5a9 9 0 010 13"/></svg>語音提示</button>
     <button class="mic" id="wkMic"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0"/><path d="M12 18v3"/></svg><span id="wkMicLabel">按我說</span></button>
     <button class="tool" id="wkText"><svg viewBox="0 0 24 24"><path d="M4 6h16"/><path d="M12 6v13"/><path d="M8 19h8"/></svg>文字提示</button>
+  </div>
+</div>
+
+<!-- 數字與數量・數字練習 -->
+<div id="numView" class="hidden">
+  <div class="top"><span>數字與數量・數字練習</span>
+    <div class="gTopR"><button class="levelBtn" id="nmMode"><span data-m="seq">順序</span><span data-m="rnd">隨機</span></button></div></div>
+  <div class="nmTabs" id="nmTabs"></div>
+  <div class="pic">
+    <div class="nmGrid" id="nmGrid"></div>
+    <div class="feedback" id="nmFeedback"></div>
+  </div>
+  <div class="nav">
+    <button id="nmNext"><svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>下一題</button>
+    <button id="nmHome"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>回到選單</button>
+  </div>
+  <div class="tools">
+    <button class="tool" id="nmReadAll"><svg viewBox="0 0 24 24"><path d="M4 6h10M4 10h10M4 14h6"/><path d="M15 13l3-2v8l-3-2h-2v-4z"/><path d="M20.5 12.5a3 3 0 010 3"/></svg>整句朗讀</button>
+    <button class="tool" id="nmVoice"><svg viewBox="0 0 24 24"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 010 7"/><path d="M18.5 5.5a9 9 0 010 13"/></svg>語音提示</button>
+    <button class="mic" id="nmMic"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0"/><path d="M12 18v3"/></svg><span id="nmMicLabel">按我說</span></button>
   </div>
 </div>
 
@@ -1254,6 +1294,8 @@ const THEMES = [
   { id: "match", name: "配對練習", page: "matchView" },
   { id: "adj", name: "形容詞練習", group: [
     { id: "adjname", name: "形容詞命名", start: b => adjMenu(b) } ] },
+  { id: "numG", name: "數字與數量", group: [
+    { id: "numcount", name: "數字練習", start: () => nmStart() } ] },
   { id: "time", name: "時間練習", page: "timeView" },
   { id: "conv", name: "對話練習", page: "convView" },
   { id: "voice", name: "聲音練習", page: "voiceView" },
@@ -1261,7 +1303,7 @@ const THEMES = [
     { id: "twmap", name: "台灣縣市練習", start: b => twStart(b) } ] },
 ];
 let theme = null;
-const PAGES = ["themeView","dateMenuView","wkView","grpView","adjMenuView","adjView","twView","matchView","msSetupView","msView","asView","homeView","practiceView","classView","groupSetupView","oddView","groupView","listenSetupView","listenView","readSetupView","readView","flSetupView","frSetupView","voiceView","featView","ftCatView","ftView","timeView","tmView","sdView","auView","convView","cvView","mnSetupView","mlSetupView","mrSetupView","mptView","glView","crView","scView","mxView","rmView"];
+const PAGES = ["themeView","numView","dateMenuView","wkView","grpView","adjMenuView","adjView","twView","matchView","msSetupView","msView","asView","homeView","practiceView","classView","groupSetupView","oddView","groupView","listenSetupView","listenView","readSetupView","readView","flSetupView","frSetupView","voiceView","featView","ftCatView","ftView","timeView","tmView","sdView","auView","convView","cvView","mnSetupView","mlSetupView","mrSetupView","mptView","glView","crView","scView","mxView","rmView"];
 function showPage(id){ PAGES.forEach(p => $(p).classList.toggle("hidden", p !== id)); }
 THEMES.forEach(t => {
   const b = document.createElement("button");
@@ -4123,6 +4165,123 @@ function calMake(){
     it.push({ q: `${md}星期幾？`, a: "星期＿＿", vis: "cal", hl: md, sys: `${md}是${dWk(dt)}`, key: ["星期幾","禮拜幾","週幾"] }); });
   CONV.calqa.items = it;
 }
+</script>
+<script>
+// ===================== 數字與數量・數字練習 =====================
+// 上方分頁 1-10…41-50；順序：兩排各五個數字，從頭數到尾；隨機：出現一個數字，請病人說出來
+const NM_TABS = [1, 11, 21, 31, 41];
+const nm = { tab: 0, mode: store.get("nmMode", "seq"), vi: 0, cur: null, rec: null, listening: false, token: 0, timers: [] };
+const NM_Z = "零一二三四五六七八九";
+const nmZh = n => n < 10 ? NM_Z[n] : n === 10 ? "十" : n < 20 ? "十" + NM_Z[n % 10] : NM_Z[Math.floor(n / 10)] + "十" + (n % 10 ? NM_Z[n % 10] : "");
+const nmForms = n => { const f = [String(n), nmZh(n)]; if(n === 2) f.push("兩"); if(n >= 11 && n <= 19) f.push("一" + nmZh(n)); return f; };
+const nmNums = () => Array.from({ length: 10 }, (_, i) => NM_TABS[nm.tab] + i);
+// 照順序比對：聽到的話裡依序找每個數字（阿拉伯數字或國字都可以），回傳依序對到幾個
+function nmSeqCount(raw, nums){
+  let pos = 0, c = 0;
+  for(const n of nums){
+    let best = -1, len = 0;
+    nmForms(n).forEach(f => { const i = raw.indexOf(f, pos); if(i >= 0 && (best < 0 || i < best)){ best = i; len = f.length; } });
+    if(best < 0) break; pos = best + len; c++;
+  }
+  return c;
+}
+// 隨機：把聽到的話拆成一個個數字
+function nmTokens(raw){
+  return (raw.match(/\d+|[一二兩三四五六七八九]?十[一二三四五六七八九]?|[零〇一二兩三四五六七八九]/g) || []).map(w => {
+    if(/^\d+$/.test(w)) return +w;
+    const d = c => c === "兩" ? 2 : c === "〇" ? 0 : NM_Z.indexOf(c);
+    if(!w.includes("十")) return d(w);
+    const [a, b] = w.split("十"); return (a ? d(a) : 1) * 10 + (b ? d(b) : 0);
+  });
+}
+function nmSay(cls, html){ $("nmFeedback").className = "feedback " + cls; $("nmFeedback").innerHTML = html; }
+function nmClearTimers(){ nm.timers.forEach(clearTimeout); nm.timers = []; }
+function nmStop(){ nm.token++; nmClearTimers(); nmStopListening(); speechSynthesis.cancel(); }
+function nmCells(){ return [...$("nmGrid").querySelectorAll(".nmCell")]; }
+function nmMark(n){ nmCells().forEach(c => c.classList.toggle("on", +c.dataset.n === n)); }
+function nmRender(){
+  $("numView").classList.toggle("rnd", nm.mode === "rnd");
+  $("nmMode").querySelectorAll("span").forEach(sp => sp.classList.toggle("on", sp.dataset.m === nm.mode));
+  $("nmTabs").innerHTML = NM_TABS.map((a, i) => `<button data-i="${i}" class="${i === nm.tab ? "on" : ""}">${a}-${a + 9}</button>`).join("");
+  $("nmTabs").querySelectorAll("button").forEach(b => b.onclick = () => { nmStop(); nm.tab = +b.dataset.i; nm.vi = 0; nm.cur = null; nmRender(); });
+  if(nm.mode === "rnd"){
+    if(nm.cur === null || !nmNums().includes(nm.cur)) nmPick();
+    $("nmGrid").className = "nmGrid one";
+    $("nmGrid").innerHTML = `<div class="nmCell" data-n="${nm.cur}">${nm.cur}</div>`;
+  } else {
+    $("nmGrid").className = "nmGrid";
+    $("nmGrid").innerHTML = nmNums().map(n => `<div class="nmCell" data-n="${n}">${n}</div>`).join("");
+  }
+  nmCells().forEach(c => c.onclick = () => { nmStop(); nmMark(+c.dataset.n); speak(c.dataset.n); });
+  nmSay("", "");
+}
+function nmPick(){ const ns = nmNums().filter(n => n !== nm.cur); nm.cur = ns[Math.floor(Math.random() * ns.length)]; }
+function nmStart(){ unlockSpeech(); nmStop(); nm.vi = 0; nm.cur = null; showPage("numView"); nmRender(); }
+$("nmMode").onclick = () => { nmStop(); nm.mode = nm.mode === "seq" ? "rnd" : "seq"; store.set("nmMode", nm.mode); nm.vi = 0; nm.cur = null; nmRender(); };
+$("nmNext").onclick = () => { nmStop(); nmPick(); nmRender(); };
+$("nmHome").onclick = () => { nmStop(); backHome(); };
+// 整句朗讀：從第一個唸到最後一個，唸到哪個數字，那個數字就跳一下
+$("nmReadAll").onclick = () => {
+  nmStop(); nmSay("", ""); nmCells().forEach(c => c.classList.remove("ok"));
+  const t = nm.token, ns = nmNums(), v = zhVoice();
+  const next = i => {
+    if(t !== nm.token) return;
+    if(i >= ns.length){ nmMark(null); return; }
+    nmMark(ns[i]);
+    const u = new SpeechSynthesisUtterance(String(ns[i])); u.lang = "zh-TW"; u.rate = 0.8; if(v) u.voice = v;
+    let done = false; const go = () => { if(done) return; done = true; nm.timers.push(setTimeout(() => next(i + 1), 250)); };
+    u.onend = go; u.onerror = go; nm.timers.push(setTimeout(go, 2500));   // 保險：有些裝置不會觸發 onend
+    speechSynthesis.speak(u);
+  };
+  next(0);
+};
+// 語音提示：順序模式按一次唸一個數字；隨機模式唸出畫面上的數字
+$("nmVoice").onclick = () => {
+  nmStop(); nmSay("", "");
+  if(nm.mode === "rnd"){ nmMark(nm.cur); speak(String(nm.cur)); return; }
+  const ns = nmNums(), n = ns[nm.vi % ns.length]; nm.vi++;
+  nmMark(n); speak(String(n));
+};
+// 麥克風
+function nmSetListening(on){ nm.listening = on; $("nmMic").classList.toggle("listening", on); $("nmMicLabel").textContent = on ? "聽你說…" : "按我說"; }
+function nmStopListening(){ if(nm.rec){ nm.rec.onresult = nm.rec.onerror = nm.rec.onend = null; try{ nm.rec.abort(); }catch(e){} nm.rec = null; } nmSetListening(false); }
+$("nmMic").onclick = () => {
+  if(!SR){ nmSay("retry", "這台裝置不支援語音辨識"); return; }
+  if(STANDALONE){ nmSay("retry", "主畫面模式無法使用麥克風<span class=\"heard\">請改用 Safari 打開</span>"); return; }
+  if(nm.listening){ nm.rec && nm.rec.stop(); return; }
+  nmStop(); nmSay("", "");
+  const seq = nm.mode === "seq", ns = seq ? nmNums() : [nm.cur], t = nm.token;
+  nmCells().forEach(c => c.classList.remove("ok", "on"));
+  const rec = nm.rec = new SR(); rec.lang = "zh-TW"; rec.interimResults = seq; rec.maxAlternatives = 5; rec.continuous = seq;
+  let heard = "", best = 0, done = false;
+  const finish = ok => {
+    if(done) return; done = true; nmClearTimers(); nmMark(null);
+    const h = `<span class="heard">聽到：${heard}</span>`;
+    if(ok){ nmCells().forEach(c => c.classList.add("ok")); nmSay("ok", "答對了！" + h); chime(); }
+    else if(!heard) nmSay("retry", "沒有聽到聲音，請再按一次");
+    else nmSay("retry", (seq && best ? `數到 ${ns[best - 1]}，` : "") + "再試一次" + h);
+  };
+  rec.onresult = e => {
+    if(seq){
+      heard = clean([...e.results].map(r => r[0].transcript).join(""));
+      best = nmSeqCount(heard, ns);
+      nmCells().forEach((c, i) => c.classList.toggle("ok", i < best));
+      if(best === ns.length){ finish(true); nmStopListening(); }
+    } else {
+      const alts = [...e.results[0]].map(x => clean(x.transcript)); heard = alts[0] || "";
+      finish(alts.some(a => nmTokens(a).includes(nm.cur)));
+    }
+  };
+  rec.onerror = e => { if(e.error === "not-allowed"){ done = true; nmClearTimers(); nmMark(null); nmSay("retry", "請允許使用麥克風"); } };
+  rec.onend = () => { nmSetListening(false); nm.rec = null; finish(seq && best === ns.length); };
+  try{ rec.start(); nmSetListening(true); }catch(e){ nmSay("retry", "無法啟動麥克風"); return; }
+  if(seq){
+    // 數字一個一個跳動變大變色，帶著病人從頭數到尾
+    ns.forEach((n, i) => nm.timers.push(setTimeout(() => { if(t === nm.token && !done) nmMark(n); }, 600 + i * 1100)));
+    nm.timers.push(setTimeout(() => { if(t === nm.token && !done) nmMark(null); }, 600 + ns.length * 1100));
+    nm.timers.push(setTimeout(() => { if(t === nm.token && nm.rec) nm.rec.stop(); }, 600 + ns.length * 1100 + 3500));
+  }
+};
 </script>
 </body>
 </html>
