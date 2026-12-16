@@ -543,9 +543,13 @@
   #numView{height:100dvh;display:grid;gap:14px;
     padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
     grid-template-columns:1fr auto;grid-template-rows:auto auto 1fr auto;grid-template-areas:"top top" "tabs tabs" "pic nav" "tools nav"}
-  .nmTabs{grid-area:tabs;display:flex;gap:10px;justify-content:center}
-  .nmTabs button{flex:1;max-width:170px;height:60px;font-size:24px;font-weight:700;border:3px solid var(--line);border-radius:16px;background:#fff;color:var(--soft)}
-  .nmTabs button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  .nmTabs{grid-area:tabs;display:flex;gap:6px;padding:0 24px;margin-bottom:-14px;align-items:flex-end;position:relative;z-index:1}   /* 像瀏覽器的分頁，貼在白色卡片上 */
+  .nmTabs button{flex:1;max-width:190px;height:54px;font-size:24px;font-weight:700;border:0;border-radius:18px 18px 0 0;background:#ECE8E1;color:var(--soft);box-shadow:none;transition:background .2s,color .2s,height .2s}
+  .nmTabs button:hover{background:#F3F0EA}
+  .nmTabs button.on{background:var(--card);color:var(--accent);height:62px;position:relative}
+  .nmTabs button.on::before,.nmTabs button.on::after{content:"";position:absolute;bottom:0;width:18px;height:18px;background:radial-gradient(circle at var(--cx) 0,transparent 17.5px,var(--card) 18px)}
+  .nmTabs button.on::before{left:-18px;--cx:0} .nmTabs button.on::after{right:-18px;--cx:100%}
+  #numView .pic{border-top-left-radius:24px}
   .nmGrid{display:grid;grid-template-columns:repeat(5,1fr);gap:22px;width:100%;max-width:900px}
   .nmCell{border:4px solid var(--line);border-radius:22px;background:#fff;text-align:center;font-size:84px;font-weight:700;line-height:1.5;cursor:pointer;transition:transform .25s,background .25s,color .25s,border-color .25s}
   .nmCell.on{transform:scale(1.22);background:#FFF1D2;border-color:#E0A83A;color:#C2553F;position:relative;z-index:2}
@@ -808,7 +812,6 @@
   </div>
   <div class="tools">
     <button class="tool" id="nmReadAll"><svg viewBox="0 0 24 24"><path d="M4 6h10M4 10h10M4 14h6"/><path d="M15 13l3-2v8l-3-2h-2v-4z"/><path d="M20.5 12.5a3 3 0 010 3"/></svg>整句朗讀</button>
-    <button class="tool" id="nmVoice"><svg viewBox="0 0 24 24"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 010 7"/><path d="M18.5 5.5a9 9 0 010 13"/></svg>語音提示</button>
     <button class="mic" id="nmMic"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0"/><path d="M12 18v3"/></svg><span id="nmMicLabel">按我說</span></button>
   </div>
 </div>
@@ -4228,19 +4231,12 @@ $("nmReadAll").onclick = () => {
     if(t !== nm.token) return;
     if(i >= ns.length){ nmMark(null); return; }
     nmMark(ns[i]);
-    const u = new SpeechSynthesisUtterance(String(ns[i])); u.lang = "zh-TW"; u.rate = 0.8; if(v) u.voice = v;
-    let done = false; const go = () => { if(done) return; done = true; nm.timers.push(setTimeout(() => next(i + 1), 250)); };
-    u.onend = go; u.onerror = go; nm.timers.push(setTimeout(go, 2500));   // 保險：有些裝置不會觸發 onend
+    const u = new SpeechSynthesisUtterance(String(ns[i])); u.lang = "zh-TW"; u.rate = 0.6; if(v) u.voice = v;
+    let done = false; const go = () => { if(done) return; done = true; nm.timers.push(setTimeout(() => next(i + 1), 1000)); };
+    u.onend = go; u.onerror = go; nm.timers.push(setTimeout(go, 3500));   // 保險：有些裝置不會觸發 onend
     speechSynthesis.speak(u);
   };
   next(0);
-};
-// 語音提示：順序模式按一次唸一個數字；隨機模式唸出畫面上的數字
-$("nmVoice").onclick = () => {
-  nmStop(); nmSay("", "");
-  if(nm.mode === "rnd"){ nmMark(nm.cur); speak(String(nm.cur)); return; }
-  const ns = nmNums(), n = ns[nm.vi % ns.length]; nm.vi++;
-  nmMark(n); speak(String(n));
 };
 // 麥克風
 function nmSetListening(on){ nm.listening = on; $("nmMic").classList.toggle("listening", on); $("nmMicLabel").textContent = on ? "聽你說…" : "按我說"; }
@@ -4277,9 +4273,9 @@ $("nmMic").onclick = () => {
   try{ rec.start(); nmSetListening(true); }catch(e){ nmSay("retry", "無法啟動麥克風"); return; }
   if(seq){
     // 數字一個一個跳動變大變色，帶著病人從頭數到尾
-    ns.forEach((n, i) => nm.timers.push(setTimeout(() => { if(t === nm.token && !done) nmMark(n); }, 600 + i * 1100)));
-    nm.timers.push(setTimeout(() => { if(t === nm.token && !done) nmMark(null); }, 600 + ns.length * 1100));
-    nm.timers.push(setTimeout(() => { if(t === nm.token && nm.rec) nm.rec.stop(); }, 600 + ns.length * 1100 + 3500));
+    ns.forEach((n, i) => nm.timers.push(setTimeout(() => { if(t === nm.token && !done) nmMark(n); }, 800 + i * 2000)));
+    nm.timers.push(setTimeout(() => { if(t === nm.token && !done) nmMark(null); }, 800 + ns.length * 2000));
+    nm.timers.push(setTimeout(() => { if(t === nm.token && nm.rec) nm.rec.stop(); }, 800 + ns.length * 2000 + 3500));
   }
 };
 </script>
