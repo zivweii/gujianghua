@@ -4178,15 +4178,25 @@ const NM_Z = "零一二三四五六七八九";
 const nmZh = n => n < 10 ? NM_Z[n] : n === 10 ? "十" : n < 20 ? "十" + NM_Z[n % 10] : NM_Z[Math.floor(n / 10)] + "十" + (n % 10 ? NM_Z[n % 10] : "");
 const nmForms = n => { const f = [String(n), nmZh(n)]; if(n === 2) f.push("兩"); if(n >= 11 && n <= 19) f.push("一" + nmZh(n)); return f; };
 const nmNums = () => Array.from({ length: 10 }, (_, i) => NM_TABS[nm.tab] + i);
-// 照順序比對：聽到的話裡依序找每個數字（阿拉伯數字或國字都可以），回傳依序對到幾個
-function nmSeqCount(raw, nums){
-  let pos = 0, c = 0;
-  for(const n of nums){
+// 語音辨識常把數字聽成同音字（四→是、九→酒…），這些也算
+const NM_SOUND = { "一":"衣依伊醫壹揖", "二":"兒而爾耳餌貳", "三":"山散傘參叁衫", "四":"是事寺似死肆思", "五":"舞午武吳無屋伍物",
+  "六":"溜留劉陸柳", "七":"期妻其騎起氣漆琪", "八":"吧巴爸拔把疤捌", "九":"酒久救就舅玖韭", "十":"時石實食拾是師" };
+function nmSoundForms(n){
+  let out = [""];
+  for(const c of nmZh(n)){ const alt = c + (NM_SOUND[c] || "") + (c === "二" && n < 10 ? "兩" : ""); out = out.flatMap(o => [...alt].map(a => o + a)); }
+  return out;
+}
+const NM_FORM_CACHE = {};
+const nmAllForms = n => NM_FORM_CACHE[n] || (NM_FORM_CACHE[n] = [...new Set([...nmForms(n), ...nmSoundForms(n)])]);
+// 照順序比對：依序找每個數字；某個數字沒聽到就跳過，繼續找下一個。回傳聽到的是第幾個
+function nmSeqHits(raw, nums){
+  let pos = 0; const hits = [];
+  nums.forEach((n, k) => {
     let best = -1, len = 0;
-    nmForms(n).forEach(f => { const i = raw.indexOf(f, pos); if(i >= 0 && (best < 0 || i < best)){ best = i; len = f.length; } });
-    if(best < 0) break; pos = best + len; c++;
-  }
-  return c;
+    nmAllForms(n).forEach(f => { const i = raw.indexOf(f, pos); if(i >= 0 && (best < 0 || i < best || (i === best && f.length > len))){ best = i; len = f.length; } });
+    if(best >= 0){ pos = best + len; hits.push(k); }
+  });
+  return hits;
 }
 // 隨機：把聽到的話拆成一個個數字
 function nmTokens(raw){
@@ -4244,38 +4254,48 @@ function nmStopListening(){ if(nm.rec){ nm.rec.onresult = nm.rec.onerror = nm.re
 $("nmMic").onclick = () => {
   if(!SR){ nmSay("retry", "這台裝置不支援語音辨識"); return; }
   if(STANDALONE){ nmSay("retry", "主畫面模式無法使用麥克風<span class=\"heard\">請改用 Safari 打開</span>"); return; }
-  if(nm.listening){ nm.rec && nm.rec.stop(); return; }
+  if(nm.listening){ nm.stopAt = 0; nm.rec && nm.rec.stop(); return; }   // 再按一次＝結束
   nmStop(); nmSay("", "");
-  const seq = nm.mode === "seq", ns = seq ? nmNums() : [nm.cur], t = nm.token;
+  const seq = nm.mode === "seq", ns = seq ? nmNums() : [nm.cur], t = nm.token, STEP = 2000, LEAD = 800;
   nmCells().forEach(c => c.classList.remove("ok", "on"));
-  const rec = nm.rec = new SR(); rec.lang = "zh-TW"; rec.interimResults = seq; rec.maxAlternatives = 5; rec.continuous = seq;
-  let heard = "", best = 0, done = false;
-  const finish = ok => {
-    if(done) return; done = true; nmClearTimers(); nmMark(null);
+  let acc = "", heard = "", hits = [], done = false;
+  nm.stopAt = Date.now() + (seq ? LEAD + ns.length * STEP + 4000 : 8000);
+  const finish = () => {
+    if(done) return; done = true; nmClearTimers(); nmMark(null); nmStopListening();
     const h = `<span class="heard">聽到：${heard}</span>`;
-    if(ok){ nmCells().forEach(c => c.classList.add("ok")); nmSay("ok", "答對了！" + h); chime(); }
-    else if(!heard) nmSay("retry", "沒有聽到聲音，請再按一次");
-    else nmSay("retry", (seq && best ? `數到 ${ns[best - 1]}，` : "") + "再試一次" + h);
+    if(!heard){ nmSay("retry", "沒有聽到聲音，請再按一次"); return; }
+    if(!seq){ if(hits.length){ nmCells().forEach(c => c.classList.add("ok")); nmSay("ok", "答對了！" + h); chime(); } else nmSay("retry", "再試一次" + h); return; }
+    if(hits.length === ns.length){ nmSay("ok", "答對了！" + h); chime(); }
+    else if(hits.length >= ns.length - 3) nmSay("ok", `很棒！唸出 ${hits.length} 個` + h);   // 綠色是聽到的，白色的是沒聽清楚的
+    else nmSay("retry", "再試一次" + h);
   };
-  rec.onresult = e => {
-    if(seq){
-      heard = clean([...e.results].map(r => r[0].transcript).join(""));
-      best = nmSeqCount(heard, ns);
-      nmCells().forEach((c, i) => c.classList.toggle("ok", i < best));
-      if(best === ns.length){ finish(true); nmStopListening(); }
-    } else {
-      const alts = [...e.results[0]].map(x => clean(x.transcript)); heard = alts[0] || "";
-      finish(alts.some(a => nmTokens(a).includes(nm.cur)));
-    }
+  const check = () => {
+    if(seq){ hits = nmSeqHits(heard, ns); nmCells().forEach((c, i) => c.classList.toggle("ok", hits.includes(i))); if(hits.length === ns.length) finish(); }
+    else { const alts = heard.split("|"); hits = alts.some(a => nmTokens(a).includes(nm.cur) || nmAllForms(nm.cur).some(f => a === f)) ? [0] : []; heard = alts[0]; if(hits.length) finish(); }
   };
-  rec.onerror = e => { if(e.error === "not-allowed"){ done = true; nmClearTimers(); nmMark(null); nmSay("retry", "請允許使用麥克風"); } };
-  rec.onend = () => { nmSetListening(false); nm.rec = null; finish(seq && best === ns.length); };
-  try{ rec.start(); nmSetListening(true); }catch(e){ nmSay("retry", "無法啟動麥克風"); return; }
+  const listen = () => {
+    const rec = nm.rec = new SR(); rec.lang = "zh-TW"; rec.interimResults = true; rec.maxAlternatives = 5; rec.continuous = true;
+    rec.onresult = e => {
+      if(done) return;
+      if(seq) heard = acc + clean([...e.results].map(r => r[0].transcript).join(""));
+      else heard = [...e.results[e.results.length - 1]].map(x => clean(x.transcript)).join("|");
+      check();
+    };
+    rec.onerror = e => { if(e.error === "not-allowed"){ done = true; nmClearTimers(); nmMark(null); nmStopListening(); nmSay("retry", "請允許使用麥克風"); } };
+    rec.onend = () => {
+      if(done || t !== nm.token) return;
+      if(seq) acc = heard;
+      if(Date.now() < nm.stopAt){ try{ listen(); return; }catch(e){} }   // 還在時間內：自動再聽
+      finish();
+    };
+    rec.start();
+  };
+  try{ listen(); nmSetListening(true); }catch(e){ nmSay("retry", "無法啟動麥克風"); return; }
+  nm.timers.push(setTimeout(() => { if(t === nm.token && !done){ nm.stopAt = 0; nm.rec ? nm.rec.stop() : finish(); } }, nm.stopAt - Date.now()));
   if(seq){
     // 數字一個一個跳動變大變色，帶著病人從頭數到尾
-    ns.forEach((n, i) => nm.timers.push(setTimeout(() => { if(t === nm.token && !done) nmMark(n); }, 800 + i * 2000)));
-    nm.timers.push(setTimeout(() => { if(t === nm.token && !done) nmMark(null); }, 800 + ns.length * 2000));
-    nm.timers.push(setTimeout(() => { if(t === nm.token && nm.rec) nm.rec.stop(); }, 800 + ns.length * 2000 + 3500));
+    ns.forEach((n, i) => nm.timers.push(setTimeout(() => { if(t === nm.token && !done) nmMark(n); }, LEAD + i * STEP)));
+    nm.timers.push(setTimeout(() => { if(t === nm.token && !done) nmMark(null); }, LEAD + ns.length * STEP));
   }
 };
 </script>
