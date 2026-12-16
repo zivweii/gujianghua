@@ -4258,7 +4258,7 @@ $("nmMic").onclick = () => {
   nmStop(); nmSay("", "");
   const seq = nm.mode === "seq", ns = seq ? nmNums() : [nm.cur], t = nm.token, STEP = 2000, LEAD = 800;
   nmCells().forEach(c => c.classList.remove("ok", "on"));
-  let acc = "", heard = "", hits = [], done = false;
+  let acc = "", heard = "", hits = [], done = false; const got = new Set();   // got：這次已經唸對的數字，變綠後就不會再變回白色
   nm.stopAt = Date.now() + (seq ? LEAD + ns.length * STEP + 4000 : 8000);
   const finish = () => {
     if(done) return; done = true; nmClearTimers(); nmMark(null); nmStopListening();
@@ -4270,7 +4270,7 @@ $("nmMic").onclick = () => {
     else nmSay("retry", "再試一次" + h);
   };
   const check = () => {
-    if(seq){ hits = nmSeqHits(heard, ns); nmCells().forEach((c, i) => c.classList.toggle("ok", hits.includes(i))); if(hits.length === ns.length) finish(); }
+    if(seq){ nmSeqHits(heard, ns).forEach(k => got.add(k)); hits = [...got]; nmCells().forEach((c, i) => c.classList.toggle("ok", hits.includes(i))); if(hits.length === ns.length) finish(); }
     else { const alts = heard.split("|"); hits = alts.some(a => nmTokens(a).includes(nm.cur) || nmAllForms(nm.cur).some(f => a === f)) ? [0] : []; heard = alts[0]; if(hits.length) finish(); }
   };
   const listen = () => {
