@@ -29,6 +29,12 @@
   .homeTop{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 4px 20px}
   .brand{display:flex;align-items:center;gap:12px;font-size:30px;font-weight:700}
   .brand img{width:48px;height:48px;border-radius:12px}
+  #themeView .homeTop{justify-content:flex-start;flex-wrap:wrap;gap:16px}
+  .micTest{flex-direction:row;gap:8px;height:52px;padding:0 18px;border-radius:26px;font-size:19px;font-weight:600;color:var(--accent);border:3px solid var(--accent);background:#fff}
+  .micTest svg{width:24px;height:24px}
+  .micTest.listening{background:#C2553F;border-color:#C2553F;color:#fff;animation:pulse 1.2s infinite}
+  .micTestMsg{font-size:19px;font-weight:600;color:var(--soft)}
+  .micTestMsg.ok{color:var(--ok)} .micTestMsg.retry{color:var(--retry)}
   .order{flex-direction:row;padding:10px 16px;font-size:17px;border-radius:14px;color:var(--soft)}
   .order b{color:var(--accent);font-weight:600}
   .warn{background:#FFF3E3;color:#8A5A1E;border-radius:16px;padding:14px 18px;margin:0 4px 18px;font-size:17px;line-height:1.6}
@@ -558,6 +564,31 @@
   .nmGrid.one .nmCell{font-size:220px;line-height:1.35}
   #numView.rnd #nmReadAll{display:none}
   #numView:not(.rnd) #nmNext{display:none}
+  /* 九九乘法 */
+  #muView{height:100dvh;display:grid;gap:14px;
+    padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
+    grid-template-columns:1fr auto;grid-template-rows:auto auto 1fr auto;grid-template-areas:"top top" "tabs tabs" "pic nav" "tools nav"}
+  #muView .pic{padding:10px 16px}
+  .muList{display:grid;grid-template-columns:repeat(5,auto);justify-content:center;align-content:center;row-gap:0;height:100%;min-height:0;width:100%}
+  .muRow{display:contents;cursor:pointer}
+  .muRow span{font-size:var(--muF,32px);font-weight:700;line-height:1.2;padding:0 14px;text-align:center;border-top:3px solid transparent;border-bottom:3px solid transparent;transition:background .25s,color .25s}
+  .muRow span:first-child{border-left:3px solid transparent;border-radius:14px 0 0 14px} .muRow span:last-child{border-right:3px solid transparent;border-radius:0 14px 14px 0;min-width:2.2em}
+  .muRow .op{color:var(--soft);padding:0 6px}
+  .muRow.on span{background:#FFF1D2;color:#C2553F;border-color:#E0A83A;animation:muJump .9s ease-in-out infinite}
+  .muRow.on .op{color:#C2553F}
+  .muRow.ok span{background:#EEF6F2;color:var(--ok)}
+  @keyframes muJump{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+  .muList.one{display:flex;align-items:center;justify-content:center}
+  .muBig{font-size:120px;font-weight:700;letter-spacing:4px;cursor:pointer;white-space:nowrap}
+  .muBig .op{color:var(--soft)} .muBig .ans{display:inline-block;min-width:1.2em;text-align:center;color:var(--accent)}
+  .muBig.ok .ans{color:var(--ok)}
+  #muView.rnd #muReadAll{display:none}
+  #muView:not(.rnd) #muNext{display:none}
+  @media (max-width:700px) and (orientation:portrait){
+    #muView{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto 1fr auto;grid-template-areas:"top" "tabs" "nav" "pic" "tools";gap:10px}
+    #muView .nav{flex-direction:row} #muView .nav button{flex:1;width:auto;height:56px;flex-direction:row;font-size:16px}
+    #muTabs{padding:0 6px} #muTabs button{font-size:18px} .muBig{font-size:56px}
+  }
   @media (max-width:700px) and (orientation:portrait){
     #numView{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto 1fr auto;grid-template-areas:"top" "tabs" "nav" "pic" "tools";gap:10px}
     #numView .nav{flex-direction:row} #numView .nav button{flex:1;width:auto;height:56px;flex-direction:row;font-size:16px}
@@ -607,6 +638,8 @@
 <div id="themeView" class="page">
   <div class="homeTop">
     <div class="brand"><img src="icon-180.png" alt="">顧講話</div>
+    <button class="micTest" id="micTest"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0"/><path d="M12 18v3"/></svg><span id="micTestLabel">麥克風測試</span></button>
+    <div class="micTestMsg" id="micTestMsg"></div>
   </div>
   <div class="warn hidden" id="warn">目前是「主畫面模式」，蘋果系統在這個模式下不允許使用麥克風。<br>請改用 Safari 打開：https://zivweii.github.io/gujianghua/網站檔案/</div>
   <div class="themes" id="themes"></div>
@@ -794,6 +827,26 @@
     <button class="tool" id="wkVoice"><svg viewBox="0 0 24 24"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 010 7"/><path d="M18.5 5.5a9 9 0 010 13"/></svg>語音提示</button>
     <button class="mic" id="wkMic"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0"/><path d="M12 18v3"/></svg><span id="wkMicLabel">按我說</span></button>
     <button class="tool" id="wkText"><svg viewBox="0 0 24 24"><path d="M4 6h16"/><path d="M12 6v13"/><path d="M8 19h8"/></svg>文字提示</button>
+  </div>
+</div>
+
+<!-- 數字與數量・九九乘法 -->
+<div id="muView" class="hidden">
+  <div class="top"><span>數字與數量・九九乘法</span>
+    <div class="gTopR"><button class="levelBtn" id="muMode"><span data-m="seq">順序</span><span data-m="rnd">隨機</span></button></div></div>
+  <div class="nmTabs" id="muTabs"></div>
+  <div class="pic">
+    <div class="muList" id="muList"></div>
+    <div class="feedback" id="muFeedback"></div>
+  </div>
+  <div class="nav">
+    <button id="muNext"><svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>下一題</button>
+    <button id="muHome"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>回到選單</button>
+  </div>
+  <div class="tools">
+    <button class="tool" id="muReadAll"><svg viewBox="0 0 24 24"><path d="M4 6h10M4 10h10M4 14h6"/><path d="M15 13l3-2v8l-3-2h-2v-4z"/><path d="M20.5 12.5a3 3 0 010 3"/></svg>整句朗讀</button>
+    <button class="tool" id="muVoice"><svg viewBox="0 0 24 24"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 010 7"/><path d="M18.5 5.5a9 9 0 010 13"/></svg>語音提示</button>
+    <button class="mic" id="muMic"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0"/><path d="M12 18v3"/></svg><span id="muMicLabel">按我說</span></button>
   </div>
 </div>
 
@@ -1298,7 +1351,8 @@ const THEMES = [
   { id: "adj", name: "形容詞練習", group: [
     { id: "adjname", name: "形容詞命名", start: b => adjMenu(b) } ] },
   { id: "numG", name: "數字與數量", group: [
-    { id: "numcount", name: "數字練習", start: () => nmStart() } ] },
+    { id: "numcount", name: "數字練習", start: () => nmStart() },
+    { id: "mul99", name: "九九乘法", start: () => muStart() } ] },
   { id: "time", name: "時間練習", page: "timeView" },
   { id: "conv", name: "對話練習", page: "convView" },
   { id: "voice", name: "聲音練習", page: "voiceView" },
@@ -1306,7 +1360,7 @@ const THEMES = [
     { id: "twmap", name: "台灣縣市練習", start: b => twStart(b) } ] },
 ];
 let theme = null;
-const PAGES = ["themeView","numView","dateMenuView","wkView","grpView","adjMenuView","adjView","twView","matchView","msSetupView","msView","asView","homeView","practiceView","classView","groupSetupView","oddView","groupView","listenSetupView","listenView","readSetupView","readView","flSetupView","frSetupView","voiceView","featView","ftCatView","ftView","timeView","tmView","sdView","auView","convView","cvView","mnSetupView","mlSetupView","mrSetupView","mptView","glView","crView","scView","mxView","rmView"];
+const PAGES = ["themeView","numView","muView","dateMenuView","wkView","grpView","adjMenuView","adjView","twView","matchView","msSetupView","msView","asView","homeView","practiceView","classView","groupSetupView","oddView","groupView","listenSetupView","listenView","readSetupView","readView","flSetupView","frSetupView","voiceView","featView","ftCatView","ftView","timeView","tmView","sdView","auView","convView","cvView","mnSetupView","mlSetupView","mrSetupView","mptView","glView","crView","scView","mxView","rmView"];
 function showPage(id){ PAGES.forEach(p => $(p).classList.toggle("hidden", p !== id)); }
 THEMES.forEach(t => {
   const b = document.createElement("button");
@@ -4305,6 +4359,155 @@ $("nmMic").onclick = () => {
   };
   nmMark(ns[k]);
   try{ listen(); }catch(e){ nmSay("retry", "無法啟動麥克風"); }
+};
+</script>
+<script>
+// ===================== 首頁・麥克風測試（治療前先暖機，確認收得到聲音） =====================
+(() => {
+  let rec = null;
+  const msg = (cls, t) => { $("micTestMsg").className = "micTestMsg " + cls; $("micTestMsg").textContent = t; };
+  const setOn = on => { $("micTest").classList.toggle("listening", on); $("micTestLabel").textContent = on ? "請說一句話…" : "麥克風測試"; };
+  $("micTest").onclick = () => {
+    if(!SR){ msg("retry", "這台裝置不支援語音辨識"); return; }
+    if(STANDALONE){ msg("retry", "主畫面模式無法使用麥克風，請改用 Safari 打開"); return; }
+    if(rec){ try{ rec.stop(); }catch(e){} return; }
+    speechSynthesis.cancel();
+    let tries = 0;
+    const go = () => {
+      tries++;
+      let heard = "", denied = false;
+      const r = rec = new SR(); r.lang = "zh-TW"; r.interimResults = false; r.maxAlternatives = 1; r.continuous = false;
+      r.onresult = e => { heard = clean(e.results[0][0].transcript); };
+      r.onerror = e => { if(e.error === "not-allowed" || e.error === "service-not-allowed") denied = true; };
+      r.onend = () => {
+        if(rec !== r) return;
+        rec = null;
+        if(heard){ setOn(false); msg("ok", `✓ 麥克風正常，聽到：${heard}`); return; }
+        if(denied){ setOn(false); msg("retry", "請允許使用麥克風（Safari 網站設定 → 麥克風 → 允許）"); return; }
+        if(tries < 2){ msg("", "系統準備中，請再說一次…"); try{ go(); return; }catch(e){} }   // 第一次常常還沒準備好：自動再聽一次
+        setOn(false); msg("retry", "沒有聽到聲音，請稍等一下再按一次");
+      };
+      r.start();
+    };
+    msg("", "");
+    try{ go(); setOn(true); }catch(e){ rec = null; setOn(false); msg("retry", "無法啟動麥克風"); }
+  };
+})();
+</script>
+<script>
+// ===================== 數字與數量・九九乘法 =====================
+// 上方分頁 2～9；順序：一排由上而下「2 × 1 = 2」…；隨機：出現「2 × 4 = ?」，病人說出答案
+const mu = { tab: 2, mode: store.get("muMode", "seq"), vi: 0, k: 0, cur: null, vstep: 0, rec: null, listening: false, token: 0, timers: [], tapCur: null };
+const muRows = () => Array.from({ length: 9 }, (_, i) => ({ a: mu.tab, b: i + 1, c: mu.tab * (i + 1) }));
+const muSpeech = r => `${nmZh(r.a)}乘${nmZh(r.b)}等於${nmZh(r.c)}`;
+function muSay(cls, html){ $("muFeedback").className = "feedback " + cls; $("muFeedback").innerHTML = html; }
+function muSetListening(on){ mu.listening = on; $("muMic").classList.toggle("listening", on); $("muMicLabel").textContent = on ? "聽你說…" : "按我說"; }
+function muStopListening(){ if(mu.rec){ mu.rec.onresult = mu.rec.onerror = mu.rec.onend = null; try{ mu.rec.abort(); }catch(e){} mu.rec = null; } muSetListening(false); }
+function muStop(){ mu.tapCur = null; mu.k = 0; mu.token++; mu.timers.forEach(clearTimeout); mu.timers = []; muStopListening(); speechSynthesis.cancel(); }
+const muRowEls = () => [...$("muList").querySelectorAll(".muRow")];
+function muMark(i){ muRowEls().forEach((r, j) => r.classList.toggle("on", j === i)); }
+function muPick(){ const bs = [1,2,3,4,5,6,7,8,9].filter(b => !mu.cur || b !== mu.cur.b); const b = bs[Math.floor(Math.random() * bs.length)]; mu.cur = { a: mu.tab, b, c: mu.tab * b }; mu.vstep = 0; }
+function muRender(){
+  $("muView").classList.toggle("rnd", mu.mode === "rnd");
+  $("muMode").querySelectorAll("span").forEach(sp => sp.classList.toggle("on", sp.dataset.m === mu.mode));
+  $("muTabs").innerHTML = [2,3,4,5,6,7,8,9].map(n => `<button data-n="${n}" class="${n === mu.tab ? "on" : ""}">${n}</button>`).join("");
+  $("muTabs").querySelectorAll("button").forEach(b => b.onclick = () => { muStop(); mu.tab = +b.dataset.n; mu.vi = 0; mu.cur = null; muRender(); });
+  if(mu.mode === "rnd"){
+    if(!mu.cur || mu.cur.a !== mu.tab) muPick();
+    const r = mu.cur;
+    $("muList").className = "muList one";
+    $("muList").innerHTML = `<div class="muBig" id="muBig">${r.a} <span class="op">×</span> ${r.b} <span class="op">=</span> <span class="ans">?</span></div>`;
+    $("muBig").onclick = () => { muStop(); speak(`${nmZh(r.a)}乘${nmZh(r.b)}等於多少`); };
+  } else {
+    $("muList").className = "muList";
+    $("muList").innerHTML = muRows().map(r => `<div class="muRow"><span>${r.a}</span><span class="op">×</span><span>${r.b}</span><span class="op">=</span><span>${r.c}</span></div>`).join("");
+    muRowEls().forEach((el, i) => el.onclick = () => { if(mu.tapCur && mu.tapCur(i)) return; muStop(); muMark(i); speak(muSpeech(muRows()[i])); });
+    muFit();
+  }
+  muSay("", "");
+}
+// 九排要全部放得下：依畫面高度算字的大小
+function muFit(){ const h = $("muList").clientHeight; if(h) $("muList").style.setProperty("--muF", Math.max(18, Math.min(46, Math.floor((h - 8) / 9 / 1.2 - 6))) + "px"); }
+addEventListener("resize", () => { if(!$("muView").classList.contains("hidden") && mu.mode === "seq") muFit(); });
+function muStart(){ unlockSpeech(); muStop(); mu.vi = 0; mu.cur = null; showPage("muView"); muRender(); }
+$("muMode").onclick = () => { muStop(); mu.mode = mu.mode === "seq" ? "rnd" : "seq"; store.set("muMode", mu.mode); mu.vi = 0; mu.cur = null; muRender(); };
+$("muNext").onclick = () => { muStop(); muPick(); muRender(); };
+$("muHome").onclick = () => { muStop(); backHome(); };
+// 整句朗讀：從頭唸到尾，唸到哪一排，那一排就跳動
+$("muReadAll").onclick = () => {
+  muStop(); muSay("", ""); muRowEls().forEach(r => r.classList.remove("ok"));
+  const t = mu.token, rows = muRows(), v = zhVoice();
+  const next = i => {
+    if(t !== mu.token) return;
+    if(i >= rows.length){ muMark(-1); return; }
+    muMark(i);
+    const u = new SpeechSynthesisUtterance(muSpeech(rows[i])); u.lang = "zh-TW"; u.rate = 0.6; if(v) u.voice = v;
+    let done = false; const go = () => { if(done) return; done = true; mu.timers.push(setTimeout(() => next(i + 1), 1000)); };
+    u.onend = go; u.onerror = go; mu.timers.push(setTimeout(go, 6000));
+    speechSynthesis.speak(u);
+  };
+  next(0);
+};
+// 語音提示：順序＝按一次唸一排；隨機＝第一下唸「二乘四等於」，第二下唸完整算式
+$("muVoice").onclick = () => {
+  if(mu.listening) return;
+  const t = mu.token; speechSynthesis.cancel(); muSay("", "");
+  if(mu.mode === "rnd"){ const r = mu.cur; mu.vstep = Math.min(mu.vstep + 1, 2); speak(mu.vstep === 1 ? `${nmZh(r.a)}乘${nmZh(r.b)}等於` : muSpeech(r)); return; }
+  const rows = muRows(), i = mu.vi % rows.length; mu.vi++;
+  muMark(i); speak(muSpeech(rows[i]));
+};
+// 比對：順序＝要說出整個算式（依序聽到 a、b、c；「二乘四等於八」「二四得八」「2×4=8」都可以）；隨機＝說出答案
+const muFull = (txt, r) => nmSeqHits(txt, [r.a, r.b, r.c]).length === 3;
+const muAns = (txt, c) => nmTokens(txt).includes(c) || nmAllForms(c).includes(txt);
+// 麥克風：一排一排聽。目前這排跳動，說對了變綠再換下一排；收音中按跳動的那排＝治療師判斷算對
+$("muMic").onclick = () => {
+  if(!SR){ muSay("retry", "這台裝置不支援語音辨識"); return; }
+  if(STANDALONE){ muSay("retry", "主畫面模式無法使用麥克風<span class=\"heard\">請改用 Safari 打開</span>"); return; }
+  if(mu.listening){ const k = mu.k; muStop(); mu.k = k; muSay("", "已暫停，再按麥克風從這裡繼續"); return; }
+  const seq = mu.mode === "seq", rows = seq ? muRows() : [mu.cur];
+  let k = seq ? (mu.k || 0) : 0; if(k >= rows.length) k = 0;
+  muStop(); muSay("", "");
+  const t = mu.token; let quiet = 0;
+  if(seq && k === 0) muRowEls().forEach(r => r.classList.remove("ok", "on"));
+  const finish = () => {
+    mu.tapCur = null; muStopListening(); muMark(-1); mu.k = 0;
+    if(seq){ muRowEls().forEach(r => r.classList.add("ok")); muSay("ok", "完成了！"); }
+    else { $("muBig").classList.add("ok"); $("muBig").querySelector(".ans").textContent = mu.cur.c; muSay("ok", "答對了！"); }
+    chime();
+  };
+  const advance = () => {
+    if(seq){ const el = muRowEls()[k]; el && el.classList.add("ok"); }
+    k++; mu.k = k; quiet = 0;
+    if(k >= rows.length){ finish(); return false; }
+    muMark(k); return true;
+  };
+  mu.tapCur = i => { if(t !== mu.token || i !== k) return false; if(advance()){ muStopListening(); listen(); } return true; };
+  const listen = () => {
+    if(t !== mu.token) return;
+    const rec = mu.rec = new SR(); rec.lang = "zh-TW"; rec.interimResults = true; rec.maxAlternatives = 5; rec.continuous = false;
+    let hit = false, heard = "";
+    rec.onresult = e => {
+      if(t !== mu.token || hit) return;
+      const last = e.results[e.results.length - 1], alts = [...last].map(x => clean(x.transcript)).filter(Boolean);
+      if(!alts.length) return;
+      heard = alts[0]; quiet = 0;
+      const r = rows[k];
+      if(alts.some(a => seq ? muFull(a, r) : muAns(a, r.c))){
+        hit = true; muSay("ok", `<span class="heard">聽到：${heard}</span>`);
+        if(advance()) try{ rec.abort(); }catch(e){}
+      } else if(last.isFinal) muSay("retry", `再試一次<span class="heard">聽到：${heard}</span>`);
+    };
+    rec.onerror = e => { if(e.error === "not-allowed"){ muStop(); muSay("retry", "請允許使用麥克風"); } };
+    rec.onend = () => {
+      if(t !== mu.token || mu.rec !== rec || k >= rows.length) return;
+      if(!hit && !heard) quiet++;
+      if(quiet >= 4){ const kk = k; muStop(); mu.k = kk; muSay("retry", "沒有聽到聲音，請再按麥克風"); return; }
+      try{ listen(); }catch(e){ const kk = k; muStop(); mu.k = kk; muSay("retry", "請再按麥克風"); }
+    };
+    rec.start(); muSetListening(true);
+  };
+  if(seq) muMark(k);
+  try{ listen(); }catch(e){ muSay("retry", "無法啟動麥克風"); }
 };
 </script>
 </body>
