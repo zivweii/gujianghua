@@ -567,8 +567,9 @@
   /* 九九乘法 */
   #muView{height:100dvh;display:grid;gap:14px;
     padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
-    grid-template-columns:1fr auto;grid-template-rows:auto auto 1fr auto;grid-template-areas:"top top" "tabs tabs" "pic nav" "tools nav"}
+    grid-template-columns:1fr auto;grid-template-rows:auto auto 1fr auto;grid-template-areas:"top top" "tabs ." "pic nav" "tools nav"}
   #muView .pic{padding:10px 16px}
+  #muTabs{padding:0 20px;gap:5px} #muTabs button{flex:1 1 0;max-width:none;min-width:0;height:48px;font-size:22px} #muTabs button.on{height:56px}   /* 分頁小一點，寬度對齊下面的白框 */
   .muList{display:grid;grid-template-columns:repeat(5,auto);justify-content:center;align-content:center;row-gap:0;height:100%;min-height:0;width:100%}
   .muRow{display:contents;cursor:pointer}
   .muRow span{font-size:var(--muF,32px);font-weight:700;line-height:1.2;padding:0 14px;text-align:center;border-top:3px solid transparent;border-bottom:3px solid transparent;transition:background .25s,color .25s}
