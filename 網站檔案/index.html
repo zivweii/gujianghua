@@ -608,7 +608,7 @@
   .svOpts button{flex-direction:row;gap:0;width:250px;height:118px;font-size:44px;font-weight:700;border:4px solid var(--line);border-radius:22px;background:#fff;color:var(--ink)}
   .svOpts button.on{background:var(--accent);border-color:var(--accent);color:#fff}
   .svOpts button.ok{background:#EEF6F2;border-color:var(--ok);color:var(--ok)}
-  #svPhoto{flex:1;min-width:0;height:100%;object-fit:contain}
+  #svPhoto{flex:1;min-width:0;height:100%;object-fit:contain;cursor:pointer}
   .sqRow{flex:1;min-height:0;width:100%;display:flex;align-items:center;gap:14px}
   .sqRow.hidden,.svRow.hidden{display:none}
   #cpRow{justify-content:center;gap:28px} #cpRow img{flex:0 1 auto;width:auto;max-width:80%}   /* 完成句：「我」貼近照片 */
@@ -4644,7 +4644,8 @@ $("svBtns").querySelectorAll("[data-sv]").forEach(b => b.onclick = async () => {
   b.dataset.name = b.dataset.name || b.textContent; b.textContent = "載入中…"; b.disabled = true;
   try{ await loadCategory("verb"); }catch(e){ alert("載入失敗，請檢查網路後再試一次"); return; }
   finally{ b.textContent = b.dataset.name; b.disabled = false; }
-  sv.mode = b.dataset.sv; $("svName").textContent = "動詞句型・" + b.dataset.name;
+  sv.mode = b.dataset.sv; $("svVoice").classList.add("hidden");   // 動詞句型三個練習都是按圖片就唸動詞，不用語音提示按鈕
+  $("svName").textContent = "動詞句型・" + b.dataset.name;
   $("sqRow").classList.toggle("hidden", sv.mode !== "seq"); $("cpRow").classList.toggle("hidden", sv.mode !== "cp"); $("svRow").classList.toggle("hidden", sv.mode !== "want");
   svNewRound(); showPage("svView"); svShow();
 });
@@ -4689,6 +4690,7 @@ function cpJudge(t, it){
   const coreOk = vs.some(v => t.includes(v));
   return { coreOk, me: /(我|窩|握)/.test(t), le: /(了|啦|囉|喇)/.test(t) };
 }
+$("svPhoto").onclick = () => { const it = svIt(); if(it && sv.mode === "want") speak(it.name); };
 $("cpImg").onclick = () => { const it = svIt(); if(it && it.sent) speak(it.verb); };
 $("sqA").onclick = () => { const it = svIt(); if(it && it.a) speak(it.a.name); };
 $("sqB").onclick = () => { const it = svIt(); if(it && it.b) speak(it.b.name); };
