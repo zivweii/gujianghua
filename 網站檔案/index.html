@@ -564,7 +564,7 @@
   .nmGrid.one .nmCell{font-size:220px;line-height:1.35}
   #numView.rnd #nmReadAll{display:none}
   #numView:not(.rnd) #nmNext{display:none}
-  /* 句子練習・動詞句子 */
+  /* 句子練習・動詞句型 */
   #svBtns{grid-template-columns:repeat(3,1fr)} #svBtns .catBtn{color:var(--accent);font-size:30px;font-weight:700;height:110px;white-space:nowrap}
   @media (max-width:520px){ #svBtns{grid-template-columns:1fr} #svBtns .catBtn{font-size:26px;height:84px} }
   #svView{height:100dvh;display:grid;gap:16px;
@@ -576,6 +576,11 @@
   .svOpts button.on{background:var(--accent);border-color:var(--accent);color:#fff}
   .svOpts button.ok{background:#EEF6F2;border-color:var(--ok);color:var(--ok)}
   #svPhoto{flex:1;min-width:0;height:100%;object-fit:contain}
+  .sqRow{flex:1;min-height:0;width:100%;display:flex;align-items:center;gap:14px}
+  .sqRow.hidden,.svRow.hidden{display:none}
+  .sqLab{flex:none;font-size:64px;font-weight:700;color:var(--accent);padding:0 6px}
+  .sqRow img{flex:1;min-width:0;height:100%;object-fit:contain;cursor:pointer}
+  @media (max-width:700px) and (orientation:portrait){ .sqLab{font-size:34px} }
   #svHint .blank{color:var(--accent)} #svHint .ok{color:var(--ok)}
   #svDone{position:absolute;inset:0;z-index:5;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;border-radius:24px}
   #svDone.hidden{display:none}
@@ -719,18 +724,19 @@
 </div>
 
 <!-- 配對練習 -->
-<!-- 句子練習・動詞句子 -->
+<!-- 句子練習・動詞句型 -->
 <div id="svMenuView" class="menuPage hidden">
   <div class="homeTop"><div class="catHead">
     <button class="back" id="svMenuBack"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>句子練習</button>
-    <h1>動詞句子</h1></div></div>
+    <h1>動詞句型</h1></div></div>
   <div class="secTitle">選一個練習</div>
-  <div class="catBtns" id="svBtns"><button class="catBtn" data-sv="want">想和不想</button></div>
+  <div class="catBtns" id="svBtns"><button class="catBtn" data-sv="want">想和不想</button><button class="catBtn" data-sv="seq">先…再…</button></div>
 </div>
 <div id="svView" class="hidden">
-  <div class="top"><span id="svName">動詞句子・想和不想</span><span id="svProgress"></span></div>
+  <div class="top"><span id="svName">動詞句型・想和不想</span><span id="svProgress"></span></div>
   <div class="pic">
-    <div class="svRow">
+    <div class="sqRow hidden" id="sqRow"><div class="sqLab">先</div><img id="sqA" alt=""><div class="sqLab">再</div><img id="sqB" alt=""></div>
+    <div class="svRow" id="svRow">
       <div class="svOpts" id="svOpts"><button data-o="want">我想</button><button data-o="not">我不想</button></div>
       <img id="svPhoto" alt="">
     </div>
@@ -1403,7 +1409,7 @@ const THEMES = [
   { id: "feat", name: "特徵練習", page: "featView" },
   { id: "match", name: "配對練習", page: "matchView" },
   { id: "sentG", name: "句子練習", group: [
-    { id: "verbsent", name: "動詞句子", start: () => svMenu() } ] },
+    { id: "verbsent", name: "動詞句型", start: () => svMenu() } ] },
   { id: "adj", name: "形容詞練習", group: [
     { id: "adjname", name: "形容詞命名", start: b => adjMenu(b) } ] },
   { id: "numG", name: "數字與數量", group: [
@@ -4567,9 +4573,9 @@ $("muMic").onclick = () => {
 };
 </script>
 <script>
-// ===================== 句子練習・動詞句子（想和不想） =====================
+// ===================== 句子練習・動詞句型（想和不想） =====================
 // 中間是動詞照片，左邊「我想／我不想」。病人選一個並說出「我想＋動詞」或「我不想＋動詞」
-const SV_EXCLUDE = ["哭", "笑", "跳", "游泳", "騎腳踏車", "吹", "掛", "敲"];   // 不放的動詞（情緒類、不適合「我想／我不想」的）
+const SV_EXCLUDE = ["哭", "笑", "跳", "游泳", "騎腳踏車", "吹", "掛", "敲", "切"];   // 不放的動詞（情緒類、不適合「我想／我不想」的）
 const SV_RENAME = { "吃": "吃飯", "喝": "喝水" };   // 句子裡的說法：我想吃飯、我想喝水
 const sv = { items: [], pos: 0, sel: null, vstep: 0, tstep: 0, done: false, veil: false, rec: null, listening: false };
 const SV_OPT = { want: "我想", not: "我不想" };
@@ -4581,9 +4587,35 @@ $("svBtns").querySelectorAll("[data-sv]").forEach(b => b.onclick = async () => {
   b.dataset.name = b.dataset.name || b.textContent; b.textContent = "載入中…"; b.disabled = true;
   try{ await loadCategory("verb"); }catch(e){ alert("載入失敗，請檢查網路後再試一次"); return; }
   finally{ b.textContent = b.dataset.name; b.disabled = false; }
+  sv.mode = b.dataset.sv; $("svName").textContent = "動詞句型・" + b.dataset.name;
+  $("sqRow").classList.toggle("hidden", sv.mode !== "seq"); $("svRow").classList.toggle("hidden", sv.mode === "seq");
   svNewRound(); showPage("svView"); svShow();
 });
-function svNewRound(){ sv.items = shuffled(window.CAT.verb.filter(it => it.img && !SV_EXCLUDE.includes(it.name)).map(it => SV_RENAME[it.name] ? { ...it, name: SV_RENAME[it.name] } : it)); sv.pos = 0; }
+// ----- 先…再…：兩個動詞照片，說出「先A再B」 -----
+const SQ_RENAME = { ...SV_RENAME, "切": "切菜" };
+const SQ_PAIRS = [["洗手","吃飯"],["洗手","擦手"],["洗臉","擦臉"],["刷牙","漱口"],["起床","刷牙"],["起床","洗臉"],["起床","穿衣服"],
+  ["脫衣服","洗澡"],["洗澡","穿衣服"],["洗頭","洗澡"],["切菜","煮飯"],["煮飯","吃飯"],["坐下","吃飯"],["吃飯","刷牙"],["刷牙","睡覺"],
+  ["洗澡","睡覺"],["掃地","拖地"],["掃地","丟垃圾"],["穿衣服","綁鞋帶"],["綁鞋帶","走路"],["綁鞋帶","跑步"],["跑步","喝水"],
+  ["坐下","看電視"],["看書","寫字"],["刮鬍子","洗臉"],["唱歌","跳舞"],["走路","爬樓梯"]];
+function sqItems(){
+  const by = {}; window.CAT.verb.forEach(it => { if(it.img){ const n = SQ_RENAME[it.name] || it.name; by[n] = { ...it, name: n }; } });
+  return SQ_PAIRS.filter(([a, b]) => by[a] && by[b]).map(([a, b]) => ({ a: by[a], b: by[b] }));
+}
+const sqSentence = it => `先${it.a.name}再${it.b.name}`;
+const sqBlank = (n, step) => step >= 2 ? n : step === 1 ? n[0] + "＿".repeat(n.length - 1) : "＿".repeat(n.length);
+// 找動詞在句子裡的位置（先找名稱，找不到再找可接受的說法）
+function sqFind(t, it, from){
+  let i = t.indexOf(it.name, from); if(i >= 0) return [i, it.name.length];
+  let best = [-1, 0]; (it.accept || []).forEach(w => { const j = t.indexOf(w, from); if(j >= 0 && (best[0] < 0 || j < best[0])) best = [j, w.length]; });
+  return best;
+}
+function sqJudge(t, it){
+  const [ia, la] = sqFind(t, it.a, 0), ib = ia >= 0 ? sqFind(t, it.b, ia + la)[0] : -1;
+  return { verbs: ia >= 0 && ib >= 0, words: /(先|仙|鮮|線)/.test(t) && /(再|在|載)/.test(t) };
+}
+$("sqA").onclick = () => { const it = svIt(); if(it && it.a) speak(it.a.name); };
+$("sqB").onclick = () => { const it = svIt(); if(it && it.b) speak(it.b.name); };
+function svNewRound(){ if(sv.mode === "seq"){ sv.items = shuffled(sqItems()); sv.pos = 0; return; } sv.items = shuffled(window.CAT.verb.filter(it => it.img && !SV_EXCLUDE.includes(it.name)).map(it => SV_RENAME[it.name] ? { ...it, name: SV_RENAME[it.name] } : it)); sv.pos = 0; }
 const svIt = () => sv.items[sv.pos];
 const svSentence = (it, o) => SV_OPT[o || "want"] + it.name;
 function svSay(cls, html){ $("svFeedback").className = "feedback " + cls; $("svFeedback").innerHTML = html; }
@@ -4591,6 +4623,10 @@ function svRenderOpts(){ $("svOpts").querySelectorAll("button").forEach(b => { b
 function svRenderHint(){
   const it = svIt(), h = $("svHint");
   h.classList.toggle("veil", sv.done && sv.veil);
+  if(sv.mode === "seq"){
+    h.innerHTML = sv.done ? `<span class="ok">${sqSentence(it)}</span>` : `先<span class="blank">${sqBlank(it.a.name, sv.tstep)}</span>再<span class="blank">${sqBlank(it.b.name, sv.tstep)}</span>`;
+    return;
+  }
   if(sv.done){ h.innerHTML = `<span class="ok">${svSentence(it, sv.sel)}</span>`; return; }
   const pre = sv.sel ? SV_OPT[sv.sel] : "", n = it.name;
   const verb = sv.tstep >= 2 ? n : sv.tstep === 1 ? n[0] + "＿".repeat(n.length - 1) : "＿".repeat(n.length);
@@ -4600,7 +4636,8 @@ function svShow(){
   svStopListening(); speechSynthesis.cancel();
   const it = svIt();
   sv.sel = null; sv.vstep = 0; sv.tstep = 0; sv.done = false; sv.veil = false;
-  $("svPhoto").src = it.img; $("svDone").classList.add("hidden");
+  if(sv.mode === "seq"){ $("sqA").src = it.a.img; $("sqB").src = it.b.img; } else $("svPhoto").src = it.img;
+  $("svDone").classList.add("hidden");
   $("svProgress").textContent = `${sv.pos + 1} / ${sv.items.length}`;
   $("svPrev").disabled = sv.pos === 0; $("svNext").disabled = false;
   svRenderOpts(); svRenderHint(); svSay("", "");
@@ -4615,9 +4652,13 @@ $("svNext").onclick = () => { if(sv.pos < sv.items.length - 1){ sv.pos++; svShow
 $("svAgain").onclick = () => { svNewRound(); svShow(); };
 $("svHome").onclick = () => { svStopListening(); speechSynthesis.cancel(); showPage("svMenuView"); };
 // 整句朗讀：唸選好的句子；還沒選就唸「我想…，我不想…」
-$("svReadAll").onclick = () => { const it = svIt(); speak(sv.sel ? svSentence(it, sv.sel) : `${svSentence(it, "want")}，${svSentence(it, "not")}`); };
+$("svReadAll").onclick = () => { const it = svIt(); if(sv.mode === "seq"){ speak(sqSentence(it)); return; } speak(sv.sel ? svSentence(it, sv.sel) : `${svSentence(it, "want")}，${svSentence(it, "not")}`); };
 // 語音提示：只唸動詞（例如「騎腳踏車」），不唸整句
-$("svVoice").onclick = () => speak(svIt().name);
+$("svVoice").onclick = () => {
+  const it = svIt();
+  if(sv.mode === "seq"){ sv.vstep = sv.vstep % 2 + 1; speak(sv.vstep === 1 ? it.a.name : it.b.name); return; }   // 先…再…：第一下唸第一個動詞，第二下唸第二個
+  speak(it.name);
+};
 // 文字提示：第一下出現動詞第一個字，第二下出現完整動詞
 $("svText").onclick = () => { if(sv.done) return; sv.tstep = Math.min(sv.tstep + 1, 2); svRenderHint(); };
 // 麥克風：要說到「想」或「不想」，也要說到動詞（照片的名稱或可接受的說法）
@@ -4638,6 +4679,13 @@ $("svMic").onclick = () => {
   rec.onresult = e => {
     got = true;
     const alts = [...e.results[0]].map(x => clean(x.transcript)), heard = `<span class="heard">聽到：${alts[0] || ""}</span>`;
+    if(sv.mode === "seq"){
+      const js = alts.map(a => sqJudge(a, it));
+      if(js.some(j => j.verbs && j.words)){ sv.done = true; svRenderHint(); svSay("ok", "答對了！" + heard); chime(); }
+      else if(js.some(j => j.verbs)) svSay("retry", "要說「先…再…」喔" + heard);
+      else svSay("retry", "再試一次" + heard);
+      return;
+    }
     const js = alts.map(a => svJudge(a, it)), good = js.find(j => j.verbOk && j.o);
     if(good){ sv.sel = good.o; sv.done = true; svRenderOpts(); svRenderHint(); svSay("ok", "答對了！" + heard); chime(); }
     else if(js.some(j => j.verbOk)) svSay("retry", "要說「我想」或「我不想」喔" + heard);
