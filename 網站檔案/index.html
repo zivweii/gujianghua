@@ -4569,7 +4569,8 @@ $("muMic").onclick = () => {
 <script>
 // ===================== 句子練習・動詞句子（想和不想） =====================
 // 中間是動詞照片，左邊「我想／我不想」。病人選一個並說出「我想＋動詞」或「我不想＋動詞」
-const SV_EXCLUDE = ["哭", "笑"];   // 情緒類的動詞不放（不適合「我想／我不想」）
+const SV_EXCLUDE = ["哭", "笑", "跳", "游泳", "騎腳踏車", "吹", "掛", "敲"];   // 不放的動詞（情緒類、不適合「我想／我不想」的）
+const SV_RENAME = { "吃": "吃飯", "喝": "喝水" };   // 句子裡的說法：我想吃飯、我想喝水
 const sv = { items: [], pos: 0, sel: null, vstep: 0, tstep: 0, done: false, veil: false, rec: null, listening: false };
 const SV_OPT = { want: "我想", not: "我不想" };
 function svMenu(){ setBackLabelsSv(); showPage("svMenuView"); }
@@ -4582,7 +4583,7 @@ $("svBtns").querySelectorAll("[data-sv]").forEach(b => b.onclick = async () => {
   finally{ b.textContent = b.dataset.name; b.disabled = false; }
   svNewRound(); showPage("svView"); svShow();
 });
-function svNewRound(){ sv.items = shuffled(window.CAT.verb.filter(it => it.img && !SV_EXCLUDE.includes(it.name))); sv.pos = 0; }
+function svNewRound(){ sv.items = shuffled(window.CAT.verb.filter(it => it.img && !SV_EXCLUDE.includes(it.name)).map(it => SV_RENAME[it.name] ? { ...it, name: SV_RENAME[it.name] } : it)); sv.pos = 0; }
 const svIt = () => sv.items[sv.pos];
 const svSentence = (it, o) => SV_OPT[o || "want"] + it.name;
 function svSay(cls, html){ $("svFeedback").className = "feedback " + cls; $("svFeedback").innerHTML = html; }
