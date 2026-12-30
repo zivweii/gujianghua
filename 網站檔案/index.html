@@ -564,6 +564,38 @@
   .nmGrid.one .nmCell{font-size:220px;line-height:1.35}
   #numView.rnd #nmReadAll{display:none}
   #numView:not(.rnd) #nmNext{display:none}
+  /* 比大小練習 */
+  #cmpView{height:100dvh;display:grid;gap:16px;
+    padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
+    grid-template-columns:1fr auto;grid-template-rows:auto 1fr auto;grid-template-areas:"top top" "pic nav" "tools nav"}
+  #cmpScore{font-size:20px;font-weight:700;color:var(--ink)}
+  .cmpBoard{flex:1;min-height:0;width:100%;display:grid;grid-template-columns:1fr auto 1fr;align-items:stretch;gap:18px}
+  .cmpSide{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;border:4px solid var(--line);border-radius:24px;padding:12px;min-height:0;position:relative}
+  .cmpSide.you{border-color:#B07A4F;cursor:pointer}
+  .cmpSide.win{border-color:var(--ok);background:#EEF6F2}
+  .cmpWho{font-size:30px;font-weight:700;color:var(--soft)} .cmpSide.you .cmpWho{color:#B07A4F}
+  .cmpShow{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;width:100%}
+  .cmpNum{font-size:min(150px,22vh);font-weight:800;line-height:1}
+  .cmpShow svg{height:min(220px,32vh);width:auto}
+  .cmpCard{height:min(240px,34vh);aspect-ratio:5/7;border:3px solid #CFC9BE;border-radius:18px;background:#fff;position:relative;box-shadow:0 3px 8px rgba(0,0,0,.08);display:flex;align-items:center;justify-content:center}
+  .cmpCard .r{position:absolute;top:8px;left:12px;font-size:min(40px,6vh);font-weight:800;line-height:1;text-align:center}
+  .cmpCard .r small{display:block;font-size:.8em}
+  .cmpCard .c{font-size:min(100px,15vh);line-height:1;margin-top:26%}
+  .cmpCard.red{color:#C2553F} .cmpCard.blk{color:#2B2B2B}
+  .cmpRolling .cmpShow{opacity:.85}
+  .cmpTap{font-size:22px;font-weight:700;color:#fff;background:#B07A4F;border-radius:14px;padding:6px 16px;animation:pulse 1.2s infinite}
+  .cmpTap.hidden{display:none}
+  .cmpSign{align-self:center;font-size:90px;font-weight:800;color:var(--accent);min-width:70px;text-align:center}
+  .cmpResult{min-height:60px;font-size:40px;font-weight:700;text-align:center;margin-top:8px}
+  .cmpResult.win{color:var(--ok)} .cmpResult.lose{color:#C2553F} .cmpResult.tie{color:var(--soft)}
+  .cmpKind{gap:2px} .cmpKind .cmpIco{font-size:26px;font-weight:800;line-height:1.1}
+  .cmpKind.on{background:var(--accent);color:#fff}
+  .cmpAgain{height:84px;padding:0 48px;font-size:28px;font-weight:700;border-radius:42px;background:var(--accent);color:#fff}
+  @media (max-width:700px) and (orientation:portrait){
+    #cmpView{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto 1fr auto;grid-template-areas:"top" "nav" "pic" "tools";gap:12px}
+    #cmpView .nav{flex-direction:row} #cmpView .nav button{flex:1;width:auto;height:56px;flex-direction:row;font-size:16px}
+    .cmpSign{font-size:44px;min-width:30px} .cmpWho{font-size:20px} .cmpResult{font-size:26px}
+  }
   /* 句子練習・動詞句型 */
   #svBtns{grid-template-columns:repeat(3,1fr)} #svBtns .catBtn{color:var(--accent);font-size:30px;font-weight:700;height:110px;white-space:nowrap}
   @media (max-width:520px){ #svBtns{grid-template-columns:1fr} #svBtns .catBtn{font-size:26px;height:84px} }
@@ -910,6 +942,27 @@
     <button class="tool" id="muVoice"><svg viewBox="0 0 24 24"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 010 7"/><path d="M18.5 5.5a9 9 0 010 13"/></svg>語音提示</button>
     <button class="mic" id="muMic"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0"/><path d="M12 18v3"/></svg><span id="muMicLabel">按我說</span></button>
   </div>
+</div>
+
+<!-- 數字與數量・比大小練習 -->
+<div id="cmpView" class="hidden">
+  <div class="top"><span>數字與數量・比大小練習</span>
+    <div class="gTopR"><span id="cmpScore"></span><button class="levelBtn" id="cmpMode"><span data-m="big">比大</span><span data-m="small">比小</span></button></div></div>
+  <div class="pic">
+    <div class="cmpBoard">
+      <div class="cmpSide" id="cmpPc"><div class="cmpWho">電腦</div><div class="cmpShow" id="cmpPcShow"></div></div>
+      <div class="cmpSign" id="cmpSign"></div>
+      <div class="cmpSide you" id="cmpYou"><div class="cmpWho">你</div><div class="cmpShow" id="cmpYouShow"></div><div class="cmpTap" id="cmpTap">按一下停止</div></div>
+    </div>
+    <div class="cmpResult" id="cmpResult"></div>
+  </div>
+  <div class="nav">
+    <button class="cmpKind" data-k="num"><span class="cmpIco">12</span>數字</button>
+    <button class="cmpKind" data-k="dice"><span class="cmpIco">⚄</span>骰子</button>
+    <button class="cmpKind" data-k="card"><span class="cmpIco">♠</span>撲克牌</button>
+    <button id="cmpHome"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>回到選單</button>
+  </div>
+  <div class="tools"><button class="cmpAgain" id="cmpAgain">再玩一次</button></div>
 </div>
 
 <!-- 數字與數量・數字練習 -->
@@ -1416,7 +1469,8 @@ const THEMES = [
     { id: "adjname", name: "形容詞命名", start: b => adjMenu(b) } ] },
   { id: "numG", name: "數字與數量", group: [
     { id: "numcount", name: "數字練習", start: () => nmStart() },
-    { id: "mul99", name: "九九乘法", start: () => muStart() } ] },
+    { id: "mul99", name: "九九乘法", start: () => muStart() },
+    { id: "cmpgame", name: "比大小練習", start: () => cmpStart() } ] },
   { id: "time", name: "時間練習", page: "timeView" },
   { id: "conv", name: "對話練習", page: "convView" },
   { id: "voice", name: "聲音練習", page: "voiceView" },
@@ -1424,7 +1478,7 @@ const THEMES = [
     { id: "twmap", name: "台灣縣市練習", start: b => twStart(b) } ] },
 ];
 let theme = null;
-const PAGES = ["themeView","svMenuView","svView","numView","muView","dateMenuView","wkView","grpView","adjMenuView","adjView","twView","matchView","msSetupView","msView","asView","homeView","practiceView","classView","groupSetupView","oddView","groupView","listenSetupView","listenView","readSetupView","readView","flSetupView","frSetupView","voiceView","featView","ftCatView","ftView","timeView","tmView","sdView","auView","convView","cvView","mnSetupView","mlSetupView","mrSetupView","mptView","glView","crView","scView","mxView","rmView"];
+const PAGES = ["themeView","cmpView","svMenuView","svView","numView","muView","dateMenuView","wkView","grpView","adjMenuView","adjView","twView","matchView","msSetupView","msView","asView","homeView","practiceView","classView","groupSetupView","oddView","groupView","listenSetupView","listenView","readSetupView","readView","flSetupView","frSetupView","voiceView","featView","ftCatView","ftView","timeView","tmView","sdView","auView","convView","cvView","mnSetupView","mlSetupView","mrSetupView","mptView","glView","crView","scView","mxView","rmView"];
 function showPage(id){ PAGES.forEach(p => $(p).classList.toggle("hidden", p !== id)); }
 THEMES.forEach(t => {
   const b = document.createElement("button");
@@ -4733,6 +4787,74 @@ $("svMic").onclick = () => {
   rec.onend = () => { svSetListening(false); sv.rec = null; if(!got) svSay("retry", "沒有聽到聲音，請再按一次"); };
   try{ rec.start(); svSetListening(true); }catch(e){ svSay("retry", "無法啟動麥克風"); }
 };
+</script>
+<script>
+// ===================== 數字與數量・比大小練習 =====================
+// 左邊電腦、右邊病人。電腦自動跳動後停止；病人的一直跳，病人按一下才停止。比大／比小（右上角）
+const cmp = { kind: "num", mode: store.get("cmpMode", "big"), pc: null, you: null, pcStop: false, youStop: false, timers: [], token: 0, win: 0, lose: 0 };
+const CMP_SUITS = [["♠","黑桃","blk"],["♥","紅心","red"],["♦","方塊","red"],["♣","梅花","blk"]];
+const CMP_RANK = r => r === 1 ? "A" : r === 11 ? "J" : r === 12 ? "Q" : r === 13 ? "K" : String(r);
+const CMP_PIPS = { 1:[[50,50]], 2:[[28,28],[72,72]], 3:[[26,26],[50,50],[74,74]], 4:[[28,28],[72,28],[28,72],[72,72]],
+  5:[[27,27],[73,27],[50,50],[27,73],[73,73]], 6:[[28,24],[72,24],[28,50],[72,50],[28,76],[72,76]] };
+function cmpRand(){
+  if(cmp.kind === "num") return { v: 1 + Math.floor(Math.random() * 100) };
+  if(cmp.kind === "dice") return { v: 1 + Math.floor(Math.random() * 6) };
+  return { v: 1 + Math.floor(Math.random() * 13), s: Math.floor(Math.random() * 4) };
+}
+function cmpHtml(x, spin){
+  if(!x) return "";
+  if(cmp.kind === "num") return `<div class="cmpNum">${x.v}</div>`;
+  if(cmp.kind === "dice") return `<svg viewBox="0 0 100 100" style="transform:rotate(${spin || 0}deg)"><rect x="4" y="4" width="92" height="92" rx="18" fill="#fff" stroke="#2B2B2B" stroke-width="4"/>${CMP_PIPS[x.v].map(([cx, cy]) => `<circle cx="${cx}" cy="${cy}" r="${x.v === 1 ? 11 : 8.5}" fill="${x.v === 1 ? "#C2553F" : "#2B2B2B"}"/>`).join("")}</svg>`;
+  const [sym, , col] = CMP_SUITS[x.s];
+  return `<div class="cmpCard ${col}"><div class="r">${CMP_RANK(x.v)}<small>${sym}</small></div><div class="c">${sym}</div></div>`;
+}
+const cmpName = x => cmp.kind === "card" ? CMP_SUITS[x.s][1] + CMP_RANK(x.v) : String(x.v);
+function cmpClear(){ cmp.token++; cmp.timers.forEach(clearInterval); cmp.timers.forEach(clearTimeout); cmp.timers = []; speechSynthesis.cancel(); }
+function cmpRender(){
+  $("cmpMode").querySelectorAll("span").forEach(sp => sp.classList.toggle("on", sp.dataset.m === cmp.mode));
+  document.querySelectorAll(".cmpKind").forEach(b => b.classList.toggle("on", b.dataset.k === cmp.kind));
+  $("cmpScore").textContent = cmp.win + cmp.lose ? `你 ${cmp.win}：${cmp.lose} 電腦` : "";
+}
+function cmpRound(){
+  cmpClear(); const t = cmp.token;
+  cmp.pcStop = cmp.youStop = false; cmp.pc = cmpRand(); cmp.you = cmpRand();
+  $("cmpSign").textContent = ""; $("cmpResult").textContent = ""; $("cmpResult").className = "cmpResult";
+  $("cmpPc").classList.remove("win"); $("cmpYou").classList.remove("win");
+  $("cmpTap").classList.remove("hidden"); $("cmpPc").classList.add("cmpRolling"); $("cmpYou").classList.add("cmpRolling");
+  const speed = cmp.kind === "num" ? 90 : cmp.kind === "dice" ? 130 : 160;
+  cmp.timers.push(setInterval(() => { if(t !== cmp.token) return;
+    if(!cmp.pcStop){ cmp.pc = cmpRand(); $("cmpPcShow").innerHTML = cmpHtml(cmp.pc, Math.random() * 30 - 15); }
+    if(!cmp.youStop){ cmp.you = cmpRand(); $("cmpYouShow").innerHTML = cmpHtml(cmp.you, Math.random() * 30 - 15); }
+  }, speed));
+  // 電腦 1.6～2.4 秒後自己停
+  cmp.timers.push(setTimeout(() => { if(t !== cmp.token) return; cmp.pcStop = true; $("cmpPc").classList.remove("cmpRolling"); $("cmpPcShow").innerHTML = cmpHtml(cmp.pc); cmpCheck(); }, 1600 + Math.random() * 800));
+  cmpRender();
+}
+function cmpYouStop(){
+  if(cmp.youStop || !cmp.you) return;
+  cmp.youStop = true; $("cmpYou").classList.remove("cmpRolling"); $("cmpTap").classList.add("hidden");
+  $("cmpYouShow").innerHTML = cmpHtml(cmp.you); cmpCheck();
+}
+function cmpCheck(){
+  if(!cmp.pcStop || !cmp.youStop) return;
+  cmp.timers.forEach(clearInterval); 
+  const a = cmp.pc.v, b = cmp.you.v, big = cmp.mode === "big";
+  $("cmpSign").textContent = b > a ? "<" : b < a ? ">" : "=";
+  let res, cls;
+  if(a === b){ res = "平手"; cls = "tie"; }
+  else if((b > a) === big){ res = "你贏了！"; cls = "win"; cmp.win++; $("cmpYou").classList.add("win"); chime(); }
+  else { res = "電腦贏了"; cls = "lose"; cmp.lose++; $("cmpPc").classList.add("win"); }
+  $("cmpResult").textContent = res; $("cmpResult").className = "cmpResult " + cls;
+  const word = a === b ? "一樣大" : (b > a ? "你比較大" : "電腦比較大");
+  speak(`電腦是${cmpName(cmp.pc)}，你是${cmpName(cmp.you)}，${word}，${res.replace("！", "")}`);
+  cmpRender();
+}
+function cmpStart(){ unlockSpeech(); cmp.win = cmp.lose = 0; showPage("cmpView"); cmpRound(); }
+$("cmpYou").onclick = () => cmpYouStop();
+$("cmpAgain").onclick = () => cmpRound();
+$("cmpHome").onclick = () => { cmpClear(); backHome(); };
+document.querySelectorAll(".cmpKind").forEach(b => b.onclick = () => { cmp.kind = b.dataset.k; cmpRound(); });
+$("cmpMode").onclick = () => { cmp.mode = cmp.mode === "big" ? "small" : "big"; store.set("cmpMode", cmp.mode); cmpRound(); };
 </script>
 </body>
 </html>
