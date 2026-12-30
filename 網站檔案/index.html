@@ -582,6 +582,7 @@
   .cmpCard .r small{display:block;font-size:.8em}
   .cmpCard .c{font-size:min(100px,15vh);line-height:1;margin-top:26%}
   .cmpCard.red{color:#C2553F} .cmpCard.blk{color:#2B2B2B}
+  .cmpShow svg.mj{height:min(250px,36vh)}
   .cmpRolling .cmpShow{opacity:.85}
   .cmpTap{font-size:22px;font-weight:700;color:#fff;background:#B07A4F;border-radius:14px;padding:6px 16px;animation:pulse 1.2s infinite}
   .cmpTap.hidden{display:none}
@@ -961,6 +962,7 @@
     <button class="cmpKind" data-k="num"><span class="cmpIco">12</span>數字</button>
     <button class="cmpKind" data-k="dice"><span class="cmpIco">⚄</span>骰子</button>
     <button class="cmpKind" data-k="card"><span class="cmpIco">♠</span>撲克牌</button>
+    <button class="cmpKind" data-k="mj"><span class="cmpIco">🀄</span>麻將</button>
     <button id="cmpHome"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>回到選單</button>
   </div>
   <div class="tools"><button class="cmpAgain" id="cmpAgain">再玩一次</button></div>
@@ -4802,16 +4804,49 @@ const CMP_PIPS = { 1:[[50,50]], 2:[[28,28],[72,72]], 3:[[26,26],[50,50],[74,74]]
 function cmpRand(){
   if(cmp.kind === "num") return { v: 1 + Math.floor(Math.random() * 100) };
   if(cmp.kind === "dice") return { v: 1 + Math.floor(Math.random() * 6) };
+  if(cmp.kind === "mj") return { v: 1 + Math.floor(Math.random() * 9) };
   return { v: 1 + Math.floor(Math.random() * 13), s: Math.floor(Math.random() * 4) };
+}
+// 麻將：一條～九條（自己畫的 SVG）
+const MJ_G = "#1E7A4F", MJ_R = "#C2553F";
+function mjStick(x, y, a, h, c){
+  return `<g transform="translate(${x} ${y}) rotate(${a})" stroke="${c}" fill="none" stroke-width="2.6" stroke-linecap="round"><rect x="-4.2" y="${-h / 2}" width="8.4" height="${h}" rx="4.2"/><line x1="-4.2" y1="0" x2="4.2" y2="0"/><line x1="0" y1="${-h / 2 + 3}" x2="0" y2="${-h / 2 + 6}"/><line x1="0" y1="${h / 2 - 6}" x2="0" y2="${h / 2 - 3}"/></g>`;
+}
+const MJ_LAYOUT = {
+  2: [[35,30],[35,66]],
+  3: [[35,30],[22,66],[48,66]],
+  4: [[22,30],[48,30],[22,66],[48,66]],
+  5: [[18,28],[52,28],[35,48,0,MJ_R],[18,68],[52,68]],
+  6: [[18,30],[35,30],[52,30],[18,66],[35,66],[52,66]],
+  7: [[35,21,0,MJ_R],[18,49],[35,49],[52,49],[18,76],[35,76],[52,76]],
+  8: [[12,30,-16],[27,30,16],[43,30,-16],[58,30,16],[12,67,16],[27,67,-16],[43,67,16],[58,67,-16]],
+  9: [[18,22],[35,22,0,MJ_R],[52,22],[18,48],[35,48,0,MJ_R],[52,48],[18,74],[35,74,0,MJ_R],[52,74]]
+};
+function mjSvg(v, spin){
+  let inner;
+  if(v === 1){   // 一條：簡單的小鳥
+    inner = `<g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6">
+      <path d="M22 58 C 20 44, 34 34, 44 40 C 52 45, 50 58, 40 62 C 32 65, 25 63, 22 58 Z" stroke="${MJ_G}"/>
+      <circle cx="47" cy="31" r="6" stroke="${MJ_G}"/><path d="M53 30 L60 32 L53 34" stroke="${MJ_R}" fill="${MJ_R}"/>
+      <circle cx="48" cy="30" r="1.2" fill="${MJ_G}" stroke="none"/>
+      <path d="M30 46 C 34 50, 38 51, 43 49" stroke="${MJ_R}"/>
+      <path d="M22 58 C 14 62, 12 70, 14 78 M24 61 C 20 68, 21 74, 25 80 M28 63 C 28 70, 31 75, 36 79" stroke="${MJ_G}"/>
+      <path d="M36 63 L34 72 M42 61 L42 71" stroke="${MJ_R}"/></g>`;
+  } else {
+    const h = v === 7 || v === 9 ? 20 : v === 8 ? 26 : 28;
+    inner = MJ_LAYOUT[v].map(([x, y, a, c]) => mjStick(x, y, a || 0, h, c || MJ_G)).join("");
+  }
+  return `<svg class="mj" viewBox="-4 -4 78 108" style="transform:rotate(${spin || 0}deg)"><rect x="0" y="4" width="70" height="96" rx="10" fill="#9DC9B0"/><rect x="0" y="0" width="70" height="96" rx="10" fill="#FBF9F2" stroke="#CFC9BE" stroke-width="2"/>${inner}</svg>`;
 }
 function cmpHtml(x, spin){
   if(!x) return "";
   if(cmp.kind === "num") return `<div class="cmpNum">${x.v}</div>`;
   if(cmp.kind === "dice") return `<svg viewBox="0 0 100 100" style="transform:rotate(${spin || 0}deg)"><rect x="4" y="4" width="92" height="92" rx="18" fill="#fff" stroke="#2B2B2B" stroke-width="4"/>${CMP_PIPS[x.v].map(([cx, cy]) => `<circle cx="${cx}" cy="${cy}" r="${x.v === 1 ? 11 : 8.5}" fill="${x.v === 1 ? "#C2553F" : "#2B2B2B"}"/>`).join("")}</svg>`;
+  if(cmp.kind === "mj") return mjSvg(x.v, spin);
   const [sym, , col] = CMP_SUITS[x.s];
   return `<div class="cmpCard ${col}"><div class="r">${CMP_RANK(x.v)}<small>${sym}</small></div><div class="c">${sym}</div></div>`;
 }
-const cmpName = x => cmp.kind === "card" ? CMP_SUITS[x.s][1] + CMP_RANK(x.v) : String(x.v);
+const cmpName = x => cmp.kind === "card" ? CMP_SUITS[x.s][1] + CMP_RANK(x.v) : cmp.kind === "mj" ? x.v + "條" : String(x.v);
 function cmpClear(){ cmp.token++; cmp.timers.forEach(clearInterval); cmp.timers.forEach(clearTimeout); cmp.timers = []; speechSynthesis.cancel(); }
 function cmpRender(){
   $("cmpMode").querySelectorAll("span").forEach(sp => sp.classList.toggle("on", sp.dataset.m === cmp.mode));
@@ -4824,7 +4859,7 @@ function cmpRound(){
   $("cmpSign").textContent = ""; $("cmpResult").textContent = ""; $("cmpResult").className = "cmpResult";
   $("cmpPc").classList.remove("win"); $("cmpYou").classList.remove("win");
   $("cmpTap").classList.remove("hidden"); $("cmpPc").classList.add("cmpRolling"); $("cmpYou").classList.add("cmpRolling");
-  const speed = cmp.kind === "num" ? 90 : cmp.kind === "dice" ? 130 : 160;
+  const speed = cmp.kind === "num" ? 90 : cmp.kind === "dice" ? 130 : 160;   // 麻將和撲克牌一樣速度
   cmp.timers.push(setInterval(() => { if(t !== cmp.token) return;
     if(!cmp.pcStop){ cmp.pc = cmpRand(); $("cmpPcShow").innerHTML = cmpHtml(cmp.pc, Math.random() * 30 - 15); }
     if(!cmp.youStop){ cmp.you = cmpRand(); $("cmpYouShow").innerHTML = cmpHtml(cmp.you, Math.random() * 30 - 15); }
