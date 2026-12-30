@@ -4848,8 +4848,7 @@ function cmpCheck(){
   else if((b > a) === big){ res = "你贏了！"; cls = "win"; cmp.win++; $("cmpYou").classList.add("win"); chime(); }
   else { res = "電腦贏了"; cls = "lose"; cmp.lose++; $("cmpPc").classList.add("win"); }
   $("cmpResult").textContent = res; $("cmpResult").className = "cmpResult " + cls;
-  const word = a === b ? "一樣大" : (b > a ? "你比較大" : "電腦比較大");
-  speak(`電腦是${cmpName(cmp.pc)}，你是${cmpName(cmp.you)}，${word}，${res.replace("！", "")}`);
+  // 不用語音唸出結果（12-31 使用者要求）
   cmpRender();
 }
 function cmpStart(){ unlockSpeech(); cmp.win = cmp.lose = 0; showPage("cmpView"); cmpRound(); }
