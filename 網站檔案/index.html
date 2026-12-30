@@ -4615,8 +4615,8 @@ $("svAgain").onclick = () => { svNewRound(); svShow(); };
 $("svHome").onclick = () => { svStopListening(); speechSynthesis.cancel(); showPage("svMenuView"); };
 // 整句朗讀：唸選好的句子；還沒選就唸「我想…，我不想…」
 $("svReadAll").onclick = () => { const it = svIt(); speak(sv.sel ? svSentence(it, sv.sel) : `${svSentence(it, "want")}，${svSentence(it, "not")}`); };
-// 語音提示：第一下唸「我想」（或「我不想」），第二下唸整句
-$("svVoice").onclick = () => { const it = svIt(), o = sv.sel || "want"; sv.vstep = Math.min(sv.vstep + 1, 2); speak(sv.vstep === 1 ? SV_OPT[o] : svSentence(it, o)); };
+// 語音提示：只唸動詞（例如「騎腳踏車」），不唸整句
+$("svVoice").onclick = () => speak(svIt().name);
 // 文字提示：第一下出現動詞第一個字，第二下出現完整動詞
 $("svText").onclick = () => { if(sv.done) return; sv.tstep = Math.min(sv.tstep + 1, 2); svRenderHint(); };
 // 麥克風：要說到「想」或「不想」，也要說到動詞（照片的名稱或可接受的說法）
