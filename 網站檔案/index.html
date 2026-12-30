@@ -1042,7 +1042,7 @@
     <button class="back" data-back><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>主題</button>
     <h1>聲音練習</h1></div></div>
   <div class="secTitle">選一個練習</div>
-  <div class="catBtns" id="voiceBtns"><button class="catBtn" id="mptStart">最長發聲</button><button class="catBtn" id="glUpStart">滑音往上</button><button class="catBtn" id="glDownStart">滑音往下</button><button class="catBtn" id="mxStart">最大音量</button><button class="catBtn" id="crStart">音量漸強</button><button class="catBtn" id="scUpStart">音階往上</button><button class="catBtn" id="scDownStart">音階往下</button><button class="catBtn" id="rmStart">節奏練習</button><button class="catBtn" id="auStart">自動語</button></div>
+  <div class="catBtns" id="voiceBtns"><button class="catBtn" id="mptStart">最長發聲</button><button class="catBtn" id="glStart">滑音</button><button class="catBtn" id="mxStart">最大音量</button><button class="catBtn" id="crStart">音量漸強</button><button class="catBtn" id="scUpStart">音階往上</button><button class="catBtn" id="scDownStart">音階往下</button><button class="catBtn" id="rmStart">節奏練習</button><button class="catBtn" id="auStart">自動語</button></div>
 </div>
 <div id="rmView" class="hidden">
   <div class="top"><span>聲音練習・節奏練習</span><span></span></div>
@@ -1152,7 +1152,7 @@
   </div>
 </div>
 <div id="glView" class="hidden">
-  <div class="top"><span id="glName">聲音練習・滑音往上</span><span></span></div>
+  <div class="top"><span id="glName">聲音練習・滑音</span><div class="gTopR"><button class="levelBtn" id="glMode"><span data-d="up">往上</span><span data-d="down">往下</span><span data-d="both">合併</span></button></div></div>
   <div class="pic">
     <div class="glStage">
       <svg id="glSvg" viewBox="0 0 1000 500" preserveAspectRatio="xMidYMid meet">
@@ -2472,6 +2472,10 @@ const GL = { X0: 60, X1: 940, YT: 60, YB: 440, SPAN: 6, T: 5, MAX: 30, OK: 2 }; 
 let gl = { dir: "up", state: "idle", stream: null, ctx: null, raf: 0, start: 0, pts: [], ref: 0, refBuf: [], hist: [] };
 function glGuidePath(dir){
   const {X0, X1, YT, YB} = GL, m1 = X0 + (X1 - X0) * 0.38, m2 = X0 + (X1 - X0) * 0.62;
+  if(dir === "both"){   // 合併：先往上，到中間最高，再往下
+    const xm = (X0 + X1) / 2, a1 = X0 + (xm - X0) * 0.45, a2 = X0 + (xm - X0) * 0.7, b1 = xm + (X1 - xm) * 0.3, b2 = xm + (X1 - xm) * 0.55;
+    return `M${X0} ${YB} C ${a1} ${YB}, ${a2} ${YT}, ${xm} ${YT} C ${b1} ${YT}, ${b2} ${YB}, ${X1} ${YB}`;
+  }
   return dir === "up" ? `M${X0} ${YB} C ${m1} ${YB}, ${m2} ${YT}, ${X1} ${YT}` : `M${X0} ${YT} C ${m1} ${YT}, ${m2} ${YB}, ${X1} ${YB}`;
 }
 // 音高偵測（自相關法）：回傳 Hz，沒有清楚的音高就回傳 0
@@ -2498,8 +2502,8 @@ function glShowTime(sec, run){ $("glTime").innerHTML = sec.toFixed(1) + "<small>
 function glStatus(t, ok){ $("glStatus").textContent = t; $("glStatus").className = "glStatus" + (ok ? " ok" : ""); }
 function glDraw(){
   const {X0, X1, YT, YB, SPAN} = GL;
-  const T = Math.max(GL.T, gl.pts.length ? gl.pts[gl.pts.length - 1].t : 0);
-  const y0 = gl.dir === "up" ? YB : YT;   // 起點高度
+  const T = Math.max(gl.dir === "both" ? 8 : GL.T, gl.pts.length ? gl.pts[gl.pts.length - 1].t : 0);   // 合併比較長，先畫 8 秒寬
+  const y0 = gl.dir === "down" ? YT : YB;   // 起點高度（往上、合併從下面開始）
   const xy = gl.pts.map(p => [X0 + (p.t / T) * (X1 - X0), Math.max(YT - 30, Math.min(YB + 30, y0 - (p.st / SPAN) * (YB - YT)))]);
   $("glTrace").setAttribute("points", xy.map(p => p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" "));
   const last = xy[xy.length - 1];
@@ -2518,6 +2522,15 @@ function glFinish(sec){
   glShowTime(sec, false);
   const tail = gl.pts.slice(-Math.max(3, Math.floor(gl.pts.length * 0.2))).map(p => p.st).sort((a, b) => a - b);
   const endSt = tail.length ? tail[Math.floor(tail.length / 2)] : 0, moved = gl.dir === "up" ? endSt : -endSt;
+  if(gl.dir === "both"){
+    // 合併：最高點要比開始高 GL.OK 個半音，最後也要比最高點低 GL.OK 個半音
+    const sts = gl.pts.map(p => p.st), k = sts.length ? sts.indexOf(Math.max(...sts)) : -1, peak = k >= 0 ? sts[k] : 0;
+    const after = gl.pts.slice(k + 1).map(p => p.st).sort((a, b) => a - b), low = after.length ? after[Math.floor(after.length * 0.2)] : peak;
+    if(peak >= GL.OK && peak - Math.min(endSt, low) >= GL.OK){ glStatus("很棒！聲音先往上再往下", true); chime(); gl.done.both++; renderDone("glDone", gl.done.both); }
+    else if(peak < GL.OK) glStatus("再試一次，先讓聲音慢慢往上");
+    else glStatus("很好！往上之後，再讓聲音慢慢往下");
+    return;
+  }
   if(moved >= GL.OK){ glStatus(gl.dir === "up" ? "很棒！聲音有往上滑" : "很棒！聲音有往下滑", true); chime(); gl.done[gl.dir]++; renderDone("glDone", gl.done[gl.dir]); }
   else glStatus(gl.dir === "up" ? "再試一次，讓聲音慢慢往上" : "再試一次，讓聲音慢慢往下");
 }
@@ -2538,7 +2551,7 @@ async function glBegin(){
   const pct = v => Math.max(0, Math.min(100, (20 * Math.log10(Math.max(v, 1e-6)) + 60) / 50 * 100));
   const t0 = performance.now(), recent = []; let thr = 0.006, lv = 0, loudSince = 0, quietSince = 0;
   gl.state = "wait"; $("glMic").classList.add("listening"); $("glMicLabel").textContent = "按我停止";
-  glStatus(gl.dir === "up" ? "請發「ㄚ」，從低慢慢往上——" : "請發「ㄚ」，從高慢慢往下——");
+  glStatus(gl.dir === "up" ? "請發「ㄚ」，從低慢慢往上——" : gl.dir === "down" ? "請發「ㄚ」，從高慢慢往下——" : "請發「ㄚ」，先慢慢往上，再慢慢往下——");
   const loop = () => {
     if(gl.state === "idle") return;
     an.getFloatTimeDomainData(buf);
@@ -2555,7 +2568,7 @@ async function glBegin(){
     const L = $("glLevel"); L.querySelector("i").style.width = pct(lv) + "%"; L.querySelector("b").style.left = `calc(${pct(thr)}% - 1px)`; L.classList.toggle("on", lv > thr);
     const hz = lv > thr ? glPitch(buf, sr) : 0;
     if(gl.state === "wait"){
-      if(lv > thr && hz){ if(!loudSince) loudSince = now; if(now - loudSince > 120){ gl.state = "run"; gl.start = loudSince; quietSince = 0; glStatus(gl.dir === "up" ? "慢慢往上……" : "慢慢往下……"); } }
+      if(lv > thr && hz){ if(!loudSince) loudSince = now; if(now - loudSince > 120){ gl.state = "run"; gl.start = loudSince; quietSince = 0; glStatus(gl.dir === "up" ? "慢慢往上……" : gl.dir === "down" ? "慢慢往下……" : "先往上，再往下……"); } }
       else loudSince = 0;
       if(gl.state === "wait" && now - t0 > 20000){ glStatus("沒有聽到聲音，請再按一次麥克風"); glFinish(null); return; }
     }
@@ -2585,11 +2598,11 @@ function renderDone(id, count){
   const from = Math.max(1, count - 4);
   $(id).innerHTML = Array.from({length: Math.max(0, count - from + 1)}, (_, k) => `<li>${from + k}次</li>`).join("");
 }
-gl.done = { up: 0, down: 0 };
+gl.done = { up: 0, down: 0, both: 0 };
 function glOpen(dir){
-  gl.dir = dir;
-  $("glName").textContent = dir === "up" ? "聲音練習・滑音往上" : "聲音練習・滑音往下";
-  $("glGuideText").textContent = dir === "up" ? "發ㄚ慢慢往上滑" : "發ㄚ慢慢往下滑";
+  gl.dir = dir; store.set("glDir", dir);
+  $("glMode").querySelectorAll("span").forEach(sp => sp.classList.toggle("on", sp.dataset.d === dir));
+  $("glGuideText").textContent = dir === "up" ? "發ㄚ慢慢往上滑" : dir === "down" ? "發ㄚ慢慢往下滑" : "發ㄚ先往上滑，再往下滑";
   $("glGuide").setAttribute("d", glGuidePath(dir));
   glReset(false); showPage("glView");
 }
@@ -2600,8 +2613,9 @@ $("glMic").onclick = () => {
   if(gl.state === "run") glFinish((performance.now() - gl.start) / 1000);
   else { glFinish(null); glStatus("按下麥克風開始"); }
 };
-$("glUpStart").onclick = () => glOpen("up");
-$("glDownStart").onclick = () => glOpen("down");
+$("glStart").onclick = () => glOpen(store.get("glDir", "up"));
+// 右上角：往上／往下／合併（按哪一個就換哪一個）
+$("glMode").onclick = e => { const sp = e.target.closest("span[data-d]"); if(sp && sp.dataset.d !== gl.dir) glOpen(sp.dataset.d); };
 $("glReset").onclick = () => glReset(true);
 $("glHome").onclick = () => { if(gl.state !== "idle"){ glRelease(); gl.state = "idle"; } showPage("voiceView")   /* 回到聲音練習的選單 */; };
 </script>
