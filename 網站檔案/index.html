@@ -970,7 +970,7 @@
 
 <!-- 數字與數量・數字練習 -->
 <div id="numView" class="hidden">
-  <div class="top"><span>數字與數量・數字練習</span>
+  <div class="top"><span id="nmTitle">數字與數量・數字練習1~50</span>
     <div class="gTopR"><button class="levelBtn" id="nmMode"><span data-m="seq">順序</span><span data-m="rnd">隨機</span></button></div></div>
   <div class="nmTabs" id="nmTabs"></div>
   <div class="pic">
@@ -1042,7 +1042,7 @@
     <button class="back" data-back><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>主題</button>
     <h1>聲音練習</h1></div></div>
   <div class="secTitle">選一個練習</div>
-  <div class="catBtns" id="voiceBtns"><button class="catBtn" id="mptStart">最長發聲</button><button class="catBtn" id="glStart">滑音</button><button class="catBtn" id="mxStart">最大音量</button><button class="catBtn" id="crStart">音量漸強</button><button class="catBtn" id="scUpStart">音階往上</button><button class="catBtn" id="scDownStart">音階往下</button><button class="catBtn" id="rmStart">節奏練習</button><button class="catBtn" id="auStart">自動語</button></div>
+  <div class="catBtns" id="voiceBtns"><button class="catBtn" id="mptStart">最長發聲</button><button class="catBtn" id="glStart">滑音</button><button class="catBtn" id="mxStart">最大音量</button><button class="catBtn" id="crStart">音量漸強</button><button class="catBtn" id="scStart">音階</button><button class="catBtn" id="rmStart">節奏練習</button><button class="catBtn" id="auStart">自動語</button></div>
 </div>
 <div id="rmView" class="hidden">
   <div class="top"><span>聲音練習・節奏練習</span><span></span></div>
@@ -1098,7 +1098,7 @@
   </div>
 </div>
 <div id="scView" class="hidden">
-  <div class="top"><span id="scName">聲音練習・音階往上</span><span></span></div>
+  <div class="top"><span id="scName">聲音練習・音階</span><div class="gTopR"><button class="levelBtn" id="scMode"><span data-d="up">往上</span><span data-d="down">往下</span></button></div></div>
   <div class="pic">
     <div class="scGuide"><span id="scNote">Do</span><small id="scHint">持續 2 秒</small></div>
     <div class="scHold" id="scHold"><i></i></div>
@@ -1432,9 +1432,9 @@
   </div>
 </div>
 
-<script>const DATA_V = "95b099a1";</script>
-<script src="data/index.js?v=95b099a1"></script>
-<script src="data/func_index.js?v=95b099a1"></script>
+<script>const DATA_V = "059a1acb";</script>
+<script src="data/index.js?v=059a1acb"></script>
+<script src="data/func_index.js?v=059a1acb"></script>
 <script>
 const $ = id => document.getElementById(id);
 const store = {
@@ -1471,7 +1471,8 @@ const THEMES = [
   { id: "adj", name: "形容詞練習", group: [
     { id: "adjname", name: "形容詞命名", start: b => adjMenu(b) } ] },
   { id: "numG", name: "數字與數量", group: [
-    { id: "numcount", name: "數字練習", start: () => nmStart() },
+    { id: "numcount", name: "數字練習1~50", start: () => nmStart(1) },
+    { id: "numcount2", name: "數字練習51~100", start: () => nmStart(51) },
     { id: "mul99", name: "九九乘法", start: () => muStart() },
     { id: "cmpgame", name: "比大小練習", start: () => cmpStart() } ] },
   { id: "time", name: "時間練習", page: "timeView" },
@@ -3469,9 +3470,10 @@ function scReset(clear){
   $("scMicLabel").textContent = "按我開始";
   scStatus(sc.dir === "up" ? "按下麥克風，從 Do 開始，每個音持續 2 秒" : "按下麥克風，從 So 開始，每個音持續 2 秒");
 }
-function scOpen(dir){ sc.dir = dir; $("scName").textContent = "聲音練習・" + (dir === "up" ? "音階往上" : "音階往下"); showPage("scView"); scReset(); }
-$("scUpStart").onclick = () => scOpen("up");
-$("scDownStart").onclick = () => scOpen("down");
+function scOpen(dir){ sc.dir = dir; store.set("scDir", dir); $("scMode").querySelectorAll("span").forEach(sp => sp.classList.toggle("on", sp.dataset.d === dir)); showPage("scView"); scReset(); }
+$("scStart").onclick = () => scOpen(store.get("scDir", "up"));
+// 右上角：往上／往下
+$("scMode").onclick = e => { const sp = e.target.closest("span[data-d]"); if(sp && sp.dataset.d !== sc.dir) scOpen(sp.dataset.d); };
 $("scMic").onclick = () => { if(sc.state === "idle") scBegin(); else scFinish(); };
 $("scReset").onclick = () => scReset(true);
 $("scHome").onclick = () => { if(sc.state !== "idle"){ scRelease(); sc.state = "idle"; } showPage("voiceView"); };
@@ -4361,11 +4363,11 @@ function calMake(){
 <script>
 // ===================== 數字與數量・數字練習 =====================
 // 上方分頁 1-10…41-50；順序：兩排各五個數字，從頭數到尾；隨機：出現一個數字，請病人說出來
-const NM_TABS = [1, 11, 21, 31, 41];
+let NM_TABS = [1, 11, 21, 31, 41];   // 數字練習1~50；51~100 時換成 51、61…91
 const nm = { tab: 0, mode: store.get("nmMode", "seq"), vi: 0, cur: null, rec: null, listening: false, token: 0, timers: [] };
 const NM_Z = "零一二三四五六七八九";
-const nmZh = n => n < 10 ? NM_Z[n] : n === 10 ? "十" : n < 20 ? "十" + NM_Z[n % 10] : NM_Z[Math.floor(n / 10)] + "十" + (n % 10 ? NM_Z[n % 10] : "");
-const nmForms = n => { const f = [String(n), nmZh(n)]; if(n === 2) f.push("兩"); if(n >= 11 && n <= 19) f.push("一" + nmZh(n)); return f; };
+const nmZh = n => n === 100 ? "一百" : n < 10 ? NM_Z[n] : n === 10 ? "十" : n < 20 ? "十" + NM_Z[n % 10] : NM_Z[Math.floor(n / 10)] + "十" + (n % 10 ? NM_Z[n % 10] : "");
+const nmForms = n => { const f = [String(n), nmZh(n)]; if(n === 2) f.push("兩"); if(n >= 11 && n <= 19) f.push("一" + nmZh(n)); if(n === 100) f.push("百"); return f; };
 const nmNums = () => Array.from({ length: 10 }, (_, i) => NM_TABS[nm.tab] + i);
 // 語音辨識常把數字聽成同音字（四→是、九→酒…），這些也算
 const NM_SOUND = { "一":"衣依伊醫壹揖", "二":"兒而爾耳餌貳", "三":"山散傘參叁衫", "四":"是事寺似死肆思", "五":"舞午武吳無屋伍物",
@@ -4389,8 +4391,9 @@ function nmSeqHits(raw, nums){
 }
 // 隨機：把聽到的話拆成一個個數字
 function nmTokens(raw){
-  return (raw.match(/\d+|[一二兩三四五六七八九]?十[一二三四五六七八九]?|[零〇一二兩三四五六七八九]/g) || []).map(w => {
+  return (raw.match(/\d+|一?百|[一二兩三四五六七八九]?十[一二三四五六七八九]?|[零〇一二兩三四五六七八九]/g) || []).map(w => {
     if(/^\d+$/.test(w)) return +w;
+    if(w.includes("百")) return 100;
     const d = c => c === "兩" ? 2 : c === "〇" ? 0 : NM_Z.indexOf(c);
     if(!w.includes("十")) return d(w);
     const [a, b] = w.split("十"); return (a ? d(a) : 1) * 10 + (b ? d(b) : 0);
@@ -4418,7 +4421,7 @@ function nmRender(){
   nmSay("", "");
 }
 function nmPick(){ const ns = nmNums().filter(n => n !== nm.cur); nm.cur = ns[Math.floor(Math.random() * ns.length)]; }
-function nmStart(){ unlockSpeech(); nmStop(); nm.vi = 0; nm.cur = null; showPage("numView"); nmRender(); }
+function nmStart(base){ base = base || 1; NM_TABS = [0, 10, 20, 30, 40].map(x => base + x); nm.tab = 0; $("nmTitle").textContent = `數字與數量・數字練習${base}~${base + 49}`; unlockSpeech(); nmStop(); nm.vi = 0; nm.cur = null; showPage("numView"); nmRender(); }
 $("nmMode").onclick = () => { nmStop(); nm.mode = nm.mode === "seq" ? "rnd" : "seq"; store.set("nmMode", nm.mode); nm.vi = 0; nm.cur = null; nmRender(); };
 $("nmNext").onclick = () => { nmStop(); nmPick(); nmRender(); };
 $("nmHome").onclick = () => { nmStop(); backHome(); };
