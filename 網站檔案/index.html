@@ -1467,7 +1467,9 @@ const THEMES = [
   { id: "feat", name: "特徵練習", page: "featView" },
   { id: "match", name: "配對練習", page: "matchView" },
   { id: "sentG", name: "句子練習", group: [
-    { id: "verbsent", name: "動詞句型", start: () => svMenu() } ] },
+    { id: "svwant", name: "想和不想", start: b => svOpen("want", "想和不想", b) },
+    { id: "svseq", name: "先…再…", start: b => svOpen("seq", "先…再…", b) },
+    { id: "svcp", name: "完成句", start: b => svOpen("cp", "完成句", b) } ] },
   { id: "adj", name: "形容詞練習", group: [
     { id: "adjname", name: "形容詞命名", start: b => adjMenu(b) } ] },
   { id: "numG", name: "數字與數量", group: [
@@ -4658,16 +4660,17 @@ const SV_OPT = { want: "我想", not: "我不想" };
 function svMenu(){ setBackLabelsSv(); showPage("svMenuView"); }
 function setBackLabelsSv(){ const b = $("svMenuBack"); if(b && b.lastChild) b.lastChild.textContent = curGroup ? curGroup.name : "主題"; }
 $("svMenuBack").onclick = () => backHome();
-$("svBtns").querySelectorAll("[data-sv]").forEach(b => b.onclick = async () => {
+// 句子練習選單直接是 想和不想／先…再…／完成句（12-31 拿掉中間的「動詞句型」選單）
+async function svOpen(mode, name, b){
   unlockSpeech();
-  b.dataset.name = b.dataset.name || b.textContent; b.textContent = "載入中…"; b.disabled = true;
+  if(b){ b.dataset.name = b.dataset.name || b.textContent; b.textContent = "載入中…"; b.disabled = true; }
   try{ await loadCategory("verb"); }catch(e){ alert("載入失敗，請檢查網路後再試一次"); return; }
-  finally{ b.textContent = b.dataset.name; b.disabled = false; }
-  sv.mode = b.dataset.sv; $("svVoice").classList.add("hidden");   // 動詞句型三個練習都是按圖片就唸動詞，不用語音提示按鈕
-  $("svName").textContent = "動詞句型・" + b.dataset.name;
+  finally{ if(b){ b.textContent = b.dataset.name; b.disabled = false; } }
+  sv.mode = mode; $("svVoice").classList.add("hidden");   // 三個練習都是按圖片就唸動詞，不用語音提示按鈕
+  $("svName").textContent = "句子練習・" + name;
   $("sqRow").classList.toggle("hidden", sv.mode !== "seq"); $("cpRow").classList.toggle("hidden", sv.mode !== "cp"); $("svRow").classList.toggle("hidden", sv.mode !== "want");
   svNewRound(); showPage("svView"); svShow();
-});
+}
 // ----- 先…再…：兩個動詞照片，說出「先A再B」 -----
 const SQ_RENAME = { ...SV_RENAME, "切": "切菜" };
 const SQ_PAIRS = [["洗手","吃飯"],["洗手","擦手"],["洗臉","擦臉"],["刷牙","漱口"],["起床","刷牙"],["起床","洗臉"],["起床","穿衣服"],
@@ -4755,7 +4758,7 @@ $("svHint").onclick = () => { if(sv.mode === "cp"){ sv.veil = !(sv.veil && sv.ts
 $("svPrev").onclick = () => { if(sv.pos > 0){ sv.pos--; svShow(); } };
 $("svNext").onclick = () => { if(sv.pos < sv.items.length - 1){ sv.pos++; svShow(); } else { svStopListening(); speechSynthesis.cancel(); $("svDone").classList.remove("hidden"); $("svNext").disabled = true; chime(); } };
 $("svAgain").onclick = () => { svNewRound(); svShow(); };
-$("svHome").onclick = () => { svStopListening(); speechSynthesis.cancel(); showPage("svMenuView"); };
+$("svHome").onclick = () => { svStopListening(); speechSynthesis.cancel(); backHome(); };
 // 整句朗讀：唸選好的句子；還沒選就唸「我想…，我不想…」
 $("svReadAll").onclick = () => { const it = svIt(); if(sv.mode === "cp"){ speak(it.sent); return; } if(sv.mode === "seq"){ speak(sqSentence(it)); return; } speak(sv.sel ? svSentence(it, sv.sel) : `${svSentence(it, "want")}，${svSentence(it, "not")}`); };
 // 語音提示：只唸動詞（例如「騎腳踏車」），不唸整句
