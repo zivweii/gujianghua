@@ -564,6 +564,28 @@
   .nmGrid.one .nmCell{font-size:220px;line-height:1.35}
   #numView.rnd #nmReadAll{display:none}
   #numView:not(.rnd) #nmNext{display:none}
+  /* 算錢練習・認識錢幣 */
+  #moBtns{grid-template-columns:repeat(3,1fr)} #moBtns .catBtn{color:var(--accent);font-size:30px;font-weight:700;height:110px;white-space:nowrap}
+  @media (max-width:520px){ #moBtns{grid-template-columns:1fr} #moBtns .catBtn{font-size:26px;height:84px} }
+  #moView{height:100dvh;display:grid;gap:16px;
+    padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
+    grid-template-columns:1fr auto;grid-template-rows:auto 1fr auto;grid-template-areas:"top top" "pic nav" "tools nav"}
+  .moPair{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;gap:4%}
+  .moPair figure{margin:0;flex:1;min-width:0;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+  .moPair svg{width:100%;height:auto;min-height:0;max-height:calc(100% - 34px)}
+  .moPair figcaption{font-size:18px;color:var(--soft)}
+  .moPair img{max-width:100%;max-height:calc(100% - 34px);min-height:0;object-fit:contain}
+  .moPair img.coin{max-height:min(260px,calc(100% - 34px))}   /* 硬幣原圖較小，不要放太大 */
+  .moCredit{position:absolute;left:14px;bottom:8px;font-size:12px;color:var(--soft)}
+  #moDone{position:absolute;inset:0;z-index:5;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;border-radius:24px}
+  #moDone.hidden{display:none}
+  #moDone h2{font-size:48px;margin:0;color:var(--accent)} #moDone button{padding:18px 28px;font-size:22px;border:3px solid var(--line);border-radius:18px}
+  #moView.rnd #moPrev{display:none}
+  @media (max-width:700px) and (orientation:portrait){
+    #moView{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto 1fr auto;grid-template-areas:"top" "nav" "pic" "tools";gap:12px}
+    #moView .nav{flex-direction:row} #moView .nav button{flex:1;width:auto;height:56px;flex-direction:row;font-size:16px}
+    .moPair{flex-direction:column}
+  }
   /* 比大小練習 */
   #cmpView{height:100dvh;display:grid;gap:16px;
     padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
@@ -760,6 +782,36 @@
 
 <!-- 配對練習 -->
 <!-- 句子練習・動詞句型 -->
+<!-- 其他練習・算錢練習 -->
+<div id="moMenuView" class="menuPage hidden">
+  <div class="homeTop"><div class="catHead">
+    <button class="back" id="moMenuBack"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>其他練習</button>
+    <h1>算錢練習</h1></div></div>
+  <div class="secTitle">選一個練習</div>
+  <div class="catBtns" id="moBtns"><button class="catBtn" id="moKnow">認識錢幣</button></div>
+</div>
+<div id="moView" class="hidden">
+  <div class="top"><span>算錢練習・認識錢幣</span>
+    <div class="gTopR"><button class="levelBtn" id="moMode"><span data-m="seq">練習</span><span data-m="rnd">隨機</span></button><span id="moProgress"></span></div></div>
+  <div class="pic">
+    <div class="moPair" id="moPair"></div>
+    <div class="hint" id="moHint"></div>
+    <div class="feedback" id="moFeedback"></div>
+    <div class="moCredit">錢幣圖片來源：中央銀行</div>
+    <div id="moDone" class="hidden"><h2>恭喜完成！</h2><button id="moAgain">再練一次</button></div>
+  </div>
+  <div class="nav">
+    <button id="moPrev"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>上一題</button>
+    <button id="moNext"><svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>下一題</button>
+    <button id="moHome"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>回到選單</button>
+  </div>
+  <div class="tools">
+    <button class="tool" id="moVoice"><svg viewBox="0 0 24 24"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 010 7"/><path d="M18.5 5.5a9 9 0 010 13"/></svg>語音提示</button>
+    <button class="mic" id="moMic"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0"/><path d="M12 18v3"/></svg><span id="moMicLabel">按我說</span></button>
+    <button class="tool" id="moText"><svg viewBox="0 0 24 24"><path d="M4 6h16"/><path d="M12 6v13"/><path d="M8 19h8"/></svg>文字提示</button>
+  </div>
+</div>
+
 <div id="svMenuView" class="menuPage hidden">
   <div class="homeTop"><div class="catHead">
     <button class="back" id="svMenuBack"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>句子練習</button>
@@ -1432,9 +1484,9 @@
   </div>
 </div>
 
-<script>const DATA_V = "d9267446";</script>
-<script src="data/index.js?v=d9267446"></script>
-<script src="data/func_index.js?v=d9267446"></script>
+<script>const DATA_V = "4da74c62";</script>
+<script src="data/index.js?v=4da74c62"></script>
+<script src="data/func_index.js?v=4da74c62"></script>
 <script>
 const $ = id => document.getElementById(id);
 const store = {
@@ -1481,10 +1533,11 @@ const THEMES = [
   { id: "conv", name: "對話練習", page: "convView" },
   { id: "voice", name: "聲音練習", page: "voiceView" },
   { id: "other", name: "其他練習", group: [
-    { id: "twmap", name: "台灣縣市練習", start: b => twStart(b) } ] },
+    { id: "twmap", name: "台灣縣市練習", start: b => twStart(b) },
+    { id: "money", name: "算錢練習", start: () => moMenu() } ] },
 ];
 let theme = null;
-const PAGES = ["themeView","cmpView","svMenuView","svView","numView","muView","dateMenuView","wkView","grpView","adjMenuView","adjView","twView","matchView","msSetupView","msView","asView","homeView","practiceView","classView","groupSetupView","oddView","groupView","listenSetupView","listenView","readSetupView","readView","flSetupView","frSetupView","voiceView","featView","ftCatView","ftView","timeView","tmView","sdView","auView","convView","cvView","mnSetupView","mlSetupView","mrSetupView","mptView","glView","crView","scView","mxView","rmView"];
+const PAGES = ["themeView","moMenuView","moView","cmpView","svMenuView","svView","numView","muView","dateMenuView","wkView","grpView","adjMenuView","adjView","twView","matchView","msSetupView","msView","asView","homeView","practiceView","classView","groupSetupView","oddView","groupView","listenSetupView","listenView","readSetupView","readView","flSetupView","frSetupView","voiceView","featView","ftCatView","ftView","timeView","tmView","sdView","auView","convView","cvView","mnSetupView","mlSetupView","mrSetupView","mptView","glView","crView","scView","mxView","rmView"];
 function showPage(id){ PAGES.forEach(p => $(p).classList.toggle("hidden", p !== id)); }
 THEMES.forEach(t => {
   const b = document.createElement("button");
@@ -4912,6 +4965,131 @@ $("cmpAgain").onclick = () => cmpRound();
 $("cmpHome").onclick = () => { cmpClear(); backHome(); };
 document.querySelectorAll(".cmpKind").forEach(b => b.onclick = () => { cmp.kind = b.dataset.k; cmpRound(); });
 $("cmpMode").onclick = () => { cmp.mode = cmp.mode === "big" ? "small" : "big"; store.set("cmpMode", cmp.mode); cmpRound(); };
+</script>
+<script>
+// ===================== 其他練習・算錢練習・認識錢幣 =====================
+// 硬幣、紙鈔都是自己畫的簡化圖（不是真鈔的照片），正面、反面放在一起當一題；病人按麥克風說出幣值
+const MO_ITEMS = [
+  { name: "一元", v: 1, kind: "coin", r: 64, c1: "#E2B07E", c2: "#A86A3A", big: "壹圓", num: "1" },
+  { name: "五元", v: 5, kind: "coin", r: 74, c1: "#E6CDB4", c2: "#9C7A5C", big: "伍圓", num: "5" },
+  { name: "十元", v: 10, kind: "coin", r: 86, c1: "#EDEDED", c2: "#9A9A9A", big: "拾圓", num: "10" },
+  { name: "五十元", v: 50, kind: "coin", r: 98, c1: "#F3DC8A", c2: "#B08F2E", big: "50圓", num: "50", bi: true },
+  { name: "一百元", v: 100, kind: "bill", c1: "#F6D2CC", c2: "#C0453A", big: "壹佰圓", num: "100" },
+  { name: "兩百元", v: 200, kind: "bill", c1: "#D6EBC4", c2: "#4E8A3A", big: "貳佰圓", num: "200" },
+  { name: "五百元", v: 500, kind: "bill", c1: "#E8D8C4", c2: "#7A5A3A", big: "伍佰圓", num: "500" },
+  { name: "一千元", v: 1000, kind: "bill", c1: "#D4E0F4", c2: "#3C5C9A", big: "壹仟圓", num: "1000" }
+];
+const mo = { mode: store.get("moMode", "seq"), order: [], pos: 0, vstep: 0, tstep: 0, done: false, rec: null, listening: false, n: 0 };
+const moFlower = (x, y, r, c) => [0,1,2,3,4].map(k => { const a = k * 72 * Math.PI / 180 - Math.PI / 2; return `<circle cx="${(x + Math.cos(a) * r * .55).toFixed(1)}" cy="${(y + Math.sin(a) * r * .55).toFixed(1)}" r="${(r * .42).toFixed(1)}" fill="none" stroke="${c}" stroke-width="2.2"/>`; }).join("") + `<circle cx="${x}" cy="${y}" r="${r * .2}" fill="${c}"/>`;
+function moCoin(it, back){
+  const R = it.r, id = "mg" + it.v + (back ? "b" : "f");
+  let g = `<svg viewBox="0 0 220 220"><defs><radialGradient id="${id}" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".35" stop-color="${it.c1}"/><stop offset="1" stop-color="${it.c2}"/></radialGradient></defs>`;
+  g += `<circle cx="110" cy="112" r="${R}" fill="rgba(0,0,0,.12)"/><circle cx="110" cy="108" r="${R}" fill="url(#${id})" stroke="${it.c2}" stroke-width="3"/><circle cx="110" cy="108" r="${R - 9}" fill="none" stroke="${it.c2}" stroke-width="1.5" stroke-dasharray="2 3"/>`;
+  if(it.bi){ g += `<circle cx="110" cy="108" r="${R * .5}" fill="#C98B5A" stroke="#8E5A32" stroke-width="2"/>`; }
+  const ink = it.bi ? "#5A3A12" : it.c2, fs = R * .36;
+  if(!back){
+    if(it.bi){ g += `<text x="110" y="${108 + R * .17}" text-anchor="middle" font-size="${R * .46}" font-weight="800" fill="#5A3A12">50</text><text x="110" y="${108 - R * .62}" text-anchor="middle" font-size="${R * .2}" font-weight="700" fill="#6B5010">50圓</text>`; }
+    else { g += `<text x="110" y="${108 - R * .05}" text-anchor="middle" font-size="${fs}" font-weight="800" fill="${ink}">${it.big}</text><text x="110" y="${108 + R * .45}" text-anchor="middle" font-size="${R * .3}" font-weight="800" fill="${ink}">${it.num}</text>`; }
+  } else {
+    g += moFlower(110, it.bi ? 108 : 98, R * (it.bi ? .28 : .34), it.bi ? "#5A3A12" : ink);
+    g += `<text x="110" y="${108 + R * .72}" text-anchor="middle" font-size="${R * .17}" font-weight="700" fill="${it.bi ? "#6B5010" : ink}">中華民國</text>`;
+  }
+  return g + "</svg>";
+}
+function moBill(it, back){
+  const id = "mb" + it.v + (back ? "b" : "f");
+  let g = `<svg viewBox="0 0 340 180"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="${it.c1}"/><stop offset="1" stop-color="${it.c1}"/></linearGradient></defs>`;
+  g += `<rect x="6" y="10" width="328" height="164" rx="10" fill="rgba(0,0,0,.10)"/><rect x="4" y="6" width="328" height="164" rx="10" fill="url(#${id})" stroke="${it.c2}" stroke-width="2.5"/><rect x="14" y="16" width="308" height="144" rx="6" fill="none" stroke="${it.c2}" stroke-width="1" opacity=".5"/>`;
+  if(!back){
+    g += `<text x="24" y="58" font-size="${it.v >= 1000 ? 32 : 40}" font-weight="800" fill="${it.c2}">${it.num}</text>`;
+    g += `<text x="178" y="52" text-anchor="middle" font-size="22" font-weight="800" fill="${it.c2}">中華民國</text><text x="178" y="76" text-anchor="middle" font-size="14" font-weight="700" fill="${it.c2}">中央銀行</text>`;
+    g += `<circle cx="268" cy="96" r="38" fill="none" stroke="${it.c2}" stroke-width="2" opacity=".6"/>` + moFlower(268, 96, 26, it.c2);
+    g += `<text x="312" y="154" text-anchor="end" font-size="26" font-weight="800" fill="${it.c2}">${it.big}</text><text x="24" y="154" font-size="20" font-weight="800" fill="${it.c2}">${it.num}</text>`;
+  } else {
+    g += `<text x="24" y="50" font-size="30" font-weight="800" fill="${it.c2}">${it.num}</text><text x="312" y="154" text-anchor="end" font-size="30" font-weight="800" fill="${it.c2}">${it.num}</text>`;
+    g += `<path d="M60 140 L120 80 L160 118 L200 70 L270 140 Z" fill="${it.c2}" opacity=".22"/><circle cx="238" cy="62" r="16" fill="${it.c2}" opacity=".3"/><path d="M40 140 H296" stroke="${it.c2}" stroke-width="2" opacity=".5"/>`;
+  }
+  g += `<text x="168" y="166" text-anchor="middle" font-size="10" fill="${it.c2}" opacity=".7">練習用</text>`;
+  return g + "</svg>";
+}
+const moIt = () => MO_ITEMS[mo.order[mo.pos]];
+function moSay(cls, html){ $("moFeedback").className = "feedback " + cls; $("moFeedback").innerHTML = html; }
+function moMenu(){ const b = $("moMenuBack"); if(b && b.lastChild) b.lastChild.textContent = curGroup ? curGroup.name : "主題"; showPage("moMenuView"); }
+$("moMenuBack").onclick = () => backHome();
+function moNewRound(){
+  if(mo.mode === "seq") mo.order = MO_ITEMS.map((_, i) => i);
+  else { mo.order = []; let last = -1; for(let k = 0; k < 40; k++){ let i; do{ i = Math.floor(Math.random() * MO_ITEMS.length); }while(i === last); mo.order.push(i); last = i; } }
+  mo.pos = 0; mo.n = 0;
+}
+function moRenderHint(){
+  const n = moIt().name, h = $("moHint");
+  if(mo.done){ h.innerHTML = `<span style="color:var(--ok)">${n}</span>`; return; }
+  h.innerHTML = mo.tstep >= 2 ? n : mo.tstep === 1 ? n[0] + `<span style="color:var(--accent)">${"＿".repeat(n.length - 1)}</span>` : "";
+}
+function moShow(){
+  moStopListening(); speechSynthesis.cancel();
+  const it = moIt(); mo.vstep = 0; mo.tstep = 0; mo.done = false;
+  const draw = it.kind === "coin" ? moCoin : moBill, P = window.MONEY_IMG && window.MONEY_IMG[it.v];   // 有中央銀行的圖就用，沒有才用自己畫的
+  const side = (k, t) => `<figure>${P ? `<img class="${it.kind}" src="${P[k]}" alt="${it.name}${t}">` : draw(it, k === 1)}<figcaption>${t}</figcaption></figure>`;
+  $("moPair").innerHTML = side(0, "正面") + side(1, "反面");
+  $("moDone").classList.add("hidden"); moRenderHint(); moSay("", "");
+  $("moView").classList.toggle("rnd", mo.mode === "rnd");
+  $("moMode").querySelectorAll("span").forEach(sp => sp.classList.toggle("on", sp.dataset.m === mo.mode));
+  $("moProgress").textContent = mo.mode === "seq" ? `${mo.pos + 1} / ${MO_ITEMS.length}` : `第 ${mo.pos + 1} 題`;
+  $("moPrev").disabled = mo.pos === 0; $("moNext").disabled = false;
+}
+function moLoad(){ return new Promise(ok => { if(window.MONEY_IMG) return ok(); const sc = document.createElement("script"); sc.src = `data/money.js?v=${DATA_V}`; sc.onload = ok; sc.onerror = ok; document.head.appendChild(sc); }); }
+$("moKnow").onclick = async () => { unlockSpeech(); const b = $("moKnow"); b.textContent = "載入中…"; b.disabled = true; await moLoad(); b.textContent = "認識錢幣"; b.disabled = false; moNewRound(); showPage("moView"); moShow(); };
+$("moMode").onclick = () => { mo.mode = mo.mode === "seq" ? "rnd" : "seq"; store.set("moMode", mo.mode); moNewRound(); moShow(); };
+$("moPrev").onclick = () => { if(mo.pos > 0){ mo.pos--; moShow(); } };
+$("moNext").onclick = () => {
+  if(mo.mode === "rnd"){ if(mo.pos >= mo.order.length - 1){ const last = mo.order[mo.pos]; moNewRound(); if(mo.order[0] === last) mo.order.push(mo.order.shift()); } else mo.pos++; moShow(); return; }
+  if(mo.pos < MO_ITEMS.length - 1){ mo.pos++; moShow(); }
+  else { moStopListening(); speechSynthesis.cancel(); $("moDone").classList.remove("hidden"); $("moNext").disabled = true; chime(); }
+};
+$("moAgain").onclick = () => { moNewRound(); moShow(); };
+$("moHome").onclick = () => { moStopListening(); speechSynthesis.cancel(); showPage("moMenuView"); };
+$("moPair").onclick = () => {};   // 按圖片不唸（讓病人自己命名）
+// 語音提示：第一下唸第一個字，第二下唸完整
+$("moVoice").onclick = () => { const n = moIt().name; mo.vstep = Math.min(mo.vstep + 1, 2); speak(mo.vstep === 1 ? n[0] : n); };
+// 文字提示：第一下出現第一個字，第二下出現完整
+$("moText").onclick = () => { if(mo.done) return; mo.tstep = Math.min(mo.tstep + 1, 2); moRenderHint(); };
+// 把聽到的話裡的數字找出來（一元、1塊、壹圓、五十塊、兩百、一千…都可以）
+function moNums(t){
+  const map = { "壹":"一","貳":"二","兩":"二","參":"三","肆":"四","伍":"五","陸":"六","柒":"七","捌":"八","玖":"九","拾":"十","佰":"百","仟":"千" };
+  t = t.replace(/[壹貳兩參肆伍陸柒捌玖拾佰仟]/g, c => map[c]);
+  const out = (t.match(/\d+/g) || []).map(Number), D = "零一二三四五六七八九";
+  (t.match(/[零一二三四五六七八九十百千]+/g) || []).forEach(w => {
+    let total = 0, cur = 0;
+    for(const ch of w){
+      const d = D.indexOf(ch);
+      if(d >= 0){ cur = d; continue; }
+      const u = ch === "十" ? 10 : ch === "百" ? 100 : 1000;
+      total += (cur || 1) * u; cur = 0;
+    }
+    out.push(total + cur);
+  });
+  return out;
+}
+function moSetListening(on){ mo.listening = on; $("moMic").classList.toggle("listening", on); $("moMicLabel").textContent = on ? "聽你說…" : "按我說"; }
+function moStopListening(){ if(mo.rec){ mo.rec.onresult = mo.rec.onerror = mo.rec.onend = null; try{ mo.rec.abort(); }catch(e){} mo.rec = null; } moSetListening(false); }
+$("moMic").onclick = () => {
+  if(!SR){ moSay("retry", "這台裝置不支援語音辨識"); return; }
+  if(STANDALONE){ moSay("retry", "主畫面模式無法使用麥克風<span class=\"heard\">請改用 Safari 打開</span>"); return; }
+  if(mo.listening){ mo.rec && mo.rec.stop(); return; }
+  moSay("", ""); speechSynthesis.cancel();
+  const it = moIt(), rec = mo.rec = new SR(); rec.lang = "zh-TW"; rec.interimResults = false; rec.maxAlternatives = 5; rec.continuous = false;
+  let got = false;
+  rec.onresult = e => {
+    got = true;
+    const alts = [...e.results[0]].map(x => clean(x.transcript)), heard = `<span class="heard">聽到：${alts[0] || ""}</span>`;
+    if(alts.some(a => moNums(a).includes(it.v))){ mo.done = true; moRenderHint(); moSay("ok", "答對了！" + heard); chime(); }
+    else moSay("retry", "再試一次" + heard);
+  };
+  rec.onerror = e => { got = true; moSay("retry", {"not-allowed":"請允許使用麥克風","no-speech":"沒有聽到聲音，請再按一次"}[e.error] || "發生問題，請再按一次"); };
+  rec.onend = () => { moSetListening(false); mo.rec = null; if(!got) moSay("retry", "沒有聽到聲音，請再按一次"); };
+  try{ rec.start(); moSetListening(true); }catch(e){ moSay("retry", "無法啟動麥克風"); }
+};
 </script>
 </body>
 </html>
